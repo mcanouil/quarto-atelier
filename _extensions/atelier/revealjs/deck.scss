@@ -435,8 +435,8 @@ html.print-pdf .reveal.reveal .pdf-page > .footer {
 // Reveal.js puts the `data-state` of the current slide on the viewport. A
 // PDF export puts each slide on its own page, and the viewport takes the
 // states of every slide. So on screen a rule keys on the state of the
-// viewport, and in print on the kind of the slide of the page, which
-// `atelier-revealjs.lua` writes in `data-atelier-kind`.
+// viewport, and in print on the class of the slide of the page.
+// `atelier-revealjs.lua` writes the same pairs for the logo rules.
 // Remove when: never.
 @mixin slide-state($state, $slide) {
   html:not(.print-pdf) .#{$state} .reveal {
@@ -453,7 +453,7 @@ html.print-pdf .reveal.reveal .pdf-page > .footer {
 // the place of each item, so the row does not move from slide to slide, and
 // it takes the hidden buttons out of the tab order.
 // Remove when: never.
-@include slide-state("atelier-title-state", '[data-atelier-kind="title"]') {
+@include slide-state("atelier-title-state", ".atelier-title-slide") {
   :is(.slide-menu-button, .slide-chalkboard-buttons, .slide-number, .footer .atelier-slot-left, .footer .atelier-slot-end) {
     visibility: hidden;
   }
@@ -479,13 +479,13 @@ html.print-pdf .reveal.reveal .pdf-page > .footer {
   }
 }
 
-@include slide-state("atelier-no-number-state", '[data-atelier-kind="section"]') {
+@include slide-state("atelier-no-number-state", ".atelier-section") {
   .slide-number {
     visibility: hidden;
   }
 }
 
-@include slide-state("atelier-section-state", '[data-atelier-kind="section"]:not(.dark)') {
+@include slide-state("atelier-section-state", ".atelier-section:not(.dark)") {
   :is(.footer, .slide-number, .slide-number a, .controls, .slide-menu-button a, .slide-chalkboard-buttons) {
     color: var(--atelier-navbar-muted);
   }

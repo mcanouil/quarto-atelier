@@ -340,8 +340,9 @@ local function terminal_style(id, terminal)
   local prompts = {}
   local output = {}
   local count = select(2, terminal.text:gsub('\n', '')) + 1
+  local line_id = '#' .. css_identifier(id) .. '-'
   for number = 1, count do
-    local selector = '#' .. css_identifier(id .. '-' .. number)
+    local selector = line_id .. number
     if command[tostring(number)] == 'prompt' then
       prompts[#prompts + 1] = selector .. '::before'
     elseif command[tostring(number)] == nil then
