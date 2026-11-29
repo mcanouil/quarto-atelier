@@ -455,12 +455,12 @@ local function mark_chapters(doc)
 end
 
 --- Write inline code with no language with the Atelier code colours. Code
---- with a class keeps the highlighting of Pandoc.
+--- with a class keeps the highlighting of Pandoc, in the same box.
 --- @param code pandoc.Code
---- @return pandoc.RawInline|nil
+--- @return pandoc.RawInline|pandoc.Inlines
 local function inline_code(code)
   if #code.classes > 0 then
-    return nil
+    return pandoc.Inlines({ pandoc.RawInline('typst', '#atelier-inline-box['), code, pandoc.RawInline('typst', ']') })
   end
   return pandoc.RawInline('typst', '#atelier-inline-code(' .. typst_string(code.text) .. ')')
 end
