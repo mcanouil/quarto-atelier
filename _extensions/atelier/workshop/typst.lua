@@ -69,8 +69,8 @@ local function read_placement(options)
 end
 
 --- Add the answer state to the page model: where the answers go, the
---- answers to write at the end, their count, and the ids of the answers that
---- `hide` leaves out. Set the workshop labels and the duration of a workshop
+--- answers to write at the end, their count, and the ids that `hide` leaves
+--- out. Set the workshop labels and the duration of a workshop
 --- handout.
 --- @param meta table The document metadata
 --- @param model table The page model of `core.page`
@@ -133,6 +133,20 @@ local function block_call(kind, title, time)
   )
 end
 
+--- Record the identifier of an answer that `hide` leaves out, and each
+--- identifier inside it, as the targets that are not in the PDF.
+--- @param answer table The answer of `core.answer`
+--- @param hidden table<string, boolean> The ids of the hidden answers
+local function hide_identifiers(answer, hidden)
+  local function record(element)
+    if element.identifier ~= nil and element.identifier ~= '' then
+      hidden[element.identifier] = true
+    end
+  end
+  record(answer)
+  answer.div:walk({ Block = record, Inline = record })
+end
+
 --- Place an answer after `extensions.atelier.answers`: in place, at the end
 --- behind a link, or nowhere. Its label is "Answer 1", and its own title
 --- after a colon.
@@ -149,9 +163,7 @@ local function answer_blocks(answer, model)
   end
   local target = '<' .. (answer.identifier ~= '' and answer.identifier or ('atelier-answer-' .. number)) .. '>'
   if page.placement == 'hide' then
-    if answer.identifier ~= '' then
-      page.hidden[answer.identifier] = true
-    end
+    hide_identifiers(answer, page.hidden)
     return pandoc.Blocks({})
   elseif page.placement == 'inline' then
     return wrap(block_call('answer', title, nil), answer.blocks, target)
@@ -288,10 +300,10 @@ local function citation_update(entry)
   return pandoc.Plain(inlines)
 end
 
---- Turn each link to an answer that `hide` leaves out into its text, because
+--- Turn each link to a target that `hide` leaves out into its text, because
 --- its target is not in the PDF, and warn once for each link.
 --- @param doc pandoc.Pandoc The document
---- @param hidden table<string, boolean> The ids of the hidden answers
+--- @param hidden table<string, boolean> The ids that `hide` leaves out
 --- @return pandoc.Pandoc
 local function unlink_hidden(doc, hidden)
   if next(hidden) == nil then
@@ -305,8 +317,8 @@ local function unlink_hidden(doc, hidden)
       end
       log.log_warning(
         EXTENSION_NAME,
-        "The link to the answer '" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
-        ' is text only, because extensions.atelier.answers is hide.'
+        "The link to '#" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
+        ' is text only, because its answer is left out with extensions.atelier.answers: hide.'
       )
       return link.content
     end,
