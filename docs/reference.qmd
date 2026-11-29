@@ -12,7 +12,7 @@ Each icon and manifest tag is emitted only when its key is set, while `theme-col
 
 | Option             | Description                                                                         |
 | ------------------ | ----------------------------------------------------------------------------------- |
-| `site-url`         | Base URL for `<meta property="og:url">`. Anchor it to `website.site-url`.           |
+| `site-url`         | Base URL for `<meta property="og:url">`. Optional: `website.site-url` is the default.   |
 | `icon`             | Path to an SVG icon, emitted as `rel="icon"` with `type="image/svg+xml"`.           |
 | `apple-touch-icon` | Path to a 180x180 PNG, emitted as `rel="apple-touch-icon"`.                         |
 | `manifest`         | Path to a web app manifest, emitted as `rel="manifest"`.                            |
@@ -40,7 +40,7 @@ extensions:
       dark: "#0B1220"
 ```
 
-The anchor is needed because Quarto keeps the `website` block out of the metadata it hands to Lua filters.
+The filter reads `website.site-url` when `site-url` is not set here, so the key is only needed to give `og:url` a different base.
 
 ### Read the version from a project file
 

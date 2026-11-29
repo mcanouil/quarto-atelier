@@ -143,6 +143,9 @@ local function relative_to_output(path)
   if pandoc.path.is_absolute(output) then
     output = pandoc.path.make_relative(output, root)
   end
+  if pandoc.path.is_absolute(output) then
+    return path
+  end
   local folder = pandoc.path.directory(output)
   if folder == '' or folder == '.' then
     return path
