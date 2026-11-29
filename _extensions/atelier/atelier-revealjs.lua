@@ -414,6 +414,7 @@ local function publish(meta)
   end
   quarto.doc.include_file('after-body', 'revealjs/motif-guard.html')
   quarto.doc.include_file('after-body', 'revealjs/bottom-row.html')
+  quarto.doc.include_file('after-body', 'revealjs/scroll-state.html')
   if meta.chalkboard then
     quarto.doc.include_file('after-body', 'revealjs/chalkboard-buttons.html')
   end
