@@ -17,14 +17,14 @@
 		const start = () => {
 			if (!window.Reveal) return;
 			const viewport = Reveal.getViewportElement();
-			const all = new Set(
-				[...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf),
-			);
 
 			const sync = () => {
 				if (!Reveal.isScrollView()) return;
 				const slide = Reveal.getCurrentSlide();
 				if (!slide) return;
+				const all = new Set(
+					[...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf),
+				);
 				const current = [...statesOf(slide.parentElement.closest("section")), ...statesOf(slide)];
 				all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
 			};
