@@ -433,13 +433,18 @@ local NESTED_CHAPTERS = {
 
 --- Give the chapter features to the level-1 headings of the top-level block
 --- list only, and mark the level-1 headings inside a block as nested. Pandoc
---- writes a div with an identifier or a class as a Typst container.
+--- writes a div with an identifier or a class as a Typst container. The
+--- workshop writer has already put the content of each workshop block in the
+--- top-level list, and marks its level-1 headings with the `atelier-nested`
+--- class.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function mark_chapters(doc)
   local blocks = pandoc.Blocks({})
   for _, block in ipairs(doc.blocks) do
-    if block.t == 'Header' and block.level == 1 then
+    if block.t == 'Header' and block.level == 1 and block.classes:includes('atelier-nested') then
+      blocks:extend(mark_nested_chapter(block) or { block })
+    elseif block.t == 'Header' and block.level == 1 then
       blocks:extend(mark_chapter(block))
     else
       blocks:insert(block:walk(NESTED_CHAPTERS))

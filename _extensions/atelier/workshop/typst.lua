@@ -87,6 +87,12 @@ function M.publish(meta, model)
   return meta
 end
 
+--- Class that marks a level-1 heading inside a workshop block, for the
+--- chapter pass of `atelier-typst.lua`, which runs after this writer has put
+--- the content of the block in the list of its parent.
+--- @type string
+local NESTED_CLASS = 'atelier-nested'
+
 --- Wrap blocks in a call of a Typst function that takes content.
 --- @param call string The call without its content, such as `#atelier-terminal`
 --- @param blocks pandoc.Blocks The content
@@ -94,7 +100,14 @@ end
 --- @return pandoc.Blocks
 local function wrap(call, blocks, label)
   local result = pandoc.Blocks({ pandoc.RawBlock('typst', call .. '[') })
-  result:extend(blocks)
+  result:extend(pandoc.Blocks(blocks):walk({
+    Header = function(header)
+      if header.level == 1 then
+        header.classes:insert(NESTED_CLASS)
+        return header
+      end
+    end,
+  }))
   result:insert(pandoc.RawBlock('typst', ']' .. (label and (' ' .. label) or '')))
   return result
 end

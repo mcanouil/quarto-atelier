@@ -13,10 +13,11 @@
 --- at level 1 when the source has a level-1 heading, and at level 2
 --- otherwise, which Quarto then moves up to level 1. A nested tabset moves
 --- with the tabset around it, then under the heading before it.
---- The tabset keeps its identifier and its other classes on an empty Div
---- before the tabs, so a link to the tabset still works and the tabs stay in
---- the block list of the tabset: Typst writes a Div with an identifier as a
---- container, where a chapter page break stops the build.
+--- A tabset with other classes or attributes stays a Div around its tabs, so
+--- they still apply to the tabs. A tabset with only an identifier keeps it on
+--- an empty Div before the tabs, so a link to the tabset still works and the
+--- tabs stay in the block list around the tabset: Typst writes a Div as a
+--- container, where the tabs get no chapter page.
 --- Remove when: never. The levels are an Atelier choice, not a copy of a
 --- Quarto behaviour.
 --- The filter runs in Typst only, before offset-headings, so it reads the
@@ -73,8 +74,8 @@ local in_order
 
 --- Move the headings of a tabset under the heading before it, and remove
 --- the tabset class, also from a tabset with no tab heading, so Quarto never
---- falls back to its own rendering. The attributes go on an empty Div in
---- front of the tabs.
+--- falls back to its own rendering. A tabset with only an identifier becomes
+--- an empty Div with the identifier, then the tabs.
 --- @param div pandoc.Div
 --- @return pandoc.Blocks|nil
 --- @return boolean|nil False, so the walk does not enter the tabset again
@@ -107,8 +108,11 @@ local function flatten_tabset(div)
   div.content = div.content:walk(in_order)
   parent_level = outer_level
   div.classes = div.classes:filter(function(class) return class ~= TABSET_CLASS end)
+  if #div.classes > 0 or #div.attributes > 0 then
+    return div, false
+  end
   local blocks = pandoc.Blocks({})
-  if div.identifier ~= '' or #div.classes > 0 or #div.attributes > 0 then
+  if div.identifier ~= '' then
     blocks:insert(pandoc.Div({}, div.attr))
   end
   blocks:extend(div.content)
