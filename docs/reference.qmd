@@ -251,7 +251,7 @@ They also draw the dismiss control of the announcement bar so that the keyboard 
 | [a11y](https://github.com/mcanouil/quarto-revealjs-a11y) | Adds a skip link, focus indicators, text controls and screen reader announcements to a deck. | `revealjs-a11y` | Reveal.js |
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | Compiles `typst` code blocks and inline expressions to images, so Typst figures and equations work in any format. | `extensions.typst-render` | All |
 | [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | Adds lists of floats, chapter numbering, appendix sections and watermarks to a Typst document. | `extensions.typst-extras` | Typst |
-| [portable-links](https://github.com/mcanouil/quarto-portable-links) | Turns a relative link to another page into an absolute link built from `website.site-url`, in Typst and slide formats. | `extensions.portable-links` | Typst, Reveal.js |
+| [portable-links](https://github.com/mcanouil/quarto-portable-links) | Turns a relative link to another page into an absolute link built from `website.site-url`, in Typst and slide formats, in a website or book project. | `extensions.portable-links` | Typst, Reveal.js |
 
 : Extensions that Atelier contains. {.striped .hover tbl-colwidths="[20,46,18,16]"}
 

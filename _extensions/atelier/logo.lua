@@ -52,7 +52,7 @@ end
 --- the metadata of the document as the YAML gives it, with no Markdown
 --- parsing, so a path keeps its `--` and its `"`.
 --- @type table|false|nil
-local raw_cache
+local raw_cache = meta_mod.get_project_metadata() or false
 
 --- Answer the `logo` of the document as the YAML gives it. The metadata that a
 --- filter gets has been through smart typography, which turns `--` into an en
@@ -61,9 +61,6 @@ local raw_cache
 --- @param meta table The document metadata
 --- @return any
 local function raw_logo(meta)
-  if raw_cache == nil then
-    raw_cache = meta_mod.get_project_metadata() or false
-  end
   if raw_cache and raw_cache.logo ~= nil then
     return raw_cache.logo
   end
@@ -122,8 +119,7 @@ local project_website
 --- Tell whether the project is a book, where Quarto resolves paths as in a website.
 --- @return boolean
 local function project_book()
-  local project = meta_mod.get_project_metadata()
-  return project ~= nil and project.book ~= nil
+  return raw_cache and raw_cache.book ~= nil or false
 end
 
 --- Answer a brand logo path relative to the output file of the document.
@@ -197,8 +193,7 @@ local website_cache
 --- @return table|nil
 project_website = function()
   if website_cache == nil then
-    local project = meta_mod.get_project_metadata()
-    website_cache = project ~= nil and project.website or false
+    website_cache = raw_cache and raw_cache.website or false
   end
   return website_cache or nil
 end
