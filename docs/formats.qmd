@@ -174,6 +174,7 @@ It shows the slide number as "n/total" and a progress bar.
 
 - The title slide shows the title, the subtitle, the authors, and the date.
 - Each level-1 heading makes a section slide, painted with the chrome colours of the site.
+  With `slide-level: 1`, a level-1 heading makes a content slide instead.
 - A slide with the class `.dark` uses the dark colours.
 - The menu button, the chalkboard buttons, and the footer share one row at the bottom of each slide.
 - The footer shows the title of the document on the left and your `footer` text in the centre.
