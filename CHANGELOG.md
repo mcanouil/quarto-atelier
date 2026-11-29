@@ -64,6 +64,8 @@
 - fix: Each HTML page preloads the text font of its preset, so the header and the page content no longer move when the font arrives.
 - build: Update the embedded extensions to their latest releases and the vendored Lua modules to 2.14.0.
 - fix: A deck in the scroll view of a narrow screen now gives each slide its own state, so the title slide footer no longer stays on the other slides.
+- fix: The `og:url` of a page uses `website.site-url` when `extensions.atelier.site-url` is not set, so the YAML anchor is no longer needed. (#185)
+- fix: A brand with no dark mode now gives the dark scheme its colours as well as its defaults. (#185)
 
 ## 0.15.3 (2026-11-23)
 

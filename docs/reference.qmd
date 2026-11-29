@@ -28,10 +28,9 @@ Quarto's website resource resolver prefixes each page's offset to the project ro
 
 ```yaml
 website:
-  site-url: &site-url https://example.com/my-project
+  site-url: https://example.com/my-project
 extensions:
   atelier:
-    site-url: *site-url
     icon: assets/icons/icon.svg
     apple-touch-icon: assets/icons/apple-touch-icon.png
     manifest: site.webmanifest
@@ -40,7 +39,7 @@ extensions:
       dark: "#0B1220"
 ```
 
-The filter reads `website.site-url` when `site-url` is not set here, so the key is only needed to give `og:url` a different base.
+The filter reads `website.site-url` when `site-url` is not set here, so the key is only needed to give `og:url` a different base, such as `site-url: https://example.com/other`.
 
 ### Read the version from a project file
 
