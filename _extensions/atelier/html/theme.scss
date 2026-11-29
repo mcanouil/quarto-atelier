@@ -1606,6 +1606,19 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
     a:not(.btn) {
       color: $atelier-print-link;
     }
+
+    // The syntax colours and the callout ink are baked for the dark paper.
+    :root,
+    :is(.callout, [class*="callout-"]) {
+      --atelier-code-ink: #{$atelier-print-ink};
+      --atelier-callout-ink: #{$atelier-print-ink};
+    }
+
+    pre,
+    code,
+    pre code span {
+      color: $atelier-print-ink !important;
+    }
   }
 }
 
