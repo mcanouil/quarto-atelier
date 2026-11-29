@@ -39,6 +39,7 @@
 // - depth: how many levels under the chapter it lists.
 #let atelier-chapter-entries(chapter, depth) = {
   let next = query(heading.where(level: 1).after(chapter.location(), inclusive: false))
+    .filter(it => it.bookmarked != true)
   let scope = selector(heading).after(chapter.location(), inclusive: false)
   if next.len() > 0 {
     scope = scope.before(next.first().location(), inclusive: false)
