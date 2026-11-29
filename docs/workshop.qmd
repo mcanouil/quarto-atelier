@@ -296,7 +296,8 @@ The command `quarto --version` shows 1.12.1 or later.
 :::
 ```
 
-When a page has these blocks and an exercise, Atelier shows them in this order: prerequisites, checkpoint, exercise.
+Atelier does not reorder the blocks.
+They show in the order that you write them.
 
 ### Formats
 
@@ -425,9 +426,6 @@ A path that starts with `/` is relative to the project root, so an author list i
 The photo can be an SVG, PNG, JPG, GIF, or WebP file.
 If you write no `photo-alt`, the photo is decorative, because the name is next to it.
 If the file is missing or has the wrong type, Atelier logs a warning that names the file and shows no photo.
-
-`extensions.atelier.speakers` no longer exists.
-Move each photo to the `photo` key of its author.
 
 These pictures show an author with a photo in each format.
 

@@ -726,6 +726,9 @@ function M.closing(meta, model, shown)
   if value == nil or value == false then
     return nil
   end
+  if value ~= true and pandoc.utils.type(value) ~= 'table' then
+    closing_error('accepts true, false, or a table of options, but the value is `' .. pandoc.utils.stringify(value) .. '`.')
+  end
   local options = type(value) == 'table' and value or {}
   local closing = {
     title = options.title and to_inlines(options.title) or pandoc.Inlines(model.labels['closing-thanks']),
@@ -1308,7 +1311,7 @@ end
 --- @return { title: string, time: string|nil, blocks: pandoc.Blocks, list: integer|nil } The block: `list` is the position of the objectives list in `blocks`. A position, not the node: pandoc nodes compare by content, so two equal lists would both match.
 function M.objectives(div, model)
   local time = attribute_duration(div, 'objectives', model.labels)
-  if div.attributes.duration == nil and model.duration ~= nil then
+  if time == nil and model.duration ~= nil then
     time = M.format_duration(model.duration, model.labels)
   end
   local list = nil
@@ -1335,14 +1338,20 @@ end
 
 --- Split an objective item into its text and its further blocks.
 --- @param item pandoc.Blocks The list item
---- @return pandoc.Inlines text The text of the first paragraph, empty when the item starts with another block
+--- @return pandoc.Inlines text The text of the first block: its inlines for a paragraph, its code for a code block, its plain text for any other block. Empty only for an empty item.
 --- @return integer rest The position of the first further block in the item
 function M.objective_text(item)
   local first = item[1]
-  if first ~= nil and (first.t == 'Plain' or first.t == 'Para') then
+  if first == nil then
+    return pandoc.Inlines({}), 1
+  end
+  if first.t == 'Plain' or first.t == 'Para' then
     return first.content, 2
   end
-  return pandoc.Inlines({}), 1
+  if first.t == 'CodeBlock' then
+    return pandoc.Inlines({ pandoc.Code(first.text) }), 2
+  end
+  return pandoc.Inlines({ pandoc.Str(pandoc.utils.stringify(first)) }), 2
 end
 
 --- The blocks with a head icon, by class, with the Bootstrap Icons name of
