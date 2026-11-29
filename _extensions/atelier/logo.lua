@@ -33,6 +33,7 @@ local EXTENSION_NAME = 'atelier'
 --- The names of the sizes of a brand logo.
 --- @type string[]
 local BRAND_SIZES = { 'small', 'medium', 'large' }
+local IS_BRAND_SIZE = { small = true, medium = true, large = true }
 
 local M = {}
 
@@ -126,10 +127,12 @@ local project_website
 --- @param path string The path that the brand gives
 --- @return string
 local function relative_to_output(path)
-  if path:match('^%a[%w+.-]*:') or pandoc.path.is_absolute(path) or project_website() ~= nil then
-    return path
-  end
-  if not quarto.doc.is_format('html:js') then
+  if
+    path:match('^%a[%w+.-]*:')
+    or pandoc.path.is_absolute(path)
+    or project_website() ~= nil
+    or not quarto.doc.is_format('html:js')
+  then
     return path
   end
   local output = quarto.doc.project_output_file()
@@ -271,15 +274,13 @@ function M.resolve(meta)
     if named ~= nil then
       return named
     end
-    for _, size in ipairs(BRAND_SIZES) do
-      if name == size then
-        log.log_warning(
-          EXTENSION_NAME,
-          'The logo "' .. name .. '" names a size of the brand logo, but the brand has no logo of that size.'
-            .. ' Add a `_brand.yml` with `logo: ' .. name .. ':`, or give a path.'
-        )
-        return nil
-      end
+    if IS_BRAND_SIZE[name] then
+      log.log_warning(
+        EXTENSION_NAME,
+        'The logo "' .. name .. '" names a size of the brand logo, but the brand has no logo of that size.'
+          .. ' Add a `_brand.yml` with `logo: ' .. name .. ':`, or give a path.'
+      )
+      return nil
     end
   end
   return from_source(logo, nil) or from_brand()
