@@ -63,6 +63,7 @@
 - fix: On a page with no navbar, the colour scheme toggle now sits in a row above the title, so it no longer covers the corner motif on narrow screens. (#177)
 - fix: Each HTML page preloads the text font of its preset, so the header and the page content no longer move when the font arrives.
 - build: Update the embedded extensions to their latest releases and the vendored Lua modules to 2.14.0.
+- fix: A deck in the scroll view of a narrow screen now gives each slide its own state, so the title slide footer no longer stays on the other slides.
 
 ## 0.15.3 (2026-11-23)
 
