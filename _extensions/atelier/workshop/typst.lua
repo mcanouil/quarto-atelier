@@ -87,11 +87,25 @@ function M.publish(meta, model)
   return meta
 end
 
---- Class that marks a level-1 heading inside a workshop block, for the
---- chapter pass of `atelier-typst.lua`, which runs after this writer has put
---- the content of the block in the list of its parent.
+--- Class that marks a level-1 heading inside a workshop block or the
+--- closing, for the chapter pass of `atelier-typst.lua`, which runs after
+--- this writer has put the content in the list of its parent.
 --- @type string
 local NESTED_CLASS = 'atelier-nested'
+
+--- Mark the level-1 headings of blocks that go into a Typst content block.
+--- @param blocks pandoc.Blocks
+--- @return pandoc.Blocks
+local function mark_nested(blocks)
+  return pandoc.Blocks(blocks):walk({
+    Header = function(header)
+      if header.level == 1 then
+        header.classes:insert(NESTED_CLASS)
+        return header
+      end
+    end,
+  })
+end
 
 --- Wrap blocks in a call of a Typst function that takes content.
 --- @param call string The call without its content, such as `#atelier-terminal`
@@ -100,14 +114,7 @@ local NESTED_CLASS = 'atelier-nested'
 --- @return pandoc.Blocks
 local function wrap(call, blocks, label)
   local result = pandoc.Blocks({ pandoc.RawBlock('typst', call .. '[') })
-  result:extend(pandoc.Blocks(blocks):walk({
-    Header = function(header)
-      if header.level == 1 then
-        header.classes:insert(NESTED_CLASS)
-        return header
-      end
-    end,
-  }))
+  result:extend(mark_nested(blocks))
   result:insert(pandoc.RawBlock('typst', ']' .. (label and (' ' .. label) or '')))
   return result
 end
@@ -262,7 +269,7 @@ local function closing_update(closing)
   else
     head:insert(raw('['))
     blocks:insert(pandoc.Plain(head))
-    blocks:extend(closing.content)
+    blocks:extend(mark_nested(closing.content))
   end
   local tail = pandoc.Inlines({ raw((closing.content ~= nil and ']' or '') .. ', links: (') })
   for _, link in ipairs(closing.links) do

@@ -15,7 +15,7 @@
 --- with the tabset around it, then under the heading before it.
 --- A tabset with other classes or attributes stays a Div around its tabs, so
 --- they still apply to the tabs. A tabset with only an identifier keeps it on
---- an empty Div before the tabs, so a link to the tabset still works and the
+--- a Typst label before the tabs, so a link to the tabset still works and the
 --- tabs stay in the block list around the tabset: Typst writes a Div as a
 --- container, where the tabs get no chapter page.
 --- Remove when: never. The levels are an Atelier choice, not a copy of a
@@ -75,7 +75,7 @@ local in_order
 --- Move the headings of a tabset under the heading before it, and remove
 --- the tabset class, also from a tabset with no tab heading, so Quarto never
 --- falls back to its own rendering. A tabset with only an identifier becomes
---- an empty Div with the identifier, then the tabs.
+--- a Typst label, then the tabs.
 --- @param div pandoc.Div
 --- @return pandoc.Blocks|nil
 --- @return boolean|nil False, so the walk does not enter the tabset again
@@ -113,7 +113,7 @@ local function flatten_tabset(div)
   end
   local blocks = pandoc.Blocks({})
   if div.identifier ~= '' then
-    blocks:insert(pandoc.Div({}, div.attr))
+    blocks:insert(pandoc.RawBlock('typst', '#metadata(none) <' .. div.identifier .. '>'))
   end
   blocks:extend(div.content)
   return blocks, false
