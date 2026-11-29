@@ -56,6 +56,7 @@
 				const place = footer.querySelector(".atelier-slot-number");
 				if (number && place) {
 					place.hidden = false;
+					place.removeAttribute("aria-hidden");
 					place.appendChild(number);
 				}
 				page.appendChild(footer);
@@ -64,9 +65,11 @@
 
 		const start = () => {
 			if (!window.Reveal) return;
+			// Reveal.js can turn on the print view after this script starts, so
+			// the footers follow its `pdf-ready` event.
+			Reveal.on("pdf-ready", paginate);
 			if (Reveal.isPrintView()) {
 				paginate();
-				Reveal.on("pdf-ready", paginate);
 				return;
 			}
 			const run = () => {
