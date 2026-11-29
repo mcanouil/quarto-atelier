@@ -65,9 +65,11 @@ local ROOT_SCOPE = ':root:root'
 local DARK_SCOPE = '.reveal .slides section.dark'
 
 --- The frame around the deck on a dark slide: Reveal.js puts the
---- `data-state` of the current slide on the viewport.
+--- `data-state` of the current slide on the viewport. In a PDF export, the
+--- frame is the footer and the slide number of each page.
 --- @type string
-local DARK_FRAME_SCOPE = '.atelier-dark-state .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons)'
+local DARK_FRAME_SCOPE = '.atelier-dark-state .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
+  .. 'html.print-pdf .reveal .pdf-page:has(> section.dark) > :is(.footer, .slide-number)'
 
 --- The `data-state` of a dark slide and of a section slide.
 --- @type string
@@ -84,6 +86,13 @@ local TITLE_STATE = 'atelier-title-state'
 
 --- @type string
 local NO_NUMBER_STATE = 'atelier-no-number-state'
+
+--- The attribute that names the kind of each slide: `title`, `section` or
+--- `content`. In a PDF export, Reveal.js puts each slide on its own page and
+--- the viewport takes the `data-state` of every slide, so the print rules key
+--- on the kind of the slide of each page.
+--- @type string
+local KIND_ATTRIBUTE = 'data-atelier-kind'
 
 --- The class of a slide in the dark scheme.
 --- @type string
@@ -300,18 +309,35 @@ end
 --- @param section_dark boolean True when the section slides are dark
 --- @return string[]
 local function logo_rules(page_dark, section_dark)
-  local show = function(scope, shown, hidden)
+  local show = function(scopes, shown, hidden)
+    local scope = ':is(' .. table.concat(scopes, ', ') .. ')'
     return {
-      scope .. ' .reveal .atelier-logo-' .. hidden .. ' { display: none; }',
-      scope .. ' .reveal .atelier-logo-' .. shown .. ' { display: block; }',
+      scope .. ' .atelier-logo-' .. hidden .. ' { display: none; }',
+      scope .. ' .atelier-logo-' .. shown .. ' { display: block; }',
+    }
+  end
+  -- On screen, the state of the current slide is on the viewport. In a PDF
+  -- export, the viewport has the states of every slide, so the rule keys on
+  -- the slide of each page.
+  local state = function(name, slide)
+    return {
+      'html:not(.print-pdf) .' .. name .. ' .reveal',
+      'html.print-pdf .reveal .pdf-page:has(> section' .. slide .. ')',
     }
   end
   if not page_dark then
-    return show(':is(.' .. DARK_STATE .. (section_dark and (', .' .. SECTION_STATE) or '') .. ')', 'dark', 'light')
+    local scopes = state(DARK_STATE, '.' .. DARK_CLASS)
+    if section_dark then
+      for _, scope in ipairs(state(SECTION_STATE, '[' .. KIND_ATTRIBUTE .. '="section"]')) do
+        scopes[#scopes + 1] = scope
+      end
+    end
+    return show(scopes, 'dark', 'light')
   end
-  local rules = show(':root', 'dark', 'light')
+  local rules = show({ ':root .reveal' }, 'dark', 'light')
   if not section_dark then
-    for _, rule in ipairs(show('.' .. SECTION_STATE, 'light', 'dark')) do
+    local light = state(SECTION_STATE, '[' .. KIND_ATTRIBUTE .. '="section"]:not(.' .. DARK_CLASS .. ')')
+    for _, rule in ipairs(show(light, 'light', 'dark')) do
       rules[#rules + 1] = rule
     end
   end
@@ -421,6 +447,7 @@ local function publish(meta)
   local attributes = meta['title-slide-attributes'] or {}
   local states = attributes['data-state'] and pandoc.utils.stringify(attributes['data-state']) or ''
   attributes['data-state'] = (states == '' and TITLE_STATE) or (states .. ' ' .. TITLE_STATE)
+  attributes[KIND_ATTRIBUTE] = 'title'
   meta['title-slide-attributes'] = attributes
   meta['atelier-motif'] = true
   return meta
@@ -435,18 +462,29 @@ local function add_class(attr, class)
   end
 end
 
---- Add a state to the `data-state` of a slide, after the states of the author.
+--- Add states to the `data-state` of a slide, after the states that it has.
 --- @param attr pandoc.Attr
---- @param state string
-local function add_state(attr, state)
-  local states = attr.attributes['data-state'] or attr.attributes['state'] or ''
-  for name in states:gmatch('%S+') do
-    if name == state then
-      return
+--- @param added string The states to add, separated by spaces
+local function add_state(attr, added)
+  local states = attr.attributes['data-state'] or ''
+  for state in added:gmatch('%S+') do
+    if not (' ' .. states .. ' '):find(' ' .. state .. ' ', 1, true) then
+      states = (states == '' and state) or (states .. ' ' .. state)
     end
   end
+  attr.attributes['data-state'] = states
+end
+
+--- Move the `state` of the author into `data-state`. Reveal.js reads both,
+--- and Pandoc writes both as `data-state`, so one of them would be lost.
+--- @param attr pandoc.Attr
+local function merge_states(attr)
+  local own = attr.attributes['state']
+  if own == nil then
+    return
+  end
   attr.attributes['state'] = nil
-  attr.attributes['data-state'] = (states == '' and state) or (states .. ' ' .. state)
+  add_state(attr, own)
 end
 
 --- Give a slide its background colour, unless the author set one.
@@ -458,15 +496,24 @@ local function set_background(attr, colour)
   end
 end
 
---- Mark the section slides and the dark slides. Reveal.js paints the
---- background of a slide on its own layer, so each one gets its colour. A
---- section slide with the `dark` class takes the dark tokens, so it gets the
---- section colour of the dark scheme.
+--- Mark the kind of each slide, the section slides and the dark slides.
+--- Reveal.js paints the background of a slide on its own layer, so each one
+--- gets its colour. A section slide with the `dark` class takes the dark
+--- tokens, so it gets the section colour of the dark scheme. A level-1
+--- heading starts a section slide only when the slides are deeper, so with
+--- `slide-level: 1` each level-1 heading starts a content slide.
 --- @param header pandoc.Header
 --- @return pandoc.Header|nil
 local function mark_slide(header)
+  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
+  if header.level > slide_level then
+    return nil
+  end
+  merge_states(header.attr)
   local dark = header.classes:includes(DARK_CLASS)
-  if header.level == 1 then
+  local section = header.level == 1 and slide_level >= 2
+  header.attributes[KIND_ATTRIBUTE] = section and 'section' or 'content'
+  if section then
     add_class(header.attr, SECTION_CLASS)
     add_state(header.attr, dark and DARK_STATE or SECTION_STATE)
     add_state(header.attr, NO_NUMBER_STATE)
@@ -481,9 +528,8 @@ local function mark_slide(header)
     set_background(header.attr, deck.dark_bg)
     add_class(header.attr, DARK_BACKGROUND_CLASS)
     add_state(header.attr, DARK_STATE)
-    return header
   end
-  return nil
+  return header
 end
 
 --- Answer the light and the dark image of the logo, for the logo slot of the
