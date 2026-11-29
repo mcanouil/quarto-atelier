@@ -12,7 +12,7 @@
 		// script puts the states of the current slide on the viewport.
 		// Upstream: none filed (hakimel/reveal.js scroll view ignores `data-state`)
 		// Remove when: the Reveal.js that Quarto bundles applies `data-state` in scroll view.
-		const statesOf = (el) => (el?.dataset.state || "").split(" ").filter(Boolean);
+		const statesOf = (el) => (el.dataset.state || "").split(" ").filter(Boolean);
 
 		const start = () => {
 			if (!window.Reveal) return;
@@ -25,7 +25,7 @@
 				const all = new Set(
 					[...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf),
 				);
-				const current = [...statesOf(slide.parentElement.closest("section")), ...statesOf(slide)];
+				const current = statesOf(slide);
 				all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
 			};
 
