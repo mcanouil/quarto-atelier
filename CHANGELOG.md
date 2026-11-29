@@ -55,6 +55,9 @@
 - build: Update the embedded extensions to their latest releases and the vendored Lua modules to 2.14.0.
 - fix: The `og:url` of a page uses `website.site-url` when `extensions.atelier.site-url` is not set, so the YAML anchor is no longer needed. (#185)
 - fix: A brand with no dark mode now gives the dark scheme its colours as well as its defaults. (#185)
+- fix: The focus ring on the footer, the floating sidebar and the title banner, and the links on a banner hero, a striped or hovered table row and a card header, now keep their contrast in every preset and chrome colour. (#186)
+- fix: A page with a dark paper now prints in dark ink on white paper. (#186)
+- fix: The icon-only tools of the navbar get a tooltip, and the " (opens in a new tab)" text of an icon-only link follows the page language. (#186)
 
 ## 0.15.3 (2026-11-23)
 

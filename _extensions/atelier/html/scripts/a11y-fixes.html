@@ -513,8 +513,18 @@
 			}
 		});
 		enhanceTogglesIn(document.body);
+		// Typing in the search box adds many nodes, so collect them and handle them
+		// once per frame.
+		let addedNodes = [];
 		new MutationObserver((mutations) => {
-			mutations.forEach((mutation) => mutation.addedNodes.forEach(enhanceTogglesIn));
+			const first = addedNodes.length === 0;
+			mutations.forEach((mutation) => addedNodes.push(...mutation.addedNodes));
+			if (!first) return;
+			requestAnimationFrame(() => {
+				const nodes = addedNodes;
+				addedNodes = [];
+				nodes.forEach(enhanceTogglesIn);
+			});
 		}).observe(document.body, { childList: true, subtree: true });
 
 		// A link with role="button" does not react to Space as a button does.

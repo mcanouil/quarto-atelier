@@ -39,6 +39,7 @@ local LABELS = {
   'footnote-back',
   'code-window',
   'version',
+  'opens-in-new-tab',
 }
 
 --- Version of the `site_libs` folder of the fonts, not of one package.
