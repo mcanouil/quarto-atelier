@@ -109,10 +109,9 @@ brand: _brand.yml
 lightbox: auto
 
 extensions:
-  # Quarto keeps the `website` block out of the metadata it hands to Lua
-  # filters, so the social-metadata filter cannot read `website.site-url` to
-  # build `og:url` and the canonical link. The anchor above republishes the same
-  # scalar here, without a second copy of the string.
+  # The social-metadata filter reads `website.site-url` for `og:url`. A value
+  # under `extensions.atelier.site-url` wins over it. The anchor above
+  # repeats the same scalar here, without a second copy of the string.
   atelier:
     site-url: *site-url
     icon: assets/icons/icon.svg

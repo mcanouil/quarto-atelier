@@ -272,14 +272,6 @@ local function contrast(c, bg, goal)
   return contrast_all(c, { bg }, goal)
 end
 
---- `atelier-contrast-all()`, for a caller that paints text on its own
---- backgrounds, such as the highlighting of a Typst code block.
---- @param c Colour The text colour
---- @param bgs Colour[] The backgrounds, which share one tone
---- @param goal number The contrast ratio to reach on each background
---- @return Colour
-M.contrast_all = contrast_all
-
 --- The colour as `#rrggbb`, painted on a background when it is translucent.
 --- @param c Colour
 --- @param bg Colour The background under a translucent colour
@@ -660,18 +652,6 @@ local function brand_mode(scheme)
   return brand and (brand[scheme] or brand.light)
 end
 
---- The brand of one scheme for its colours. Quarto adds a brand colour
---- layer to a bundle only when the brand has that mode.
---- @param scheme string The colour scheme, `light` or `dark`
---- @return table|nil
-local function brand_colour_mode(scheme)
-  if type(_G.param) ~= 'function' then
-    return nil
-  end
-  local brand = _G.param('brand')
-  return brand and brand[scheme]
-end
-
 --- Read the Bootstrap defaults that the brand sets for one colour scheme.
 --- @param scheme string The colour scheme, `light` or `dark`
 --- @return table The `defaults.bootstrap.defaults` table, empty when the brand sets none
@@ -718,7 +698,7 @@ local function brand_variables(scheme)
   for name, value in pairs(M.brand_defaults(scheme)) do
     values[name] = plain(value)
   end
-  local mode = brand_colour_mode(scheme)
+  local mode = brand_mode(scheme)
   local processed = mode and mode.processedData
   local colours = processed and processed.color or {}
   local data_colour = mode and mode.data and mode.data.color or {}
