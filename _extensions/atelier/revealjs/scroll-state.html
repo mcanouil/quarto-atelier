@@ -25,14 +25,13 @@
 				if (!Reveal.isScrollView()) return;
 				const slide = Reveal.getCurrentSlide();
 				if (!slide) return;
-				const current = new Set([...statesOf(slide.parentElement.closest("section")), ...statesOf(slide)]);
-				all.forEach((state) => viewport.classList.toggle(state, current.has(state)));
+				const current = [...statesOf(slide.parentElement.closest("section")), ...statesOf(slide)];
+				all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
 			};
 
 			const run = () => {
 				sync();
 				Reveal.on("slidechanged", sync);
-				Reveal.on("resize", sync);
 				window.addEventListener("resize", () => requestAnimationFrame(sync));
 			};
 			if (Reveal.isReady()) run();
