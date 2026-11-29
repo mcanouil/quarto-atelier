@@ -1619,6 +1619,25 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
     pre code span {
       color: $atelier-print-ink !important;
     }
+
+    // The landing styles paint their ink from colours baked for the dark paper.
+    .atelier-eyebrow,
+    .atelier-card iconify-icon {
+      color: $atelier-print-link;
+    }
+
+    .atelier-lead,
+    .atelier-detail,
+    .atelier-card p {
+      color: #4d4d4d;
+    }
+
+    // Print drops backgrounds, so the number of a legend takes the ink itself.
+    .atelier-legend ol > li::before {
+      background: transparent;
+      border: 1px solid $atelier-print-ink;
+      color: $atelier-print-ink;
+    }
   }
 }
 
