@@ -119,9 +119,16 @@ end
 --- @type fun(): table|nil
 local project_website
 
+--- Tell whether the project is a book, where Quarto resolves paths as in a website.
+--- @return boolean
+local function project_book()
+  local project = meta_mod.get_project_metadata()
+  return project ~= nil and project.book ~= nil
+end
+
 --- Answer a brand logo path relative to the output file of the document.
 --- Quarto gives a brand logo path relative to the project root, and resolves
---- it itself in a website. In another project, the raw HTML of the logo goes
+--- it itself in a website or a book. In another project, the raw HTML of the logo goes
 --- into pages in subfolders, so the path climbs from the folder of the
 --- output file. A URL, an absolute path and a Typst document keep the path.
 --- @param path string The path that the brand gives
@@ -131,6 +138,7 @@ local function relative_to_output(path)
     path:match('^%a[%w+.-]*:')
     or pandoc.path.is_absolute(path)
     or project_website() ~= nil
+    or project_book()
     or not quarto.doc.is_format('html:js')
   then
     return path
