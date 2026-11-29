@@ -1338,7 +1338,7 @@ end
 
 --- Split an objective item into its text and its further blocks.
 --- @param item pandoc.Blocks The list item
---- @return pandoc.Inlines text The text of the first block: its inlines for a paragraph, its code for a code block, its plain text for any other block. Empty only for an empty item.
+--- @return pandoc.Inlines text The text of the first block: its inlines for a paragraph, its code for a code block. Empty for any other first block, which stays in the item.
 --- @return integer rest The position of the first further block in the item
 function M.objective_text(item)
   local first = item[1]
@@ -1351,7 +1351,7 @@ function M.objective_text(item)
   if first.t == 'CodeBlock' then
     return pandoc.Inlines({ pandoc.Code(first.text) }), 2
   end
-  return pandoc.Inlines({ pandoc.Str(pandoc.utils.stringify(first)) }), 2
+  return pandoc.Inlines({}), 1
 end
 
 --- The blocks with a head icon, by class, with the Bootstrap Icons name of

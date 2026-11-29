@@ -171,6 +171,7 @@ They work in both modes, on a documentation page as on a workshop page.
 
 An `.objectives` div holds a bullet list.
 Each item becomes a checkbox with a label, and the reader can tick it.
+The browser keeps the ticks of a page, so they stay after a reload.
 The default title is "By the end of this module, you can".
 
 ```markdown
@@ -616,6 +617,7 @@ The browser keeps the progress of the reader in `localStorage`.
 The progress holds the pages that the reader opened, the headings that the reader read, and the objectives that the reader ticked.
 The key is `atelier:<site path>:<sidebar id>`.
 In the live demo, the key is `atelier:/quarto-atelier/demos/workshop-sidebar/:workshop`.
+A page that no listed sidebar holds keeps only its ticked objectives, under the key `atelier-objectives:<page path>`.
 
 Atelier has no control to reset the progress.
 To start again, the reader removes the site data in the browser settings.
