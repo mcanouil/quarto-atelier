@@ -59,10 +59,10 @@
 - fix: A page with a dark paper now prints in dark ink on white paper. (#186)
 - fix: A navbar dropdown stays inside a 320 px viewport, a docked sidebar link changes colour on keyboard focus, and the announcement action gets its fill on keyboard focus. (#186)
 - fix: The icon-only tools of the navbar get a tooltip, and the " (opens in a new tab)" text of an icon-only link follows the page language. (#186)
-- fix: The gitlink menu in the tools row of a sidebar no longer has a shadow. (#PRNUM)
-- fix: A terminal block on a light page prints in dark ink on white paper, as it does on a dark page. (#PRNUM)
-- fix: The motif on the title and section pages of a deck exported to PDF no longer has a thin line along the edge of its box. (#PRNUM)
-- fix: The skip link of a deck stays inside a narrow window when it has the focus. (#PRNUM)
+- fix: The gitlink menu in the tools row of a sidebar no longer has a shadow. (#189)
+- fix: A terminal block on a light page prints in dark ink on white paper, as it does on a dark page. (#189)
+- fix: The motif on the title and section pages of a deck exported to PDF no longer has a thin line along the edge of its box. (#189)
+- fix: The skip link of a deck stays inside a narrow window when it has the focus. (#189)
 
 ## 0.15.3 (2026-11-23)
 
