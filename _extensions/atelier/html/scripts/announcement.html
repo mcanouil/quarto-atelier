@@ -17,6 +17,8 @@
 		if (button) {
 			// Quarto removes the bar on dismissal, and the focused button goes with it,
 			// so focus would fall to the body. This runs before Quarto's handler and only moves focus.
+			// Upstream: none filed (WCAG 2.4.3)
+			// Remove when: Quarto moves focus to the next control when it removes the announcement bar.
 			function isVisible(element) {
 				if (typeof element.checkVisibility === "function") {
 					return element.checkVisibility({ visibilityProperty: true });
