@@ -449,6 +449,7 @@ language:
 | `atelier-answer-title`           | `Answer`                             | `Réponse`                                   |
 | `atelier-answer-page`            | `Answer: page {page}`                | `Réponse : page {page}`                     |
 | `atelier-answers-title`          | `Answers`                            | `Réponses`                                  |
+| `atelier-opens-in-new-tab`       | ` (opens in a new tab)`            | ` (s'ouvre dans un nouvel onglet)`        |
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
