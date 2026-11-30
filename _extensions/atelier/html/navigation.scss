@@ -502,12 +502,6 @@ body.floating .sidebar.sidebar-navigation {
   font-weight: 650;
 }
 
-// Quarto sets the hover colour to the link colour with !important. On a dark
-// chrome, such as the quarto preset in light mode, that colour has no contrast.
-#TOC .nav-link:not(.active):hover {
-  color: var(--atelier-toc-fg) !important;
-}
-
 // Quarto draws a grey rule along the left of each entry and mutes the section
 // number. The rule takes the border token, and the number takes the ink of its
 // entry, which the entry holds to contrast.
