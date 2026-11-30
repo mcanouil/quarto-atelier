@@ -873,6 +873,13 @@ html.print-pdf .reveal .slide-background.atelier-motif::after {
   background-position: top right;
 }
 
+// A rule of the Reveal.js theme gives the skip link of the a11y plugin
+// `position: relative`, so the centring of the plugin does not apply and the
+// link sticks out of the right edge of a 320 px window when it has the focus.
+.reveal a.revealjs-a11y-skip-link {
+  position: absolute;
+}
+
 @media (forced-colors: active) {
   .reveal .slide-background.atelier-motif::after {
     display: none;
