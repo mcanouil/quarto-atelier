@@ -304,9 +304,14 @@ local function meta_text(value)
   return str.stringify(value)
 end
 
+-- Pandoc's template variables hold Typst markup escapes (`snake\_case`), which
+-- are kept as they are inside a string literal, so the DOI and the keywords
+-- reach the PDF metadata with their backslashes. This writes them as literals.
+-- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15056
+-- Remove when: the minimum Quarto version includes the fix.
+
 --- Write the DOI and the keywords as Typst string literals, for
---- `typst/typst-show.typ`. Pandoc's template variables hold markup escapes,
---- which are not valid in a string literal.
+--- `typst/typst-show.typ`.
 --- @param meta table
 local function publish_strings(meta)
   if meta.doi ~= nil then
