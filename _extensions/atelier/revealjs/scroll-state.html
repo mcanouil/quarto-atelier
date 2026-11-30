@@ -10,8 +10,8 @@
 		// `data-state` classes on the viewport. The classes of the slide before
 		// the scroll view stay on every slide, and no slide gets its own. This
 		// script puts the states of the current slide on the viewport.
-		// Upstream: none filed (hakimel/reveal.js scroll view ignores `data-state`)
-		// Remove when: the Reveal.js that Quarto bundles applies `data-state` in scroll view.
+		// Upstream: https://github.com/hakimel/reveal.js/issues/3965
+		// Remove when: the minimum Quarto version includes the fix.
 		const statesOf = (el) => (el.dataset.state || "").split(" ").filter(Boolean);
 
 		const start = () => {
