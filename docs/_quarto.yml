@@ -31,7 +31,7 @@ website:
   repo-url: https://github.com/mcanouil/quarto-atelier
   open-graph:
     image: &og-image assets/social/og-image.png
-    image-alt: &og-alt "The quarto-atelier social card: the extension name and the \"project\" badge over the line \"Accessible, brand-driven documentation sites, ready out of the box\", beside a dark code window showing _quarto.yml."
+    image-alt: &og-alt "Social card for quarto-atelier: the name over the line 'Build documentation sites from one brand file, in HTML, Typst and Reveal.js.', with the type project and format and html and typst and revealjs under a thin line."
   twitter-card:
     image: *og-image
     image-alt: *og-alt
