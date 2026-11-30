@@ -242,9 +242,11 @@ local function font_declarations(scheme)
   return lines
 end
 
---- The rules of the motif of a deck: the mask of the preset and its size on the
+--- The rules of the motif of a deck: the mask of the preset, and its size on the
 --- title slide and on the section slides, for the background that paints the
---- motif and for the slide that keeps its text clear of it, and its colour and opacity on the title slide, on the section slides and on
+--- motif and for the slide that keeps its text clear of it. Also its colour,
+--- its opacity and its image in that colour, which the print export draws
+--- in place of the mask, on the title slide, on the section slides and on
 --- the dark section slides, after the surface that `mark_slide` paints. A
 --- light surface takes the mark at `motifs.LIGHT_OPACITY`, and a dark one the
 --- ink, or the chrome mark on a section slide. The motif sits on the slide
@@ -277,7 +279,9 @@ local function motif_rules(scheme, tokens, dark)
     local is_dark = palette.tone(values[entry.surface]) == 'dark'
     local paint = values[is_dark and entry.dark or entry.light]
     lines[#lines + 1] = entry.scope .. ' {'
-    lines[#lines + 1] = '  --atelier-motif-paint: ' .. palette.hex(paint, values[entry.surface]) .. ';'
+    local hex = palette.hex(paint, values[entry.surface])
+    lines[#lines + 1] = '  --atelier-motif-paint: ' .. hex .. ';'
+    lines[#lines + 1] = '  --atelier-motif-image: ' .. motifs.image(motifs.name(preset), hex) .. ';'
     lines[#lines + 1] = '  --atelier-motif-opacity: ' .. (is_dark and '1' or string.format('%g', motifs.LIGHT_OPACITY)) .. ';'
     lines[#lines + 1] = '}'
   end
