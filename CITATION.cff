@@ -10,4 +10,4 @@ repository-code: "https://github.com/mcanouil/quarto-atelier"
 url: "https://m.canouil.dev/quarto-atelier/"
 license: "MIT License"
 date-released: "2026-11-30"
-version: 0.16.0
+version: 0.16.1
