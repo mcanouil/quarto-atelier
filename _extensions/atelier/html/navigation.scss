@@ -1036,6 +1036,8 @@ $atelier-toc-link-lists: ".quarto-alternate-formats, .quarto-alternate-notebooks
 .sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:hover,
 .sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:focus-visible {
   color: var(--atelier-toc-accent) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 // Quarto bakes the glyph of the reader toggle into a data URI with the colour
