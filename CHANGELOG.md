@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: In a Reveal.js deck, annotated code with `code-line-numbers` steps now shows the note of each step as a tooltip. The code of earlier steps no longer shows through the current step.
+- fix: A Reveal.js deck now shows each code annotation as a tooltip on its marker, in place of the list under the code, and highlight steps open their notes one by one. The code of earlier steps no longer shows through the current step.
 
 ## 0.16.1 (2026-11-30)
 
