@@ -28,5 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Check the token map against the theme files
         run: python3 scripts/generate-highlighting.py --check

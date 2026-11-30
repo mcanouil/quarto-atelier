@@ -90,10 +90,21 @@ def read_styles(themes: Path, preset: str, scheme: str) -> dict[str, dict[str, o
     path = themes / f"atelier-{preset}-{scheme}.theme"
     if not path.is_file():
         raise SystemExit(f"Missing theme file: {path}.")
-    styles = json.loads(path.read_text(encoding="utf-8"))["text-styles"]
+    theme = json.loads(path.read_text(encoding="utf-8"))
+    if "text-styles" not in theme:
+        raise SystemExit(f"{path.name}: no `text-styles` key.")
+    styles = theme["text-styles"]
     missing = sorted(set(CLASSES) - set(styles))
     if missing:
         raise SystemExit(f"{path.name}: missing token types {', '.join(missing)}.")
+    for name in CLASSES:
+        absent = [
+            key
+            for key in ("text-color", "bold", "italic", "underline")
+            if key not in styles[name]
+        ]
+        if absent:
+            raise SystemExit(f"{path.name}: {name} has no {', '.join(absent)}.")
     return styles
 
 

@@ -47,6 +47,8 @@ INPUTS: tuple[Path, ...] = (
     ROOT / "docs" / "_samples",
     ROOT / "docs" / "_demos",
     ROOT / "templates",
+    BUILD_SCRIPT,
+    SYNC_SCRIPT,
     Path(__file__).resolve(),
 )
 SKIPPED_DIRECTORIES = {".quarto", "__pycache__"}
@@ -283,11 +285,16 @@ def render_samples(build_root: Path, stems: Sequence[str]) -> None:
     """
     work = build_root / "samples"
     shutil.copytree(SAMPLES, work)
-    subprocess.run(
+    sync = subprocess.run(
         [str(SYNC_SCRIPT), str(work / "_extensions" / "local")],
-        check=True,
+        check=False,
         capture_output=True,
+        text=True,
     )
+    if sync.returncode != 0:
+        raise SystemExit(
+            f"{SYNC_SCRIPT.name} failed (exit {sync.returncode}):\n{sync.stderr}"
+        )
     for stem in stems:
         print(f"[samples] Rendering {stem}.qmd")
         result = subprocess.run(
@@ -508,6 +515,7 @@ def publish(
         output: Gallery folder that receives the images.
         shots: Shots of the run.
         digest: Input digest to write, or `None` to keep the old digest file.
+            A digest also means a full run, so images without a shot are deleted.
 
     Raises:
         SystemExit: A shot has no image in staging. The output folder is then
@@ -522,6 +530,12 @@ def publish(
     for shot in shots:
         shutil.move(staging / f"{shot.name}.png", output / f"{shot.name}.png")
     if digest is not None:
+        # A full run holds every shot, so an image without a shot is an orphan.
+        known = {f"{shot.name}.png" for shot in shots}
+        for orphan in output.glob("*.png"):
+            if orphan.name not in known:
+                orphan.unlink()
+                print(f"[gallery] Removed orphan {orphan.name}")
         (output / DIGEST_FILE.name).write_text(f"{digest}\n", encoding="utf-8")
     print(f"[gallery] {len(shots)} images in {output}")
 
