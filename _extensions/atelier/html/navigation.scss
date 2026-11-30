@@ -513,6 +513,11 @@ body.floating .sidebar.sidebar-navigation {
   color: inherit;
 }
 
+#quarto-content #TOC :is(.nav-link:not(.active), .toc-action):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 #quarto-margin-sidebar #TOC {
   padding: 0.9rem;
   border: 1px solid var(--atelier-toc-border);
