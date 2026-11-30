@@ -131,8 +131,8 @@ end
 --- @return string
 local function svg(name, paint)
   local parts = { '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMin slice" data-motif="' .. name .. '">' }
+  local fill = paint and (' fill="' .. paint .. '"') or ''
   for _, shape in ipairs(M.shapes(name)) do
-    local fill = paint and (' fill="' .. paint .. '"') or ''
     local opacity = fill .. ' fill-opacity="' .. number(shape.opacity) .. '"/>'
     if shape.kind == 'rect' then
       parts[#parts + 1] = string.format('<rect x="%s" y="%s" width="%s" height="%s"', number(shape.x), number(shape.y),

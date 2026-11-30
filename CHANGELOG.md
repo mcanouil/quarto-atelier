@@ -62,6 +62,7 @@
 - fix: The gitlink menu in the tools row of a sidebar no longer has a shadow. (#PRNUM)
 - fix: A terminal block on a light page prints in dark ink on white paper, as it does on a dark page. (#PRNUM)
 - fix: The motif on the title and section pages of a deck exported to PDF no longer has a thin line along the edge of its box. (#PRNUM)
+- fix: The skip link of a deck stays inside a narrow window when it has the focus. (#PRNUM)
 
 ## 0.15.3 (2026-11-23)
 
