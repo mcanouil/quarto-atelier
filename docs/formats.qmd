@@ -174,6 +174,7 @@ It shows the slide number as "n/total" and a progress bar.
 
 - The title slide shows the title, the subtitle, the authors, and the date.
 - Each level-1 heading makes a section slide, painted with the chrome colours of the site.
+  With `slide-level: 1`, a level-1 heading makes a content slide instead.
 - A slide with the class `.dark` uses the dark colours.
 - The menu button, the chalkboard buttons, and the footer share one row at the bottom of each slide.
 - The footer shows the title of the document on the left and your `footer` text in the centre.
@@ -183,6 +184,8 @@ It shows the slide number as "n/total" and a progress bar.
   A dark slide shows the dark image of the logo.
 - The title slide shows only your `footer` text in that row, with no slide number.
   A section slide shows no slide number.
+- A PDF export (`?print-pdf`) shows the same row on each page, with the footer of the slide on that page.
+  The slide number shows only the number of the page, not "n/total".
 
 ::: {layout-ncol=2}
 ![Title slide](assets/gallery/formats-slide-title.png){.lightbox group="revealjs-slides" width="1280" height="720" loading="lazy" fig-alt="The title slide of a deck: the title, the subtitle, the author, and the date on a pale page."}
