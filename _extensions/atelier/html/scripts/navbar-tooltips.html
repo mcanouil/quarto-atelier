@@ -62,6 +62,10 @@
 		// A tool is an <a class="quarto-navigation-tool">, not a nav-link. The colour
 		// scheme toggle has its own tooltip below.
 		var linkSelector = "#quarto-header .navbar a:is(.nav-link, .quarto-navigation-tool):not(.quarto-color-scheme-toggle)";
+		// Quarto opens a navbar link with `target="_blank"` in a new tab and gives
+		// no sign of it to assistive technology, so the name of the link gets a suffix.
+		// Upstream: none filed (WCAG 3.2.5)
+		// Remove when: Quarto names a navbar link that opens in a new tab as such.
 		var newTabSuffix = labels["opens-in-new-tab"] || "";
 
 		document.querySelectorAll(linkSelector).forEach(function (link) {

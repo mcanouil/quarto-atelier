@@ -105,6 +105,8 @@
 
 		// Quarto marks the current entry with a class only. Mirror it in
 		// aria-current so assistive technology announces it.
+		// Upstream: none filed (WCAG 4.1.2)
+		// Remove when: Quarto sets aria-current on the current entry of the table of contents.
 		var links = toc.querySelectorAll(".nav-link");
 		function syncCurrent() {
 			links.forEach(function (link) {
