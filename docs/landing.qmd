@@ -102,9 +102,12 @@ Below the `md` breakpoint, the figure goes below the text.
 The image is in an empty span, `[...]{}`, so that Quarto shows it without a caption.
 The text in the square brackets of the image is its alternative text.
 
-A wide image, such as a social card, goes below the text and takes the full width of the hero, so that its text stays readable.
-Atelier finds a wide image from its `width` and `height` attributes, in pixels such as `600` or `600px`: the width is at least 1.5 times the height.
-Without the two attributes, the image stays beside the text.
+Atelier reads the shape of the image from its `width` and `height` attributes, in pixels such as `600` or `600px`.
+A wide image, such as a social card or a 16:9 screenshot, has a width of at least 1.7 times its height.
+It goes below the text and takes the full width of the hero, so that its text stays readable.
+A landscape image, such as a 16:10 screenshot, has a width of at least 1.25 times its height.
+It stays beside the text and fills its column.
+Without the two attributes, the image stays beside the text, with the width limit of a logo.
 
 ::: {#hero-wide .atelier-hero}
 

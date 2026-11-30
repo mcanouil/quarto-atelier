@@ -192,6 +192,14 @@ function M.in_website()
   return project_website() ~= nil
 end
 
+--- Answer the `title` of the website, or nil outside a website or when it is
+--- empty.
+--- @return string|nil
+function M.site_title()
+  local website = project_website()
+  return website and text(website.title) or nil
+end
+
 --- Answer a path without its leading `./`, `../` or `/`, to compare two
 --- spellings of one path, such as a path from the project root and a brand
 --- path from `relative_to_output`.
