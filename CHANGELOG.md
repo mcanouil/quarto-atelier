@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A Reveal.js deck in a subfolder of a website now shows the brand logo on its title slide and in its footer. (#194)
+
 ## 0.16.0 (2026-11-30)
 
 - feat: Run the embedded extensions in Typst and Reveal.js as well as HTML, so the `iconify` shortcode no longer fails in Typst. (#145)
