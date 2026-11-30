@@ -192,8 +192,9 @@ function M.in_website()
   return project_website() ~= nil
 end
 
---- Answer a path without its leading `./` or `/`, to compare two spellings of
---- one path.
+--- Answer a path without its leading `./`, `../` or `/`, to compare two
+--- spellings of one path, such as a path from the project root and a brand
+--- path from `relative_to_output`.
 --- @param path string
 --- @return string
 local function bare(path)
