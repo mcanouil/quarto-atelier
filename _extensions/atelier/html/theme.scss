@@ -1263,7 +1263,6 @@ body .navbar .gitlink-widget-dropdown {
   .navbar .dropdown-menu {
     position: absolute;
     top: 100%;
-    right: 0;
     left: 0;
     max-width: 100%;
   }
@@ -1569,31 +1568,58 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
   }
 }
 
-// A page with dark paper prints its light ink on white paper, where it cannot
-// be read. In print, such a page takes the ink and the links of a light page.
-@if tone($body-bg) == "dark" {
-  $atelier-print-ink: #1a1a1a;
-  $atelier-print-link: atelier-theme-contrast($primary, #fff);
+// A page with dark paper, or a dark chrome, prints its light ink on white
+// paper, where it cannot be read. In print, such a page takes the ink and the
+// links of a light page. Print drops backgrounds by default, so every surface
+// that is reset here is white as well, for a reader who turns them on.
+$atelier-print-ink: #1a1a1a;
+$atelier-print-muted: #4d4d4d;
+$atelier-print-surface: #f5f5f5;
+$atelier-print-surface-strong: #eaeaea;
+$atelier-print-border: #ccc;
+$atelier-print-link: atelier-theme-contrast($primary, #fff);
 
+@if tone($atelier-chrome-bg) == "dark" or tone($body-bg) == "dark" {
+  @media print {
+    :root {
+      --atelier-navbar-bg: #fff;
+      --atelier-navbar-surface: #{$atelier-print-surface};
+      --atelier-navbar-fg: #{$atelier-print-ink};
+      --atelier-navbar-muted: #{$atelier-print-muted};
+      --atelier-navbar-accent: #{$atelier-print-link};
+      --atelier-navbar-border: #{$atelier-print-border};
+    }
+
+    footer.footer,
+    footer.footer .nav-footer,
+    .quarto-title-banner {
+      background: #fff !important;
+      color: $atelier-print-ink !important;
+    }
+  }
+}
+
+@if tone($body-bg) == "dark" {
   @media print {
     :root {
       --atelier-bg: #fff;
       --atelier-fg: #{$atelier-print-ink};
       --atelier-heading: #{$atelier-print-ink};
-      --atelier-muted: #4d4d4d;
-      --atelier-surface: #f5f5f5;
-      --atelier-surface-strong: #eaeaea;
-      --atelier-border: #ccc;
+      --atelier-muted: #{$atelier-print-muted};
+      --atelier-surface: #{$atelier-print-surface};
+      --atelier-surface-strong: #{$atelier-print-surface-strong};
+      --atelier-border: #{$atelier-print-border};
       --atelier-link: #{$atelier-print-link};
       --atelier-link-hover: #{$atelier-print-link};
       --atelier-accent-text: #{$atelier-print-link};
       --atelier-accent-ink: #{$atelier-print-link};
       --atelier-terminal-bg: #fff;
       --atelier-terminal-fg: #{$atelier-print-ink};
-      --atelier-terminal-muted: #4d4d4d;
-      --atelier-terminal-border: #ccc;
+      --atelier-terminal-muted: #{$atelier-print-muted};
+      --atelier-terminal-border: #{$atelier-print-border};
       --atelier-terminal-prompt: #{$atelier-print-link};
-      --atelier-terminal-highlight: #eaeaea;
+      --atelier-terminal-highlight: #{$atelier-print-surface-strong};
+      --atelier-code-ink: #{$atelier-print-ink};
       --bs-body-bg: #fff;
       --bs-body-color: #{$atelier-print-ink};
       --bs-link-color: #{$atelier-print-link};
@@ -1614,11 +1640,7 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
     }
 
     // The syntax colours and the callout ink are baked for the dark paper.
-    :root {
-      --atelier-code-ink: #{$atelier-print-ink};
-    }
-
-    // `content.scss` sets the ink on the callout itself, with the same
+    // `content.scss` sets the callout ink on the callout itself, with the same
     // specificity and a later place in the cascade.
     .callout {
       --atelier-callout-ink: #{$atelier-print-ink} !important;
@@ -1630,7 +1652,8 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
       color: $atelier-print-ink !important;
     }
 
-    // The landing styles paint their ink from colours baked for the dark paper.
+    // The landing styles paint their ink and surfaces from colours baked for
+    // the dark paper.
     .atelier-eyebrow,
     .atelier-card iconify-icon {
       color: $atelier-print-link;
@@ -1639,7 +1662,12 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
     .atelier-lead,
     .atelier-detail,
     .atelier-card p {
-      color: #4d4d4d;
+      color: $atelier-print-muted;
+    }
+
+    .atelier-hero.banner {
+      border-color: $atelier-print-border;
+      background: transparent;
     }
 
     // Print drops backgrounds, so the number of a legend takes the ink itself.
