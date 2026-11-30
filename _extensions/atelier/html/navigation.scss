@@ -185,8 +185,12 @@
 
 // The widget menu shadow is fixed in widget.css, with no property to set, so it
 // is repainted from the shadow token here.
-body .gitlink-widget:not(.gitlink-widget-sidebar) .gitlink-widget-dropdown {
+body .gitlink-widget:not(.gitlink-widget-sidebar, .gitlink-widget-tools *) .gitlink-widget-dropdown {
   box-shadow: 0 12px 30px -16px var(--atelier-shadow);
+}
+
+body .gitlink-widget-tools .gitlink-widget-dropdown {
+  box-shadow: none;
 }
 
 // The widget and the search button are added after the first paint, so each one
