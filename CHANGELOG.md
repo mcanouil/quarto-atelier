@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix: A Reveal.js deck in a subfolder of a website now shows the brand logo on its title slide and in its footer. (#194)
+- fix: The format, notebook and code links in the table of contents no longer have a vertical rule beside them. Other Links now gets the same spacing and hover colour as the other link lists. (#196)
 
 ## 0.16.0 (2026-11-30)
 
