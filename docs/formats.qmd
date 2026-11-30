@@ -54,9 +54,9 @@ By default, the PDF has a compact layout:
 
 - A title block with the title, the subtitle, the authors, the date, and the logo.
 - The table of contents, if `toc` is on.
-- Numbered sections.
+- The sections, with numbers if `number-sections` is `true`.
 
-![The first page of a PDF in the compact layout.](assets/gallery/formats-typst-compact.png){.lightbox group="typst-compact" width="909" height="1286" fig-alt="The first page of a PDF in the compact layout: the title and subtitle at the top, the author and the date, a table of contents, and the start of the first numbered section."}
+![The first page of a PDF in the compact layout.](assets/gallery/formats-typst-compact.png){.lightbox group="typst-compact" width="909" height="1286" fig-alt="The first page of a PDF in the compact layout: the title and subtitle at the top, the author and the date, a table of contents, and the start of the first section."}
 
 The defaults are an A4 page, margins of 20 mm and 25 mm, and PDF/UA-1, so the PDF is tagged for assistive technology.
 Typst reads the fonts from the `fonts` folder of the extension.
@@ -219,3 +219,7 @@ The [reference](reference.qmd#embedded-extensions) lists them with their options
 - The report switches have no effect in HTML and Reveal.js.
 - Typst cannot read WOFF2 fonts.
   Atelier holds static TrueType cuts of its fonts for this reason.
+- Typst uses an installed font before a font in the `fonts` folder of the extension.
+  If your computer has a variable cut of an Atelier font, such as `AtkinsonHyperlegibleMono[wght].ttf`, the PDF can show the text in a very light weight.
+  To use the fonts of the extension, set the environment variable `TYPST_IGNORE_SYSTEM_FONTS=true` before you render.
+  Then Typst uses no installed font, so a `mainfont` or a brand font must also be in a `font-paths` folder.

@@ -1447,12 +1447,12 @@ end
 --- @type table<string, boolean>
 local highlights = {}
 
---- Check that a code block has a class that names a language Pandoc can
+--- Check that a code element has a class that names a language Pandoc can
 --- highlight.
---- @param block pandoc.CodeBlock The code block
+--- @param element pandoc.CodeBlock|pandoc.Code The code block or the inline code
 --- @return boolean
-local function has_highlighted_class(block)
-  for _, class in ipairs(block.classes) do
+function M.has_highlighted_class(element)
+  for _, class in ipairs(element.classes) do
     if highlights[class] == nil then
       local html = pandoc.write(pandoc.Pandoc({ pandoc.CodeBlock('x', { class = class }) }), 'html')
       highlights[class] = html:find('<code%s+class="sourceCode%s+[^"]') ~= nil
@@ -1479,7 +1479,7 @@ function M.terminal(block)
   if not block.classes:includes('terminal') then
     return nil
   end
-  if not has_highlighted_class(block) then
+  if not M.has_highlighted_class(block) then
     log.log_warning(
       EXTENSION_NAME,
       'The .terminal block in ' .. (quarto.doc.input_file or '') .. ' has no language class, so it is not highlighted and shows no prompt. ' ..
