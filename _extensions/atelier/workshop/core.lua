@@ -1501,7 +1501,8 @@ function M.terminal(block)
   local continuations = {}
   local continued = false
   local number = 0
-  for line in (block.text .. '\n'):gmatch('(.-)\n') do
+  for text_line in (block.text .. '\n'):gmatch('(.-)\n') do
+    local line = text_line
     number = number + 1
     local command = true
     if continued then
