@@ -1018,27 +1018,18 @@ body.floating .sidebar.sidebar-navigation :is(a, button):focus-visible {
   color: var(--atelier-sidebar-muted);
 }
 
-.quarto-alternate-formats,
-.quarto-alternate-notebooks,
-.quarto-code-links {
-  ul {
-    margin: 0;
-    padding: 0 0 0 0.6rem;
-    list-style: none;
-    border-left: 1px solid var(--atelier-border);
-  }
+$atelier-toc-link-lists: ".quarto-alternate-formats, .quarto-alternate-notebooks, .quarto-other-links, .quarto-code-links";
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-  }
+:is(#{$atelier-toc-link-lists}) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 // Quarto sets the hover colour of every link in the table of contents with
 // `!important`, so this one needs it too, with the same specificity.
-.sidebar nav[role="doc-toc"] :is(.quarto-alternate-formats, .quarto-alternate-notebooks, .quarto-code-links) ul > li > a:hover,
-.sidebar nav[role="doc-toc"] :is(.quarto-alternate-formats, .quarto-alternate-notebooks, .quarto-code-links) ul > li > a:focus-visible {
+.sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:hover,
+.sidebar nav[role="doc-toc"] :is(#{$atelier-toc-link-lists}) ul > li > a:focus-visible {
   color: var(--atelier-toc-accent) !important;
 }
 

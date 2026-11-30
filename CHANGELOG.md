@@ -3,8 +3,9 @@
 ## Unreleased
 
 - fix: A Reveal.js deck in a subfolder of a website now shows the brand logo on its title slide and in its footer. (#194)
-- fix: A hero image goes below the text only when it is at least 1.7 times as wide as it is high, so a 16:10 screenshot stays beside the text and fills its column.
-- fix: A sidebar with a logo shows the site title and the version pill under the logo again.
+- fix: A hero image goes below the text only when it is at least 1.7 times as wide as it is high, so a 16:10 screenshot stays beside the text and fills its column. (#195)
+- fix: A sidebar with a logo shows the site title and the version pill under the logo again. (#195)
+- fix: The format, notebook and code links in the table of contents no longer have a vertical rule beside them. Other Links now gets the same spacing and hover colour as the other link lists. (#196)
 
 ## 0.16.0 (2026-11-30)
 
