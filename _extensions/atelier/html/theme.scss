@@ -1614,10 +1614,14 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
     }
 
     // The syntax colours and the callout ink are baked for the dark paper.
-    :root,
-    :is(.callout, [class*="callout-"]) {
+    :root {
       --atelier-code-ink: #{$atelier-print-ink};
-      --atelier-callout-ink: #{$atelier-print-ink};
+    }
+
+    // `content.scss` sets the ink on the callout itself, with the same
+    // specificity and a later place in the cascade.
+    .callout {
+      --atelier-callout-ink: #{$atelier-print-ink} !important;
     }
 
     pre,
