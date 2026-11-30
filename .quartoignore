@@ -12,3 +12,6 @@ CITATION.cff
 
 # The starter templates, which `quarto use template` copies from their own folders.
 templates
+
+# The repository's maintenance scripts, which a new project does not use.
+scripts

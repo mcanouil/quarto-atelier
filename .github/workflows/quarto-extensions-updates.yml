@@ -3,6 +3,8 @@ name: Quarto Extensions Updates
 # Keeps the extensions that Atelier embeds in _extensions/atelier/_extensions/
 # current, every folder under its mcanouil/ directory. The docs website uses
 # these embedded copies, so docs/ has no extensions of its own.
+# This workflow runs on manual dispatch only. The monthly schedule belongs to
+# the reusable workflow and does not apply to this caller.
 on:
   workflow_dispatch:
 
@@ -12,7 +14,9 @@ permissions:
 jobs:
   updates:
     uses: mcanouil/quarto-workflows/.github/workflows/quarto-extensions-updates.yml@v2
-    secrets: inherit
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      APP_KEY: ${{ secrets.APP_KEY }}
     permissions:
       contents: write
       pull-requests: write
