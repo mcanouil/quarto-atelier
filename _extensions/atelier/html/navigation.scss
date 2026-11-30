@@ -1021,13 +1021,6 @@ body.floating .sidebar.sidebar-navigation :is(a, button):focus-visible {
 .quarto-alternate-formats,
 .quarto-alternate-notebooks,
 .quarto-code-links {
-  ul {
-    margin: 0;
-    padding: 0 0 0 0.6rem;
-    list-style: none;
-    border-left: 1px solid var(--atelier-border);
-  }
-
   a {
     display: inline-flex;
     align-items: center;
