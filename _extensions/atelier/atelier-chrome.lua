@@ -277,39 +277,42 @@ local function image_ratio(image)
   return width / height
 end
 
---- Mark the images of a hero figure by shape: a wide image with
---- `atelier-wide-image`, and its hero with `atelier-wide-figure`; a landscape
---- image with `atelier-landscape-image`.
+--- Answer the shape of a hero image: `wide`, `landscape`, or nil for any
+--- other image.
+--- @param image table The image
+--- @return string|nil
+local function hero_shape(image)
+  local ratio = image_ratio(image)
+  if ratio == nil or ratio < LANDSCAPE_RATIO then
+    return nil
+  end
+  return ratio >= WIDE_RATIO and 'wide' or 'landscape'
+end
+
+--- Mark each wide or landscape image of a hero figure with
+--- `atelier-<shape>-image`, and a hero with a wide image with
+--- `atelier-wide-figure`.
 --- @param div table The div
---- @return table|nil The marked hero, or nil when nothing changes
+--- @return table|nil The hero, or nil when the div is not a hero
 local function mark_hero_images(div)
   if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') or not div.classes:includes('atelier-hero') then
     return nil
   end
   local wide = false
-  local marked = false
   for index, block in ipairs(div.content) do
     if block.t == 'Div' and block.classes:includes('atelier-hero-figure') then
       div.content[index] = block:walk({
         Image = function(image)
-          local ratio = image_ratio(image)
-          if ratio == nil or ratio < LANDSCAPE_RATIO then
+          local shape = hero_shape(image)
+          if shape == nil then
             return nil
           end
-          marked = true
-          if ratio >= WIDE_RATIO then
-            wide = true
-            image.classes:insert('atelier-wide-image')
-          else
-            image.classes:insert('atelier-landscape-image')
-          end
+          wide = wide or shape == 'wide'
+          image.classes:insert('atelier-' .. shape .. '-image')
           return image
         end,
       })
     end
-  end
-  if not marked then
-    return nil
   end
   if wide then
     div.classes:insert('atelier-wide-figure')
