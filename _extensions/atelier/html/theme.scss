@@ -1588,6 +1588,12 @@ h6.anchored:not(:where(.quarto-listing *, .quarto-appendix-heading)) {
       --atelier-link-hover: #{$atelier-print-link};
       --atelier-accent-text: #{$atelier-print-link};
       --atelier-accent-ink: #{$atelier-print-link};
+      --atelier-terminal-bg: #fff;
+      --atelier-terminal-fg: #{$atelier-print-ink};
+      --atelier-terminal-muted: #4d4d4d;
+      --atelier-terminal-border: #ccc;
+      --atelier-terminal-prompt: #{$atelier-print-link};
+      --atelier-terminal-highlight: #eaeaea;
       --bs-body-bg: #fff;
       --bs-body-color: #{$atelier-print-ink};
       --bs-link-color: #{$atelier-print-link};

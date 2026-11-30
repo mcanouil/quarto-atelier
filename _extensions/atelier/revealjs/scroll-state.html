@@ -18,13 +18,8 @@
 			if (!window.Reveal) return;
 			const viewport = Reveal.getViewportElement();
 
-			// The first pass after the scroll view ends puts back the states of the
-			// current slide and clears the rest, which Reveal.js does not know about.
-			let wasScrollView = false;
 			const sync = () => {
-				const scrollView = Reveal.isScrollView();
-				if (!scrollView && !wasScrollView) return;
-				wasScrollView = scrollView;
+				if (!Reveal.isScrollView()) return;
 				const slide = Reveal.getCurrentSlide();
 				if (!slide) return;
 				const all = new Set(
