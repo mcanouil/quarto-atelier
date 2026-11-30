@@ -192,14 +192,16 @@ local function publish_options(meta)
   -- Remove when: the minimum Quarto version includes the fix.
   local logos = {}
   for _, found in ipairs(logo.site_logos()) do
-    if found.light.alt ~= '' then
-      logos[#logos + 1] = { light = found.light.path, dark = found.dark.path, alt = found.light.alt }
+    local alt = found.light.alt ~= '' and found.light.alt or found.dark.alt
+    if alt ~= '' then
+      logos[#logos + 1] = { light = found.light.path, dark = found.dark.path, alt = alt }
     end
   end
   if #logos > 0 then
     options.logos = logos
   end
-  local json = quarto.json.encode(options):gsub('</', '<\\/')
+  -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
+  local json = quarto.json.encode(options):gsub('<', '\\u003c')
   quarto.doc.include_text(
     'in-header',
     '<script type="application/json" id="atelier-options">' .. json .. '</script>'

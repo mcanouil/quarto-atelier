@@ -27,7 +27,7 @@ metadata-files:
 website:
   title: "Atelier"
   description: "An accessible, brand-driven documentation-website project type for Quarto."
-  site-url: &site-url https://m.canouil.dev/quarto-atelier
+  site-url: https://m.canouil.dev/quarto-atelier
   repo-url: https://github.com/mcanouil/quarto-atelier
   open-graph:
     image: &og-image assets/social/og-image.png
@@ -109,12 +109,7 @@ brand: _brand.yml
 lightbox: auto
 
 extensions:
-  # Quarto keeps the `website` block out of the metadata it hands to Lua
-  # filters, so the social-metadata filter cannot read `website.site-url` to
-  # build `og:url` and the canonical link. The anchor above republishes the same
-  # scalar here, without a second copy of the string.
   atelier:
-    site-url: *site-url
     icon: assets/icons/icon.svg
     apple-touch-icon: assets/icons/apple-touch-icon.png
     manifest: site.webmanifest
