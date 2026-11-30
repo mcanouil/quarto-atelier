@@ -18,41 +18,31 @@
 - feat: A CRediT table shows the contribution roles of the authors, from the `roles` field of `author`, at the end of a handout or a deck and on the page that sets the closing. (#151)
 - feat: The title block, the title slide and the section slides show the motif of the preset: steps, quadrants or dots. (#151)
 - fix: The entries of a bibliography that Quarto marks as a list keep their list item role, so screen readers announce the list again. (#151)
-- fix: A Typst page no longer logs the offset-headings warning about the heading shift of Quarto.
-- feat: The workshop and documentation templates offer the PDF and the slide deck on their home page, with the link change of the PDF and the deck off until you set `website.site-url`.
-- docs: Add a page on the `atelier-typst` and `atelier-revealjs` formats, and document the prerequisites, checkpoint, author block, closing, CRediT table and motifs.
-- fix: The menu, the chalkboard buttons and the footer of a deck share one row with one centre line, and the two footer slots no longer run together. (#154)
-- fix: The keyboard reaches the chalkboard buttons of a deck, and screen readers announce them as buttons. (#154)
+- feat: The workshop and documentation templates offer the PDF and the slide deck on their home page, with the link change of the PDF and the deck off until you set `website.site-url`. (#152)
+- docs: Add a page on the `atelier-typst` and `atelier-revealjs` formats, and document the prerequisites, checkpoint, author block, closing, CRediT table and motifs. (#152)
 - feat: The title slide of a deck shows only your `footer` text at the bottom, and the title and section slides show no slide number. (#154)
-- fix: The dots motif of the terminal preset keeps the same space from the edges of its corner as between its dots, on the page, the slide and the title block. (#155)
 - feat: A standalone HTML document shows its logo above the title, from the front matter or the brand. (#156)
 - fix: Both images of a light and dark navbar or sidebar logo get the `logo-alt` text, and a chrome that keeps one tone shows the logo image of that tone. (#156)
 - feat: Each PDF page shows a header with the title and the chapter, and a footer with the affiliation, the copyright and licence, the logo, and the page number. (#157)
-- feat: The PDF takes its logo from the front matter or the brand, and uses the dark image on a dark page. (#157)
-- fix: A PDF logo with no alt text is decorative, so the PDF/UA-1 build no longer stops on it. (#157)
+- feat: The PDF takes its logo from the front matter or the brand, and uses the dark image on a dark page, and treats a logo with no alt text as decorative, so the PDF/UA-1 build does not stop on it. (#157)
 - feat: A deck shows its logo above the title of the title slide and at the right end of the bottom row, with the dark image on dark slides. (#159)
-- feat: The closing takes your own text or file, and shows the copyright and the licence of the document, each of which you can hide.
-- feat: The workshop blocks, the author block, the closing and the CRediT table work in documentation mode too. Workshop mode now sets the workshop labels, the page duration and the course chrome.
-- feat: The solution block is now `.answer`, with `extensions.atelier.answers` and the veil group `answers`. `.solution` is Quarto's own block again, in every mode.
-- feat: The language keys `atelier-solution-summary`, `atelier-solution-title`, `atelier-solution-page` and `atelier-solutions-title` are now `atelier-answer-summary`, `atelier-answer-title`, `atelier-answer-page` and `atelier-answers-title`. Rename them where you override them.
-- feat: The title block shows the same author details in HTML, the PDF and the deck: photo, degrees, ORCID, email, affiliations under each author, and visible text for corresponding, equal contribution and deceased.
-- feat: Author photos use the native author keys `photo` and `photo-alt`, and `extensions.atelier.speakers` is removed.
-- fix: The accent rule under the PDF title no longer touches the title text.
-- feat: The end matter has one order in HTML and the PDF: closing, funding, CRediT, references, licence and copyright, then citation. The deck keeps its closing slide last, with the references slide before it.
-- feat: Atelier shows the native Quarto `funding` key in every format.
-- feat: The PDF shows the citation of the document after the references when `citation` is set.
-- feat: Text wraps around the shape of the motif in HTML and the deck, and the PDF title keeps clear of it.
-- feat: The block icons, the block corners and the checkpoint bar are the same in HTML, the PDF and the deck.
-- feat: The terminal block shows the prompt colour, the muted output and grey title dots in the PDF and the deck too.
-- feat: The terminal preset decoration shows in the PDF and the deck too, and `atelier-terminal-decoration: false` turns it off everywhere.
-- feat: The HTML title logo shows without JavaScript.
-- feat: The deck bottom row shows the copyright and the licence, keeps the slide number in the row with a logo, and puts every item on one centre line.
-- fix: The callout label sits on the centre of its icon.
-- fix: The closed accessibility menu of a deck no longer casts a shadow on the right edge of the slide.
-- fix: A tabset in a PDF becomes one heading per tab, just below the heading before the tabset, with the tab content under it, and the render no longer warns that it cannot recognise the format. (#166)
-- fix: An image with `fig-align`, `fig-alt` and no caption keeps its alt text in a PDF, so the PDF/UA-1 build no longer stops on it. (#167)
+- feat: The closing takes your own text or file, and shows the copyright and the licence of the document, each of which you can hide. (#161)
+- feat: The workshop blocks, the author block, the closing and the CRediT table work in documentation mode too. Workshop mode now sets the workshop labels, the page duration and the course chrome. (#171)
+- feat: The solution block is now `.answer`, with `extensions.atelier.answers` and the veil group `answers`. `.solution` is Quarto's own block again, in every mode. (#171)
+- feat: The language keys `atelier-solution-summary`, `atelier-solution-title`, `atelier-solution-page` and `atelier-solutions-title` are now `atelier-answer-summary`, `atelier-answer-title`, `atelier-answer-page` and `atelier-answers-title`. Rename them where you override them. (#171)
+- feat: The title block shows the same author details in HTML, the PDF and the deck: photo, degrees, ORCID, email, affiliations under each author, and visible text for corresponding, equal contribution and deceased. (#171)
+- feat: Author photos use the native author keys `photo` and `photo-alt`. (#171)
+- feat: The end matter has one order in HTML and the PDF: closing, funding, CRediT, references, licence and copyright, then citation. The deck keeps its closing slide last, with the references slide before it. (#171)
+- feat: Atelier shows the native Quarto `funding` key in every format. On a website or in a book, the funding shows only on the page that sets the closing, as the CRediT table does. (#171, #172)
+- feat: The PDF shows the citation of the document after the references when `citation` is set. (#171)
+- feat: Text wraps around the shape of the motif in HTML and the deck, and the PDF title keeps clear of it. (#171)
+- feat: The block icons, the block corners and the checkpoint bar are the same in HTML, the PDF and the deck. (#171)
+- feat: The terminal block shows the prompt colour, the muted output and grey title dots in the PDF and the deck too. (#171)
+- feat: The terminal preset decoration shows in the PDF and the deck too, and `atelier-terminal-decoration: false` turns it off everywhere. (#171)
+- feat: The HTML title logo shows without JavaScript. (#171)
+- feat: The deck bottom row shows the copyright and the licence, keeps the slide number in the row with a logo, and puts every item on one centre line. (#171)
+- fix: The callout label sits on the centre of its icon. (#171)
 - fix: Update the embedded offset-headings to 0.6.1 and code-window to 1.10.2, so a heading without `offset-headings-by` no longer leaks the offset attributes, and a Typst code block that shows annotation markers no longer breaks the compile.
-- fix: On a website or in a book, the funding shows only on the page that sets the closing, as the CRediT table does. (#172)
 - feat: A heading deeper than the sixth level shows as bold body text in HTML and the PDF, with no number and no entry in the table of contents. (#173)
 - feat: A landing page card has an ink border, and shows an offset shadow in the accent colour and moves up and to the left on hover and on focus. The cards of a grid listing do the same. (#175)
 - feat: Add the `.framed` modifier for `.atelier-hero-figure`, which draws a page screenshot in an ink frame with an offset shadow and a small tilt. (#175)
@@ -61,9 +51,8 @@
 - feat: The quarto preset sets Atkinson Hyperlegible Next for text, Fraunces for headings and Atkinson Hyperlegible Mono for code, in HTML, Reveal.js and Typst. (#176)
 - feat: A brand that sets `typography.base` and no `typography.headings` gives the headings the base font, in every preset and format. (#176)
 - fix: On a page with no navbar, the colour scheme toggle now sits in a row above the title, so it no longer covers the corner motif on narrow screens. (#177)
-- fix: Each HTML page preloads the text font of its preset, so the header and the page content no longer move when the font arrives.
+- fix: Each HTML page preloads the text font of its preset, so the header and the page content no longer move when the font arrives. (#178)
 - build: Update the embedded extensions to their latest releases and the vendored Lua modules to 2.14.0.
-- fix: A deck in the scroll view of a narrow screen now gives each slide its own state, so the title slide footer no longer stays on the other slides.
 - fix: The `og:url` of a page uses `website.site-url` when `extensions.atelier.site-url` is not set, so the YAML anchor is no longer needed. (#185)
 - fix: A brand with no dark mode now gives the dark scheme its colours as well as its defaults. (#185)
 
