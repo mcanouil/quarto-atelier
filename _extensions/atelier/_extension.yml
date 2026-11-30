@@ -239,6 +239,9 @@ contributes:
       height: 720
       slide-number: c/t
       progress: true
+      # codefrag shows each note by a click on its marker, and Quarto adds the
+      # click handler only with `select` (the schema default is `below`).
+      code-annotations: select
       # The colours come from `atelier-revealjs.lua`, which writes the
       # `--atelier-*` tokens of `palette.lua`: Quarto gives the deck Sass no
       # brand defaults, so the Sass cannot read the preset.

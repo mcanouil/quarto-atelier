@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: In a Reveal.js deck, annotated code with `code-line-numbers` steps now shows the note of each step as a tooltip. The code of earlier steps no longer shows through the current step.
+
 ## 0.16.1 (2026-11-30)
 
 - fix: A Reveal.js deck in a subfolder of a website now shows the brand logo on its title slide and in its footer. (#194)
