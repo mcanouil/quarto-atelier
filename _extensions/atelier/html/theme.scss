@@ -1579,6 +1579,19 @@ $atelier-print-surface-strong: #eaeaea;
 $atelier-print-border: #ccc;
 $atelier-print-link: atelier-theme-contrast($primary, #fff);
 
+// A terminal block paints its own dark surface on a page of any scheme, and
+// print drops that surface, so its light ink is reset in every scheme.
+@media print {
+  :root {
+    --atelier-terminal-bg: #fff;
+    --atelier-terminal-fg: #{$atelier-print-ink};
+    --atelier-terminal-muted: #{$atelier-print-muted};
+    --atelier-terminal-border: #{$atelier-print-border};
+    --atelier-terminal-prompt: #{$atelier-print-link};
+    --atelier-terminal-highlight: #{$atelier-print-surface-strong};
+  }
+}
+
 @if tone($atelier-chrome-bg) == "dark" or tone($body-bg) == "dark" {
   @media print {
     :root {
@@ -1613,12 +1626,6 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
       --atelier-link-hover: #{$atelier-print-link};
       --atelier-accent-text: #{$atelier-print-link};
       --atelier-accent-ink: #{$atelier-print-link};
-      --atelier-terminal-bg: #fff;
-      --atelier-terminal-fg: #{$atelier-print-ink};
-      --atelier-terminal-muted: #{$atelier-print-muted};
-      --atelier-terminal-border: #{$atelier-print-border};
-      --atelier-terminal-prompt: #{$atelier-print-link};
-      --atelier-terminal-highlight: #{$atelier-print-surface-strong};
       --atelier-code-ink: #{$atelier-print-ink};
       --bs-body-bg: #fff;
       --bs-body-color: #{$atelier-print-ink};
