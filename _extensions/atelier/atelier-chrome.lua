@@ -159,7 +159,7 @@ local function preload_files(scheme, has_code)
       table.insert(files, base.bold)
     end
   end
-  local monospace = not palette.brand_sets_font(scheme, 'monospace') and PRELOAD_FACES[fonts.monospace]
+  local monospace = not palette.brand_sets_font(scheme, 'monospace', true) and PRELOAD_FACES[fonts.monospace]
   if monospace then
     table.insert(files, monospace.regular)
     if has_code and monospace.bold then

@@ -850,12 +850,15 @@ local BRAND_FONT_ROLES = {
 --- fallback to the light brand.
 --- @param scheme string `light` or `dark`
 --- @param role string `base`, `headings` or `monospace`
+--- @param exact boolean|nil Read only the brand role named `role`. In HTML,
+---   `monospace-block` and `monospace-inline` set code blocks or inline code
+---   only, and the rest of the page keeps the `monospace` font.
 --- @return boolean
-function M.brand_sets_font(scheme, role)
+function M.brand_sets_font(scheme, role, exact)
   if not quarto.brand.has_mode(scheme) then
     return false
   end
-  for _, name in ipairs(BRAND_FONT_ROLES[role]) do
+  for _, name in ipairs(exact and { role } or BRAND_FONT_ROLES[role]) do
     local typography = quarto.brand.get_typography(scheme, name)
     if typography ~= nil and typography.family ~= nil then
       return true
