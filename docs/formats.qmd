@@ -215,6 +215,13 @@ Its answers go into the veil group `answers`, which is hidden when the deck open
 The embedded extensions cascade, codefrag, tabset, and a11y add to the deck.
 The [reference](reference.qmd#embedded-extensions) lists them with their options.
 
+The deck sets `code-annotations: select`.
+Each code annotation shows as a tooltip on its marker, and codefrag opens the tooltip of each step.
+The list of notes under the code does not show.
+To show the list, set `code-annotations: below` in the document.
+Then the markers open no tooltip, but codefrag keeps one step for each annotation.
+These steps show nothing new, and a PDF export prints the slide once for each step.
+
 ## Limits
 
 - `atelier-html` pages keep the full site chrome.
