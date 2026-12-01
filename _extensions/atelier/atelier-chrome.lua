@@ -126,34 +126,23 @@ local function resolve_labels()
   return labels
 end
 
---- Font files to preload, by the base font of a preset: the faces of the
---- body text in the announcement bar and the navbar.
---- @type table<string, table<integer, string>>
-local BASE_PRELOAD_FILES = {
-  ['Atkinson Hyperlegible Next'] = { 'AtkinsonHyperlegibleNext-Regular', 'AtkinsonHyperlegibleNext-Bold' },
-  ['JetBrains Mono'] = { 'jetbrains-mono-latin-wght-normal' },
-}
-
---- Font files to preload, by the monospace font of a preset: the regular
---- face, which the page chrome uses, and the bold face, which the
---- highlighting themes use for some tokens.
+--- Font files to preload, by font family: the regular and the bold face.
+--- A base font takes both, for the body text in the announcement bar and
+--- the navbar. A monospace font takes the regular face, which the page chrome
+--- uses, and the bold face on a page with code, where the highlighting
+--- themes use it for some tokens. JetBrains Mono is one variable file.
 --- @type table<string, { regular: string, bold: string|nil }>
-local MONOSPACE_PRELOAD_FILES = {
+local PRELOAD_FACES = {
+  ['Atkinson Hyperlegible Next'] = {
+    regular = 'AtkinsonHyperlegibleNext-Regular',
+    bold = 'AtkinsonHyperlegibleNext-Bold',
+  },
   ['Atkinson Hyperlegible Mono'] = {
     regular = 'AtkinsonHyperlegibleMono-Regular',
     bold = 'AtkinsonHyperlegibleMono-Bold',
   },
   ['JetBrains Mono'] = { regular = 'jetbrains-mono-latin-wght-normal' },
 }
-
---- Whether the brand sets the font of a role for a colour scheme.
---- @param scheme string `light` or `dark`
---- @param role string `base` or `monospace`
---- @return boolean
-local function brand_sets_font(scheme, role)
-  local typography = quarto.brand.has_mode(scheme) and quarto.brand.get_typography(scheme, role)
-  return type(typography) == 'table' and typography.family ~= nil
-end
 
 --- The font files to preload for one colour scheme.
 --- @param scheme string `light` or `dark`
@@ -162,12 +151,14 @@ end
 local function preload_files(scheme, has_code)
   local fonts = palette.PRESET_FONTS[palette.preset(palette.painted_scheme(scheme))] or {}
   local files = {}
-  if not brand_sets_font(scheme, 'base') then
-    for _, file in ipairs(BASE_PRELOAD_FILES[fonts.base] or {}) do
-      table.insert(files, file)
+  local base = not palette.brand_sets_font(scheme, 'base') and PRELOAD_FACES[fonts.base]
+  if base then
+    table.insert(files, base.regular)
+    if base.bold then
+      table.insert(files, base.bold)
     end
   end
-  local monospace = not brand_sets_font(scheme, 'monospace') and MONOSPACE_PRELOAD_FILES[fonts.monospace]
+  local monospace = not palette.brand_sets_font(scheme, 'monospace') and PRELOAD_FACES[fonts.monospace]
   if monospace then
     table.insert(files, monospace.regular)
     if has_code and monospace.bold then
