@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.2 (2026-12-01)
+
 - fix: A Reveal.js deck now shows each code annotation as a tooltip on its marker, in place of the list under the code, and highlight steps open their notes one by one. The code of earlier steps no longer shows through the current step. (#200)
 - fix: Code and terminal window titles no longer move while a page loads. The page now preloads the monospace font of the preset, and a brand monospace font replaces that preload. (#201)
 - fix: A Reveal.js deck now warns about a tabset attribute with a wrong value, such as a `tab-active` that is not a whole number.
