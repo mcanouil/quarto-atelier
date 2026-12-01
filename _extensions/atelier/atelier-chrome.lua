@@ -128,9 +128,10 @@ end
 
 --- Font files to preload, by font family: the regular and the bold face.
 --- A base font takes both, for the body text in the announcement bar and
---- the navbar. A monospace font takes the regular face, which the page chrome
---- uses, and the bold face on a page with code, where the highlighting
---- themes use it for some tokens. JetBrains Mono is one variable file.
+--- the navbar. A monospace font takes the regular face on every page, for
+--- the code, the version pill and the workshop badges that most pages have,
+--- and the bold face on a page with code, where the highlighting themes use
+--- it for some tokens. JetBrains Mono is one variable file.
 --- @type table<string, { regular: string, bold: string|nil }>
 local PRELOAD_FACES = {
   ['Atkinson Hyperlegible Next'] = {
