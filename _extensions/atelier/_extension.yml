@@ -258,5 +258,7 @@ contributes:
         - path: bundled/cascade.lua
           at: pre-ast
         - bundled/codefrag.lua
+        - path: bundled/tabset.lua
+          at: pre-ast
         - path: atelier-revealjs.lua
           at: post-quarto
