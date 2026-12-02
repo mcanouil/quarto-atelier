@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Add an `enabled` option to each embedded extension, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
+
 ## 0.16.2 (2026-12-01)
 
 - fix: A Reveal.js deck now shows each code annotation as a tooltip on its marker, in place of the list under the code, and highlight steps open their notes one by one. The code of earlier steps no longer shows through the current step. (#200)
