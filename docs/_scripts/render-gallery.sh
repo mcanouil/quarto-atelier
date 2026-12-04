@@ -31,7 +31,7 @@ fi
 sources=()
 while IFS= read -r line; do
 	sources+=("${line}")
-done < <(sed -n "s/^[[:space:]]*source:[[:space:]]*[\"']\{0,1\}\([^\"']*\)[\"']\{0,1\}[[:space:]]*\$/\\1/p" "${MANIFEST}")
+done < <(sed -n "s/^[[:space:]]*\(-[[:space:]]*\)\{0,1\}source:[[:space:]]*[\"']\{0,1\}\([^\"']*\)[\"']\{0,1\}[[:space:]]*\$/\\2/p" "${MANIFEST}")
 
 contains() {
 	local needle="$1" item
