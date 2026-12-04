@@ -103,6 +103,9 @@ Each switch is `false` by default, and only the Typst format reads them.
 
 : The report switches of `atelier-typst`. {.striped .hover tbl-colwidths="[22,78]"}
 
+The contents page of a chapter lists two heading levels under the chapter.
+Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels, such as `chapter-toc-depth: 1` for the sections only.
+
 ```{.yaml filename="report.qmd"}
 format: atelier-typst
 toc: true
