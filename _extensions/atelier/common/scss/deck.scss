@@ -170,11 +170,16 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
   font-size: 0.8em;
 }
 
+.reveal .slides section.kit-title-slide .kit-title-logo {
+  margin: 0 0 0.6em;
+  line-height: 0;
+}
+
 .reveal .slides section.kit-title-slide .kit-title-logo img {
-  display: block;
   height: 2.2em;
   width: auto;
-  margin: 0 0 0.6em;
+  margin: 0;
+  vertical-align: top;
 }
 
 .reveal .kit-kicker {
@@ -358,6 +363,7 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 }
 
 .reveal .footer.kit-footer .kit-slot {
+  box-sizing: border-box;
   max-width: 36%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -390,7 +396,6 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 }
 
 .reveal .footer.kit-footer .kit-footer-logo img {
-  display: inline-block;
   height: 1.3em;
   width: auto;
   margin: 0;
@@ -408,8 +413,15 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   display: inline-block;
 }
 
+// Quarto moves the slide number to the top right corner of a deck with a
+// logo, `.reveal.has-logo .slide-number` in its footer stylesheet, which
+// loads after the theme; the footer keeps the room for the number at the
+// bottom right.
+// Remove when: never.
 .reveal .slide-number,
-.reveal .slide-number.has-light-background {
+.reveal .slide-number.has-light-background,
+.reveal.has-logo .slide-number.slide-number {
+  top: auto;
   right: var(--kit-slide-pad);
   bottom: 14px;
   padding: 0;
