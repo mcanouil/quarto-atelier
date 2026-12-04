@@ -51,6 +51,7 @@ $atelier-chrome-bg: null !default;
 $atelier-chrome-fg: null !default;
 $atelier-chrome: null !default;
 $atelier-chrome-dark-accent: null !default;
+$atelier-chrome-accent-soft-alpha: null !default;
 $atelier-text-muted: null !default;
 $atelier-code-ink: null !default;
 $link-color: null !default;
@@ -129,6 +130,7 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
   $atelier-code-ink: $body-color !default;
   $atelier-chrome: dark !default;
   $atelier-chrome-dark-accent: if($_atelier-brand-primary, $primary, #cfe3f5) !default;
+  $atelier-chrome-accent-soft-alpha: 0.12 !default;
 
   $font-family-sans-serif: "Atkinson Hyperlegible Next", sans-serif !default;
   @if not $_atelier-brand-base-font {

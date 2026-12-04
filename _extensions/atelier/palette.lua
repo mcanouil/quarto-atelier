@@ -396,6 +396,12 @@ M.PRESET_EXTRA = {
   },
 }
 
+--- The chrome accent tint of a preset, `$atelier-chrome-accent-soft-alpha`
+--- as `html/presets.scss` sets it. A preset with none takes the 0.16 of
+--- `html/chrome.scss`.
+--- @type table<string, number>
+M.PRESET_SOFT_ALPHA = { quarto = 0.12 }
+
 --- The brand Sass variable of each `kit` token that a user can set.
 --- @type table<string, string>
 local USER_COLOURS = { paper = 'body-bg', ink = 'body-color', accent = 'primary', link = 'link-color' }
@@ -480,6 +486,7 @@ local function apply_kit(v, preset, tokens)
     v.default(name, M.parse(tokens[token]))
   end
   v.default('atelier-chrome', 'dark')
+  v.default('atelier-chrome-accent-soft-alpha', M.PRESET_SOFT_ALPHA[preset])
 end
 
 --- Apply the dark page fallback of `html/dark.scss`.

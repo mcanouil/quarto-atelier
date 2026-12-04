@@ -76,6 +76,15 @@ cases['atelier-presets-scss-matches-preset-files'] = function()
   end
 end
 
+cases['atelier-presets-scss-matches-soft-alpha'] = function()
+  local sass = read('html/presets.scss')
+  for _, preset in ipairs({ 'quarto', 'terminal' }) do
+    local block = branch(sass, preset, 'light') .. branch(sass, preset, 'dark')
+    local value = block:match('%$atelier%-chrome%-accent%-soft%-alpha:%s*([%d.]+)%s*!default')
+    equal(tonumber(value), palette.PRESET_SOFT_ALPHA[preset], preset .. ' $atelier-chrome-accent-soft-alpha')
+  end
+end
+
 cases['atelier-theme-maps-kit-names'] = function()
   local sass = read('html/theme.scss')
   for name, token in pairs(palette.KIT_NAMES) do
