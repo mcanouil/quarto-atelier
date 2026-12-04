@@ -37,28 +37,30 @@ while IFS= read -r line; do
 	sources+=("${line}")
 done < <(sed -n 's/^[[:space:]]*source:[[:space:]]*//p' "${MANIFEST}")
 
+contains() {
+	local needle="$1" item
+	shift
+	for item in "$@"; do
+		[[ "${item}" == "${needle}" ]] && return 0
+	done
+	return 1
+}
+
 # The demo ids under demos/, and the sample stems under samples/, without repeats.
 demo_ids=()
 stems=()
-add_unique() {
-	local -n list="$1"
-	local item
-	for item in "${list[@]+"${list[@]}"}"; do
-		[[ "${item}" == "$2" ]] && return 0
-	done
-	list+=("$2")
-}
 for source in "${sources[@]}"; do
 	case "${source}" in
 	demos/*/*)
 		id="${source#demos/}"
-		add_unique demo_ids "${id%%/*}"
+		id="${id%%/*}"
+		contains "${id}" "${demo_ids[@]+"${demo_ids[@]}"}" || demo_ids+=("${id}")
 		;;
 	samples/*)
-		file="${source#samples/}"
-		stem="${file%.*}"
+		stem="${source#samples/}"
+		stem="${stem%.*}"
 		stem="${stem%-slides}"
-		add_unique stems "${stem}"
+		contains "${stem}" "${stems[@]+"${stems[@]}"}" || stems+=("${stem}")
 		;;
 	esac
 done
@@ -67,15 +69,10 @@ done
 available=()
 for qmd in "${SAMPLES_DIR}"/*.qmd; do
 	name="$(basename "${qmd}" .qmd)"
-	[[ "${name}" == _* ]] && continue
-	available+=("${name}")
+	[[ "${name}" == _* ]] || available+=("${name}")
 done
 for stem in "${stems[@]+"${stems[@]}"}"; do
-	found=false
-	for name in "${available[@]}"; do
-		[[ "${name}" == "${stem}" ]] && found=true
-	done
-	if [[ "${found}" == false ]]; then
+	if ! contains "${stem}" "${available[@]}"; then
 		printf '[gallery] failed: a shot uses samples/%s, but %s/%s.qmd does not exist\n' \
 			"${stem}" "${SAMPLES_DIR}" "${stem}" >&2
 		exit 1
@@ -83,11 +80,7 @@ for stem in "${stems[@]+"${stems[@]}"}"; do
 done
 orphans=()
 for name in "${available[@]}"; do
-	found=false
-	for stem in "${stems[@]+"${stems[@]}"}"; do
-		[[ "${name}" == "${stem}" ]] && found=true
-	done
-	[[ "${found}" == false ]] && orphans+=("${name}.qmd")
+	contains "${name}" "${stems[@]+"${stems[@]}"}" || orphans+=("${name}.qmd")
 done
 if [[ ${#orphans[@]} -gt 0 ]]; then
 	printf '[gallery] failed: no shot uses %s in %s. Add a shot to shashin.yml, or remove the sample.\n' \
