@@ -1,0 +1,29 @@
+---
+title: Chapter contents
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    chapter-contents: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With chapter contents and no dividers, each chapter starts a new page, including a chapter with no section.
+        check: bash _checks/typst-parts-pdf.sh chapter-contents
+    atelier-typst:
+      noErrors: true
+---
+
+# One
+
+Text one.
+
+## Sub
+
+More text.
+
+# Two
+
+Text two.

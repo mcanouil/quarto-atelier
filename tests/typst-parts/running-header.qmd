@@ -1,0 +1,40 @@
+---
+title: Survival analysis
+format:
+  atelier-typst:
+    keep-typ: true
+    margin:
+      top: 40mm
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The running header names the listed chapter in force at the top of the page, with the top margin read from the page (B126).
+        check: bash _checks/typst-parts-pdf.sh running-header
+    atelier-typst:
+      noErrors: true
+---
+
+# Alpha
+
+{{< lipsum 7 >}}
+
+# Beta
+
+{{< lipsum 1 >}}
+
+::: {#box}
+# Nested inside a div
+
+A level-1 heading in a div.
+:::
+
+# Closing {.unlisted}
+
+{{< lipsum 8 >}}
+
+{{< pagebreak >}}
+
+# Gamma
+
+{{< lipsum 1 >}}

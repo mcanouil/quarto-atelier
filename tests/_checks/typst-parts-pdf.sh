@@ -1,0 +1,227 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2154 # format and output are set by lib.sh
+set -euo pipefail
+
+# Check hook: the PDF text of the typst-parts cases.
+#
+# Usage: typst-parts-pdf.sh <case>
+#   <case> nested-heading, running-header, appendix-letters, title-block,
+#          cover, dividers or chapter-contents.
+#
+# Exits 77 for a format other than Typst.
+#
+# @license MIT
+# @copyright 2026 Mickaël Canouil
+# @author Mickaël Canouil
+
+# shellcheck source=/dev/null # lib.sh is checked on its own
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+[ "${format}" = typst ] || skip_format typst-parts-pdf.sh
+need pdftotext
+need pdfinfo
+
+# Answer the lines of a page that hold text.
+# $1 page number.
+page_lines() {
+	pdf_page_text "${output}" "$1" | grep -v '^[[:space:]]*$' || true
+}
+
+# Answer the first page whose text has a line that matches a pattern, or
+# nothing.
+# $1 extended regular expression.
+first_page_with() {
+	local page total
+	total="$(pdf_page_count "${output}")"
+	for ((page = 1; page <= total; page++)); do
+		if page_lines "${page}" | grep -qE -- "$1"; then
+			printf '%d\n' "${page}"
+			return
+		fi
+	done
+}
+
+# Succeed when the header of a page ends with a text.
+# $1 page number. $2 text.
+header_ends_with() {
+	pdf_header "${output}" "$1" | grep -qE -- "[[:space:]]$2[[:space:]]*\$"
+}
+
+# Succeed when no page header names a text.
+# $1 text.
+no_header_names() {
+	local page total
+	total="$(pdf_page_count "${output}")"
+	for ((page = 2; page <= total; page++)); do
+		if pdf_header "${output}" "${page}" | grep -qF -- "$1"; then
+			return 1
+		fi
+	done
+}
+
+# Succeed when the text of the whole PDF has a line that matches a pattern.
+# $1 extended regular expression.
+pdf_has() {
+	pdf_text "${output}" | grep -qE -- "$1"
+}
+
+# Succeed when the PDF text has no line that matches a pattern.
+# $1 extended regular expression.
+pdf_lacks() {
+	! pdf_has "$1"
+}
+
+# Succeed when the contents page of the first chapter lists the section after
+# the nested heading.
+nested_contents_span() {
+	local page
+	page="$(first_page_with '^[[:space:]]*In this chapter[[:space:]]*$')"
+	[ -n "${page}" ] && page_lines "${page}" | grep -qF 'Second section'
+}
+
+# Succeed when the page where Beta starts below the top shows Alpha, and the
+# next page shows Beta.
+running_beta() {
+	local page
+	page="$(first_page_with '^[[:space:]]*Beta[[:space:]]*$')"
+	[ -n "${page}" ] &&
+		[ "$(page_lines "${page}" | grep -nE '^[[:space:]]*Beta[[:space:]]*$' | head -n 1 | cut -d: -f1)" -gt 3 ] &&
+		header_ends_with "${page}" Alpha &&
+		header_ends_with $((page + 1)) Beta
+}
+
+# Succeed when the page after the closing heading still shows Beta.
+running_closing() {
+	local page
+	page="$(first_page_with '^[[:space:]]*Closing[[:space:]]*$')"
+	[ -n "${page}" ] && header_ends_with $((page + 1)) Beta
+}
+
+# Succeed when the page where Gamma starts at the top shows Gamma.
+running_gamma() {
+	local page
+	page="$(first_page_with '^[[:space:]]*Gamma[[:space:]]*$')"
+	[ -n "${page}" ] && header_ends_with "${page}" Gamma
+}
+
+# Succeed when the affiliation shows its name only.
+affiliation_name() {
+	pdf_has '^[[:space:]]*Riverlab[[:space:]]*$' && pdf_lacks 'Lyon'
+}
+
+# Succeed when the keywords show as chips, with no keyword line.
+keyword_chips() {
+	pdf_has 'alpha[[:space:]]+beta' && pdf_lacks 'Keywords:'
+}
+
+# Succeed when page 1 holds the title and the rights, and no page number.
+cover_page() {
+	page_lines 1 | grep -qF 'Cover page' &&
+		page_lines 1 | grep -qF 'Copyright 2026 Atelier' &&
+		! page_lines 1 | grep -qE '[0-9]+/[0-9]+'
+}
+
+# Succeed when page 2 holds the abstract.
+cover_abstract() {
+	page_lines 2 | grep -qF 'The abstract after the cover.'
+}
+
+# Succeed when the part title is on a page of its own, with its kicker and the
+# rights line only.
+part_page() {
+	local page
+	page="$(first_page_with '^[[:space:]]*Part one[[:space:]]*$')"
+	[ -n "${page}" ] && [ "$(page_lines "${page}" | wc -l)" -le 3 ] &&
+		! page_lines "${page}" | grep -qE '[0-9]+/[0-9]+'
+}
+
+# Succeed when the divider of Methods shows the chapter label and the rights.
+divider_label() {
+	local page
+	page="$(first_page_with '^[[:space:]]*Methods[[:space:]]*$')"
+	[ -n "${page}" ] &&
+		page_lines "${page}" | grep -qE '^[[:space:]]*CHAPTER 1[[:space:]]*$' &&
+		page_lines "${page}" | grep -qF 'Copyright 2026 Atelier'
+}
+
+# Succeed when the chapter contents list one level under the chapter.
+contents_depth() {
+	local page
+	page="$(first_page_with 'In this chapter')"
+	[ -n "${page}" ] && page_lines "${page}" | grep -qF '1.1 Design' && ! page_lines "${page}" | grep -qF 'Detail'
+}
+
+# Succeed when one chapter only has a contents page.
+one_contents_page() {
+	[ "$(pdf_text "${output}" | grep -c 'In this chapter')" -eq 1 ]
+}
+
+# Succeed when the last page is the closing page: no header and no page
+# number.
+closing_page() {
+	local last
+	last="$(pdf_page_count "${output}")"
+	page_lines "${last}" | grep -qF 'COLOPHON' &&
+		! page_lines "${last}" | grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+'
+}
+
+# Succeed when a chapter heading is the first line of the body of its page.
+# $1 heading text.
+chapter_starts_page() {
+	local page
+	page="$(first_page_with "^[[:space:]]*$1[[:space:]]*\$")"
+	[ -n "${page}" ] && [ "${page}" -gt 1 ] &&
+		[ "$(page_lines "${page}" | sed -n 2p | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')" = "$1" ]
+}
+
+case "${1:-}" in
+nested-heading)
+	expect "nested-callout-kept" "the level-1 heading of the callout in the body" \
+		pdf_has 'A level-1 heading in a callout\.'
+	expect "nested-contents-span" "the chapter contents to list the section after the nested heading" \
+		nested_contents_span
+	expect "nested-not-running" "no running header that names a nested heading" \
+		no_header_names 'Inside a'
+	;;
+running-header)
+	expect "running-lower-start" "Alpha on the page where Beta starts below the top, Beta on the next page" \
+		running_beta
+	expect "running-skips-nested-and-unlisted" "Beta after the nested and the unlisted headings" \
+		running_closing
+	expect "running-top-margin" "Gamma on its own page, under a 40 mm top margin" \
+		running_gamma
+	;;
+appendix-letters)
+	expect "appendix-letter-in-contents" "the letter A in the number column of the appendix entry" \
+		pdf_has '^[[:space:]]*A[[:space:]]+Extra tables[[:space:].]+'
+	expect "appendix-heading-keeps-label" "the label in the appendix heading of the body" \
+		pdf_has '^[[:space:]]*Appendix A Extra tables[[:space:]]*$'
+	;;
+title-block)
+	expect "title-date-text" "the date as text, not a list item" pdf_has '^[[:space:]]*24\. November 2026[[:space:]]+10\.5281/zenodo\.1'
+	expect "title-groups" "the date and DOI labels as kickers" pdf_has '^[[:space:]]*PUBLISHED[[:space:]]+DOI[[:space:]]*$'
+	expect "title-mark-text" "the corresponding mark as text" pdf_has '^[[:space:]]*Corresponding author[[:space:]]*$'
+	expect "title-affiliation-name" "the affiliation name with no city" affiliation_name
+	expect "title-keyword-chips" "the keywords as chips, with no keyword line" keyword_chips
+	;;
+cover)
+	expect "cover-own-page" "the title and the rights on page 1, and no page number" cover_page
+	expect "cover-abstract-next" "the abstract on page 2" cover_abstract
+	;;
+dividers)
+	expect "dividers-part-page" "the part title on a page of its own, with no page number" part_page
+	expect "dividers-label-rights" "the chapter label and the rights on the divider of Methods" divider_label
+	expect "dividers-contents-depth" "one level in the chapter contents" contents_depth
+	expect "dividers-no-empty-contents" "no contents page for a chapter with no section" one_contents_page
+	expect "dividers-closing-page" "a closing page with the colophon, no header and no page number" closing_page
+	;;
+chapter-contents)
+	expect "chapter-contents-one-page" "the first chapter on a new page" chapter_starts_page One
+	expect "chapter-contents-two-page" "a chapter with no section on a new page" chapter_starts_page Two
+	;;
+*)
+	printf 'Bail out! unknown case %s\n' "${1:-}"
+	exit 1
+	;;
+esac
+tap_done

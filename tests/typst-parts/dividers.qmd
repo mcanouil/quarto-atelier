@@ -1,0 +1,43 @@
+---
+title: Dividers
+number-sections: true
+copyright: Copyright 2026 Atelier
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    chapter-dividers: true
+    chapter-contents: true
+    closing-page: true
+    chapter-toc-depth: 1
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A part divider, a chapter divider with its label and the rights line, chapter contents one level deep, and a closing page.
+        check: bash _checks/typst-parts-pdf.sh dividers
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#kit-part-next\.update\(true\)', '#let atelier-chapter-depth = 1']
+        - ['#kit-chapter-intro\.update']
+---
+
+# Part one {.part}
+
+# Methods
+
+Methods come first. Then the rest.
+
+## Design
+
+Text.
+
+### Detail
+
+Text.
+
+# Results
+
+Text.

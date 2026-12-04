@@ -6,8 +6,9 @@
 # prints one TAP line for each check on standard output, and exits non-zero when
 # a check failed. The working directory is the tests directory.
 #
-# Requires: `quarto install verapdf` for the PDF/UA-1 checks, and python3 for
-# the alternative texts of a PDF.
+# Requires: `quarto install verapdf` for the PDF/UA-1 checks, python3 for the
+# alternative texts of a PDF, and pdftotext and pdfinfo from poppler for the
+# text of a PDF.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -58,6 +59,41 @@ tap_done() {
 skip_format() {
 	printf '# %s does not apply to the %s format\n' "$1" "${format}"
 	exit 77
+}
+
+# Stop when a command is missing.
+# $1 command.
+need() {
+	if ! command -v "$1" >/dev/null 2>&1; then
+		printf 'Bail out! %s is not installed\n' "$1"
+		exit 1
+	fi
+}
+
+# Answer the text of a PDF, with the layout kept.
+# Status 141 is SIGPIPE: the reader of a pipe, such as `grep -q`, stopped
+# reading after its match, which is not a failure of pdftotext.
+# $1 PDF file.
+pdf_text() {
+	pdftotext -layout "$1" - || [ $? -eq 141 ]
+}
+
+# Answer the page count of a PDF.
+# $1 PDF file.
+pdf_page_count() {
+	pdfinfo "$1" | awk '/^Pages:/ { print $2 }'
+}
+
+# Answer the text of one page of a PDF, with the layout kept.
+# $1 PDF file. $2 page number.
+pdf_page_text() {
+	pdftotext -layout -f "$2" -l "$2" "$1" - || [ $? -eq 141 ]
+}
+
+# Answer the first line of a page of a PDF that holds text: the header.
+# $1 PDF file. $2 page number.
+pdf_header() {
+	pdf_page_text "$1" "$2" | grep -v '^[[:space:]]*$' | head -n 1
 }
 
 # Set verapdf_bin to the veraPDF command line: VERAPDF, then the copy that
