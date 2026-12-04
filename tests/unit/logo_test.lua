@@ -51,9 +51,19 @@ end
 cases['logo-images-html'] = function()
   local path = document.file('mark.svg', '<svg/>')
   local html = logo.images_html({ light = path, dark = path, alt = 'A "b"' }, { light = 'l', dark = 'd' })
-  contains(html, 'class="l d"', 'one image for one file')
+  equal(select(2, html:gsub('<img ', '')), 1, 'one image for one file')
+  equal(html:find('class=', 1, true), nil, 'no scheme class on the shared image')
   contains(html, 'alt="A &quot;b&quot;"', 'escaped alt')
   contains(html, 'data:image/svg+xml;base64,', 'data URI')
+end
+
+cases['logo-images-html-two-files'] = function()
+  local light = document.file('light.svg', '<svg/>')
+  local dark = document.file('dark.svg', '<svg/>')
+  local html = logo.images_html({ light = light, dark = dark, alt = 'Mark' }, { light = 'l', dark = 'd' })
+  equal(select(2, html:gsub('<img ', '')), 2, 'one image per scheme')
+  contains(html, '<img class="l" ', 'light class')
+  contains(html, '<img class="d" ', 'dark class')
 end
 
 cases['logo-typst-artefact'] = function()

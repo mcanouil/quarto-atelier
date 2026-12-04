@@ -18,7 +18,7 @@ _quarto:
         regex: '\[atelier\] the logo "logo\.svg" has no alt text, so it is decorative\.'
         count: 1
       ensureFileRegexMatches:
-        - ['<div class="atelier-title-logo"><img class="atelier-logo" src="data:image/svg\+xml;base64,[^"]+" alt=""></div>']
+        - ['<div class="atelier-title-logo"><img src="data:image/svg\+xml;base64,[^"]+" alt=""></div>']
         - ['light-content dark-content']
     atelier-typst:
       noErrors: true

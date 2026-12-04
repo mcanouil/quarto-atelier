@@ -163,7 +163,7 @@ local function title_logo(meta)
     return
   end
   meta['atelier-title-logo'] = pandoc.MetaInlines({
-    pandoc.RawInline('html', atelier.logo_html(resolved, { light = 'light-content', dark = 'dark-content' })),
+    pandoc.RawInline('html', logo.images_html(resolved, { light = 'light-content', dark = 'dark-content' })),
   })
 end
 

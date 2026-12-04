@@ -208,22 +208,24 @@ local function source_of(path)
   return data_uri.encode(path, 'logo')
 end
 
---- Answer the images of a logo as HTML: one image when both schemes show
---- the same file, else a light and a dark image.
+--- Answer the images of a logo as HTML: one image with no scheme class
+--- when both schemes show the same file, so that no scheme hides it, else
+--- a light and a dark image, each with the class of its scheme.
 --- @param resolved KitLogo Logo from `logo.resolve`
 --- @param classes string|{ light: string, dark: string } One class for a single image, or the class of each scheme
 --- @return string HTML
 function M.images_html(resolved, classes)
   local function img(path, class)
+    local class_attribute = class and (' class="' .. str.escape_attribute(class) .. '"') or ''
     local width = resolved.width and (' style="width:' .. str.escape_attribute(resolved.width) .. '"') or ''
-    return string.format('<img class="%s" src="%s" alt="%s"%s>',
-      str.escape_attribute(class), str.escape_attribute(source_of(path)), str.escape_attribute(resolved.alt or ''), width)
+    return string.format('<img%s src="%s" alt="%s"%s>',
+      class_attribute, str.escape_attribute(source_of(path)), str.escape_attribute(resolved.alt or ''), width)
   end
   if type(classes) == 'string' then
     return img(resolved.light, classes)
   end
   if resolved.light == resolved.dark then
-    return img(resolved.light, classes.light .. ' ' .. classes.dark)
+    return img(resolved.light, nil)
   end
   return img(resolved.light, classes.light) .. img(resolved.dark, classes.dark)
 end

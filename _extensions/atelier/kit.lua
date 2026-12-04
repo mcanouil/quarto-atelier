@@ -107,19 +107,4 @@ function M.photo_path(author)
   return pandoc.path.make_relative(author.photo_path, pandoc.path.directory(quarto.doc.input_file), true)
 end
 
---- Answer the images of a logo as HTML. A logo with one image for both
---- schemes gives one image with the `atelier-logo` class, which no scheme
---- hides; a logo with two images gives the light and the dark image, each
---- with the class of its scheme.
---- @param resolved KitLogo Logo from `logo.resolve`
---- @param classes { light: string, dark: string } Class of the image of each scheme
---- @return string HTML
-function M.logo_html(resolved, classes)
-  local logo = loader.common('logo')
-  if resolved.light == resolved.dark then
-    return logo.images_html(resolved, 'atelier-logo')
-  end
-  return logo.images_html(resolved, classes)
-end
-
 return M

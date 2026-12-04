@@ -421,7 +421,7 @@ local function publish(meta)
   deck.logo = logo.resolve(meta, nil, atelier.ctx)
   deck.rights = rights_text(meta)
   if deck.logo ~= nil then
-    deck.logo_html = atelier.logo_html(deck.logo, { light = 'atelier-logo-light', dark = 'atelier-logo-dark' })
+    deck.logo_html = logo.images_html(deck.logo, { light = 'atelier-logo-light', dark = 'atelier-logo-dark' })
     meta['atelier-logo-html'] = pandoc.RawInline('html', deck.logo_html)
   end
   quarto.doc.include_text('in-header', deck_style(scheme, tokens, dark, deck, left_buttons(meta)))
