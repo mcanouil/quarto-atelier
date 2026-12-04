@@ -51,6 +51,9 @@ local M = {}
 local BLACK = { r = 0, g = 0, b = 0, a = 1 }
 local WHITE = { r = 255, g = 255, b = 255, a = 1 }
 
+--- @type number Contrast of the muted and accent text of the chrome, as `$_atelier-chrome-text-ratio` of `html/chrome.scss`.
+local CHROME_TEXT_RATIO = 4.6
+
 --- Build a colour from a hex string such as `#1b242e`, `#fff` or `#1b242e80`.
 --- @param hex string
 --- @return Colour|nil
@@ -249,11 +252,11 @@ local function toward(bg)
   return M.tone(bg) == 'light' and BLACK or WHITE
 end
 
-local function contrast_on_tint(c, bg, alpha)
+local function contrast_on_tint(c, bg, alpha, goal)
   local target = toward(bg)
   for step = 0, 100 do
     local candidate = mix_rendered(target, c, step / 100)
-    if M.ratio(candidate, mix_rendered(candidate, bg, alpha)) >= 4.5 then
+    if M.ratio(candidate, mix_rendered(candidate, bg, alpha)) >= (goal or 4.5) then
       return candidate
     end
   end
@@ -314,8 +317,8 @@ function M.css(c)
   return string.format('rgba(%d, %d, %d, %s)', painted.r, painted.g, painted.b, alpha)
 end
 
-local function atelier_theme_contrast(c, bg)
-  return contrast(theme_contrast(c, bg, 4.5), bg, 4.5)
+local function atelier_theme_contrast(c, bg, goal)
+  return contrast(theme_contrast(c, bg, 4.5), bg, goal or 4.5)
 end
 
 local function on(fill, bg, fg, goal)
@@ -382,7 +385,7 @@ M.PRESET_VARIABLES = {
 --- The other Sass variables that a preset takes from its `kit` tokens, as
 --- `html/presets.scss` sets them. Both presets pin a dark chrome, so the
 --- chrome accent of the preset is the source that `html/chrome.scss` holds
---- at 4.5:1 on the tinted chrome surfaces.
+--- at 4.6:1 on the tinted chrome surfaces.
 --- @type table<string, table<string, string>>
 M.PRESET_EXTRA = {
   quarto = { ['atelier-chrome-dark-accent'] = 'chrome-accent' },
@@ -577,9 +580,9 @@ function M.resolve(inputs)
     or (pinned and pinned.accent)
     or page_accent
   t['navbar-accent'] = v.colour('atelier-chrome-accent')
-    or contrast_on_tint(accent_source, t['navbar-surface'], soft_alpha)
+    or contrast_on_tint(accent_source, t['navbar-surface'], soft_alpha, CHROME_TEXT_RATIO)
   t['navbar-muted'] = v.colour('atelier-chrome-muted')
-    or atelier_theme_contrast(M.mix(t['navbar-fg'], t['navbar-bg'], 0.65), t['navbar-surface'])
+    or atelier_theme_contrast(M.mix(t['navbar-fg'], t['navbar-bg'], 0.65), t['navbar-surface'], CHROME_TEXT_RATIO)
   t['navbar-accent-soft'] = with_alpha(t['navbar-accent'], soft_alpha)
   t['navbar-accent-mark'] = contrast(accent_source, t['navbar-surface'], 3)
   t['navbar-surface-strong'] = mix_rendered(t['navbar-bg'], t['navbar-fg'], 0.8)
