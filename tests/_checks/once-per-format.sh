@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+#
+# once-per-format.sh - Check that a format loads each extension file once
+#
+# Check hook of the `website-three-formats` case. The runner renders the
+# website once for each format and calls this script after each render.
+#
+# - HTML formats: no `<link>`, `<script src>` or `<meta>` tag appears twice,
+#   and no inline `<script>` or `<style>` block appears twice.
+# - Typst: no top-level `atelier-*` or `kit-*` definition appears twice in the
+#   kept `.typ` file.
+#
+# Prints TAP lines.
+#
+
+set -euo pipefail
+
+format="${EXTENSION_TEST_FORMAT:?EXTENSION_TEST_FORMAT is not set: run this script through the extension-test runner}"
+output="${EXTENSION_TEST_OUTPUT:?EXTENSION_TEST_OUTPUT is not set: run this script through the extension-test runner}"
+input="${EXTENSION_TEST_INPUT:?EXTENSION_TEST_INPUT is not set: run this script through the extension-test runner}"
+
+failures=0
+
+# report <description> <duplicates>
+report() {
+	if [[ -z "$2" ]]; then
+		printf 'ok - %s\n' "$1"
+	else
+		printf 'not ok - %s\n' "$1"
+		printf '%s\n' "$2" | sed 's/^/# duplicate: /'
+		failures=$((failures + 1))
+	fi
+}
+
+# require <description> <count>
+require() {
+	if (($2 > 0)); then
+		printf 'ok - %s (%d found)\n' "$1" "$2"
+	else
+		printf 'not ok - %s (none found)\n' "$1"
+		failures=$((failures + 1))
+	fi
+}
+
+case "${format}" in
+atelier-html | atelier-revealjs)
+	[[ -f "${output}" ]] || {
+		printf 'Bail out! %s output not found: %s\n' "${format}" "${output}"
+		exit 1
+	}
+	tags="$(grep -oE '<(link|script|meta)[^>]*>' "${output}" | awk '!/^<script/ || /[[:space:]]src=/' || true)"
+	require "${format}: stylesheets linked" "$(grep -c 'rel="stylesheet"' <<<"${tags}" || true)"
+	report "${format}: each link, script and meta tag once" "$(sort <<<"${tags}" | uniq -d)"
+	blocks="$(perl -0777 -ne '
+		while (/<(script|style)\b([^>]*)>(.*?)<\/\1>/gs) {
+			my ($tag, $attributes, $body) = ($1, $2, $3);
+			next if $attributes =~ /\bsrc=/ or $body =~ /^\s*$/;
+			$body =~ s/\s+/ /g;
+			print "$tag: $body\n";
+		}
+	' "${output}")"
+	require "${format}: inline blocks" "$(grep -c . <<<"${blocks}" || true)"
+	report "${format}: each inline script and style block once" "$(sort <<<"${blocks}" | uniq -d | cut -c1-120)"
+	;;
+atelier-typst)
+	typ="${input}/index.typ"
+	[[ -f "${typ}" ]] || {
+		printf 'Bail out! kept Typst file not found: %s\n' "${typ}"
+		exit 1
+	}
+	names="$(grep -oE '^#let (atelier|kit)-[A-Za-z0-9_-]+' "${typ}" || true)"
+	require "${format}: extension definitions" "$(grep -c . <<<"${names}" || true)"
+	report "${format}: each extension definition once" "$(sort <<<"${names}" | uniq -d)"
+	;;
+*)
+	printf 'Bail out! unexpected format: %s\n' "${format}"
+	exit 1
+	;;
+esac
+
+((failures == 0))

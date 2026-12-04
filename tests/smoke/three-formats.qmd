@@ -1,0 +1,35 @@
+---
+title: Smoke
+author: Test Author
+date: 2026-01-01
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A plain document renders in the three atelier formats with no warning.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<main', 'A paragraph with']
+    atelier-typst:
+      ensureTypstFileRegexMatches:
+        - ['A paragraph with']
+    atelier-revealjs:
+      ensureFileRegexMatches:
+        - ['<section', 'A paragraph with']
+---
+
+## Section
+
+A paragraph with *emphasis* and a [link](https://quarto.org).
+
+- One.
+- Two.
+
+```python
+print("hello")
+```

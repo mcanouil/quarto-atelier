@@ -1,0 +1,13 @@
+project:
+  type: atelier
+
+website:
+  title: Three formats
+  site-url: https://example.org/three-formats/
+  repo-url: https://github.com/example/three-formats
+
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
