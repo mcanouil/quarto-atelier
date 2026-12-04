@@ -8,7 +8,7 @@
 --- colours from `palette.lua` and writes them, with the fonts of the preset,
 --- the labels, the five report switches, the authors, the workshop motif
 --- of `motifs.lua` and the logo of `logo.lua`, into the
---- `atelier-typst-data` metadata. The `typst/tokens.typ` partial writes that
+--- `atelier-typst-data` metadata. The `typst/data.typ` partial writes that
 --- value in front of the template, so every partial can read it. The DOI and
 --- the keywords go into `atelier-doi` and `atelier-keywords` as Typst
 --- strings.
@@ -21,6 +21,9 @@ local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string
 local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
+local loader = dofile(quarto.utils.resolve_path('common/lua/loader.lua'))
+local kit = loader.common('palette')
+local fonts = loader.common('fonts')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
@@ -130,13 +133,26 @@ local function switches_code(options)
   return typst_dict(switches)
 end
 
---- The colour tokens, as a Typst dictionary.
+--- The colour tokens that `kit-tokens` does not give, as a Typst dictionary.
 --- @param tokens table<string, table>
 --- @return string
 local function tokens_code(tokens)
   local entries = {}
   for name, colour in pairs(tokens) do
-    entries[name] = typst_colour(colour, tokens.bg)
+    if palette.KIT_NAMES[name] == nil then
+      entries[name] = typst_colour(colour, tokens.bg)
+    end
+  end
+  return typst_dict(entries)
+end
+
+--- The common token of each Atelier token that `kit-tokens` gives, as a
+--- Typst dictionary of strings.
+--- @return string
+local function kit_names_code()
+  local entries = {}
+  for name, token in pairs(palette.KIT_NAMES) do
+    entries[name] = typst_string(token)
   end
   return typst_dict(entries)
 end
@@ -144,13 +160,13 @@ end
 --- The highlighting of one surface: the style of each token function, each
 --- colour held at 4.5:1 on the backgrounds, as `html/highlighting.scss` does.
 --- @param styles table The token styles of a highlighting theme
---- @param bgs table[] The backgrounds of the code
+--- @param bgs string[] The backgrounds of the code, as hex colours
 --- @return string
 local function highlighting_code(styles, bgs)
   local entries = {}
   for class, style in pairs(styles) do
     local name = TOKEN_FUNCTIONS[class]
-    local held = palette.held_style(style, bgs)
+    local held = kit.held_style(style, bgs)
     if name ~= nil and held ~= nil then
       entries[name] = typst_dict({
         fill = 'rgb("' .. held.colour .. '")',
@@ -163,26 +179,20 @@ local function highlighting_code(styles, bgs)
   return typst_dict(entries)
 end
 
---- The font that follows the font of the preset in each role, for the
---- characters that the font of the preset does not have. Typst embeds both
---- fonts in its binary, so they are always available.
---- @type table<string, string>
-local FALLBACK_FONTS = {
-  base = 'Libertinus Serif',
-  headings = 'Libertinus Serif',
-  monospace = 'DejaVu Sans Mono',
-}
-
---- The font families of the preset, each followed by its fallback font, as a
---- Typst dictionary of arrays. A brand font is set by the template from the
---- brand data, so it wins.
+--- The font families of the preset, each followed by the font that Typst
+--- embeds for the role (`fonts.FALLBACK`), as a Typst dictionary of arrays.
+--- A brand font is set by the template from the brand data, so it wins.
 --- @param preset string
 --- @return string
 local function fonts_code(preset)
-  local fonts = palette.PRESET_FONTS[preset] or {}
+  local families = palette.PRESET_FONTS[preset] or {}
   local entries = {}
-  for role, fallback in pairs(FALLBACK_FONTS) do
-    entries[role] = fonts[role] and typst_array({ typst_string(fonts[role]), typst_string(fallback) }) or 'none'
+  for role in pairs(fonts.FALLBACK) do
+    local items = {}
+    for _, name in ipairs(fonts.typst_list(families[role], nil, role)) do
+      items[#items + 1] = typst_string(name)
+    end
+    entries[role] = families[role] and typst_array(items) or 'none'
   end
   return typst_dict(entries)
 end
@@ -347,9 +357,13 @@ local function publish(meta)
     '#let atelier-preset = ' .. typst_string(preset),
     '#let atelier-terminal-decoration = ' .. tostring(palette.terminal_decoration(scheme)),
     '#let atelier-tokens = ' .. tokens_code(tokens),
+    '#let atelier-kit-names = ' .. kit_names_code(),
     '#let atelier-highlighting = ' .. typst_dict({
-      page = highlighting_code(styles, { tokens.surface }),
-      terminal = highlighting_code(terminal_styles, { tokens['terminal-bg'], tokens['terminal-highlight'] }),
+      page = highlighting_code(styles, { palette.hex(tokens.surface, tokens.bg) }),
+      terminal = highlighting_code(terminal_styles, {
+        palette.hex(tokens['terminal-bg'], tokens.bg),
+        palette.hex(tokens['terminal-highlight'], tokens.bg),
+      }),
     }),
     '#let atelier-preset-fonts = ' .. fonts_code(preset),
     '#let atelier-labels = ' .. labels_code(),

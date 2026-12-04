@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+### Breaking Changes
+
+- feat: The `quarto` and `terminal` presets now take the colours of the shared preset files, so their page, chrome, accent, code and callout colours change in every format.
+
+### Other Changes
+
 - feat: Add an `enabled` option to each embedded extension, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - build: Update the bundled typst-extras to 0.4.0, which adds the `math-alt-fallback` option for Typst formulas, and the vendored Lua modules to 2.19.0.
+- feat: Each format now gets the shared `--kit-*` colour tokens, which the Atelier page, text, link, code and chrome colours read. A brand colour that falls under 4.5:1 is lifted to reach it, and the render log names the colour, its background and the new colour.
 
 ## 0.16.2 (2026-12-01)
 
