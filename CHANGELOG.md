@@ -29,6 +29,7 @@
 - fix: With `chapter-contents` on and `dividers` off, each Typst chapter starts on a new page again.
 - feat: The Typst title block, cover, contents, dividers and closing page now come from the shared page parts, with the same look.
 - fix: A Typst callout now finds its type through the shared callout marker, so tagged callouts keep their type.
+- style: The `dots` motif of the `terminal` preset now uses the shared geometry, so its dots move slightly in Typst and in the HTML and deck masks.
 
 ## 0.16.2 (2026-12-01)
 
