@@ -9,6 +9,7 @@ author:
       corresponding: true
     affiliations:
       - name: First Lab
+        url: https://first.example.org
       - name: Second Lab
 date: 2026-12-03
 copyright: "© 2026 Ana Diaz"
@@ -18,11 +19,12 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The title slide is flat, with full authors, every affiliation, a named ORCID link, the rights line and labelled metadata groups, and has no footer, no kicker and no long title class.
+        description: The title slide is flat, with full authors, every affiliation with its link, a named ORCID link, the rights line and labelled metadata groups, and has no footer, no kicker and no long title class.
     atelier-revealjs:
       noErrors: true
       ensureFileRegexMatches:
         - - '<section id="title-slide" class="quarto-title-block kit-title-slide kit-motif kit-flat kit-authors-full[ "][^>]*data-footer="false" data-state="kit-bare"'
+          - '<p class="affiliation kit-author-affiliation"><a href="https://first\.example\.org">First Lab</a></p>'
           - '<p class="affiliation kit-author-affiliation">Second Lab</p>'
           - '<a href="https://orcid\.org/0000-0002-1825-0097" class="kit-author-orcid" aria-label="[^"]*Ana Diaz[^"]*">'
           - '<p class="kit-author-marks">Corresponding author</p>'

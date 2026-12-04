@@ -373,7 +373,8 @@ end
 --- @type string[] Author marks, in order, with the label of each.
 local MARKS = { 'corresponding', 'equal', 'deceased' }
 
---- Answer one author of the title slide as metadata. The `compact` level
+--- Answer one author of the title slide as metadata. Each affiliation is a
+--- map with its `name` and, when it has one, its `url`. The `compact` level
 --- keeps the name, the degrees, the first affiliation and the photo; the
 --- `full` level adds every affiliation, the ORCID link, the marks and the
 --- email.
@@ -400,7 +401,10 @@ local function author_meta(author, index, full, ctx)
       break
     end
     if text_of(affiliation.name) then
-      affiliations[#affiliations + 1] = pandoc.MetaString(text_of(affiliation.name))
+      affiliations[#affiliations + 1] = {
+        name = pandoc.MetaString(text_of(affiliation.name)),
+        url = text_of(affiliation.url) and pandoc.MetaString(text_of(affiliation.url)) or nil,
+      }
     end
   end
   if #affiliations > 0 then

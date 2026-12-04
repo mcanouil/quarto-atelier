@@ -172,7 +172,7 @@ cases['deck-title-slide-flat-full'] = function()
   deck.title_slide(meta, {
     people = { {
       name = 'Ana', orcid = '0000-0002-0000-0000', email = 'a@b.c',
-      affiliations = { { name = 'One' }, { name = 'Two' } }, marks = { corresponding = true, equal = true },
+      affiliations = { { name = 'One', url = 'https://one.example' }, { name = 'Two' } }, marks = { corresponding = true, equal = true },
     } },
   }, ctx)
   local data = meta['kit-title-slide']
@@ -180,6 +180,9 @@ cases['deck-title-slide-flat-full'] = function()
   equal(data.full, true, 'full default')
   equal(data.long, false, 'short title')
   equal(#data.people[1].affiliations, 2, 'every affiliation')
+  equal(pandoc.utils.stringify(data.people[1].affiliations[1].name), 'One', 'affiliation name')
+  equal(pandoc.utils.stringify(data.people[1].affiliations[1].url), 'https://one.example', 'affiliation link')
+  equal(data.people[1].affiliations[2].url, nil, 'no link')
   equal(pandoc.utils.stringify(data.people[1]['orcid-label']), 'ORCID profile for Ana', 'ORCID label')
   equal(#data.people[1].marks, 2, 'marks')
   equal(meta['title-slide-attributes']['data-state'], 'own kit-bare', 'author state kept, no dark state')
