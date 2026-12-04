@@ -40,7 +40,6 @@ local LABELS = {
   'page-metadata',
   'home',
   'logo-link',
-  'footnote-back',
   'code-window',
   'version',
   'opens-in-new-tab',
@@ -97,10 +96,8 @@ end
 --- @type table<integer, string>
 local QUARTO_KEYS = {
   'toggle-dark-mode',
-  'toggle-navigation',
   'search-label',
   'navigation-site-label',
-  'toc-title-website',
 }
 
 --- Read one `language` value, or an empty string when it is missing.

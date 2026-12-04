@@ -53,6 +53,17 @@ M.ctx = loader.common('context').new({
   },
 })
 
+--- Answer every common label in the document language, where a `language`
+--- value wins as in `ctx.label`.
+--- @return table<string, string>
+function M.labels()
+  local all = {}
+  for key in pairs(labels().all()) do
+    all[key] = M.ctx.label(key)
+  end
+  return all
+end
+
 --- Answer the closing model of a page from `extensions.atelier.closing`:
 --- `true`, or a map with `title`, `text` or `file`, `links`, `copyright` and
 --- `licence`.

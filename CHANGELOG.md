@@ -7,6 +7,7 @@
 - feat: The `quarto` and `terminal` presets now take the colours of the shared preset files, so their page, chrome, accent, code and callout colours change in every format. A project `theme:` file that sets the Atelier preset or chrome Sass variables no longer changes those colours, so set them through brand or the extension options. The `quarto` preset now tints the chrome accent highlights at 12% in both schemes, so they are fainter in dark.
 - feat: The author, CRediT, funding, citation and closing labels now come from the shared `kit-*` language keys, in English, French and German. Rename `atelier-credit-*`, `atelier-funding-*`, `atelier-closing-*`, `atelier-colophon*` and the `atelier-author-*` keys other than `atelier-author-orcid` to their `kit-*` names in your `language` settings.
 - feat: The closing, funding and CRediT sections now have the `kit-closing`, `kit-funding` and `kit-credit` classes in place of their `atelier-*` classes. A deck shows the funding, the CRediT table and the citation each on a slide of its own, before the closing slide.
+- feat: The accessible names of footnote back-links and of the side column toggles now come from the shared `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys. Rename `atelier-footnote-back` in your `language` settings, and set `kit-toc-title` or `kit-navigation-toggle` in place of the Quarto keys `toc-title-website` and `toggle-navigation` for these toggles.
 
 ### Other Changes
 
@@ -18,6 +19,10 @@
 - fix: A wrong preset or chrome value now stops the render with an `[atelier]` message, where it used to log an error and go on.
 - fix: A `closing` key that Atelier does not know now stops the render with the list of the keys it accepts.
 - fix: A `logo` file that Atelier cannot open now stops the render with an `[atelier]` message that names the file, where the page used to show a broken image.
+- feat: A figure or an image with no alt text now gives an `[atelier]` warning that names it.
+- fix: A Typst task list now builds under PDF/UA-1. Each box is drawn with an alternative text that gives its state, in place of the ballot box glyph that the fonts lack.
+- fix: A Typst formula with no alt text now takes its TeX source as alternative text, so a document with maths passes PDF/UA-1.
+- fix: A Typst document with no title now stops before Typst runs, with a message that says to set `title`.
 
 ## 0.16.2 (2026-12-01)
 

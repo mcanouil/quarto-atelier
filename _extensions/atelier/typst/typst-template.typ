@@ -8,11 +8,13 @@
 
 $tokens.typ()$
 
+$elements.typ()$
+
 $data.typ()$
 
 $motifs.typ()$
 
-$elements.typ()$
+$styles.typ()$
 
 $chrome.typ()$
 

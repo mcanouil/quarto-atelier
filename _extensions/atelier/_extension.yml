@@ -79,6 +79,7 @@ contributes:
         - atelier-chrome.lua
         - atelier-workshop.lua
         - atelier-document.lua
+        - atelier-a11y.lua
         - social-metadata.lua
         - bundled/iconify.lua
         - path: bundled/code-window.lua
@@ -131,6 +132,8 @@ contributes:
       # evaluated first and tells every other file which bundle it builds.
       theme:
         light:
+          - common/scss/mixins.scss
+          - common/scss/a11y.scss
           - html/chrome.scss
           - html/presets.scss
           - brand
@@ -144,6 +147,8 @@ contributes:
           - html/highlighting.scss
           - html/scheme-light.scss
         dark:
+          - common/scss/mixins.scss
+          - common/scss/a11y.scss
           - html/chrome.scss
           - html/dark.scss
           - html/presets.scss
@@ -195,6 +200,7 @@ contributes:
         - file: html/scripts/current-year.html
         - file: html/scripts/external-links.html
         - file: html/scripts/ordinal-dates.html
+        - file: common/html/a11y-document.html
         - file: html/scripts/a11y-fixes.html
         - file: html/scripts/navbar-tooltips.html
         - file: html/scripts/header-scroll.html
@@ -213,6 +219,10 @@ contributes:
       extensions:
         offset-headings:
           quarto-shift-warning: false
+        # PDF/UA-1 needs alt text on every formula, so a formula with none
+        # takes its TeX source.
+        typst-extras:
+          math-alt-fallback: tex
       papersize: a4
       margin:
         x: 20mm
@@ -227,9 +237,10 @@ contributes:
           at: post-quarto
       template-partials:
         - common/typst/tokens.typ
+        - common/typst/elements.typ
         - typst/data.typ
         - typst/motifs.typ
-        - typst/elements.typ
+        - typst/styles.typ
         - typst/chrome.typ
         - typst/title.typ
         - typst/toc.typ
@@ -248,6 +259,8 @@ contributes:
       # `--atelier-*` tokens of `palette.lua`: Quarto gives the deck Sass no
       # brand defaults, so the Sass cannot read the preset.
       theme:
+        - common/scss/mixins.scss
+        - common/scss/a11y.scss
         - revealjs/deck.scss
       template-partials:
         - revealjs/title-slide.html
