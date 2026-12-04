@@ -1,0 +1,18 @@
+---
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A Typst document with no title stops before Typst, with a message that names the fix.
+        errors: strict
+    atelier-typst:
+      shouldError: true
+      printsMessage:
+        level: ERROR
+        regex: '\[atelier\] the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter\.'
+---
+
+A paragraph.

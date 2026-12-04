@@ -1,0 +1,112 @@
+# shellcheck shell=bash
+# Shared functions of the check hooks.
+#
+# A check hook is a script that quarto-extension-test runs after the assertions
+# of a document pass. It reads the render from the EXTENSION_TEST_* variables,
+# prints one TAP line for each check on standard output, and exits non-zero when
+# a check failed. The working directory is the tests directory.
+#
+# Requires: `quarto install verapdf` for the PDF/UA-1 checks, and python3 for
+# the alternative texts of a PDF.
+#
+# @license MIT
+# @copyright 2026 Mickaël Canouil
+# @author Mickaël Canouil
+
+# The format name without the extension prefix: html, revealjs or typst.
+format="${EXTENSION_TEST_FORMAT##*-}"
+# shellcheck disable=SC2034 # the hooks that source this file read it
+output="${EXTENSION_TEST_OUTPUT:-}"
+
+tap_n=0
+tap_failed=0
+# Report a passing check.
+# $1 name.
+tap_ok() {
+	tap_n=$((tap_n + 1))
+	printf 'ok %d - %s\n' "${tap_n}" "$1"
+}
+
+# Report a failing check, and what it expected.
+# $1 name. $2 what the check expected.
+tap_not_ok() {
+	tap_n=$((tap_n + 1))
+	tap_failed=$((tap_failed + 1))
+	printf 'not ok %d - %s\n' "${tap_n}" "$1"
+	printf '# expected %s\n' "$2"
+}
+
+# Run a command, and report its outcome as one check.
+# $1 name. $2 what the check expects. The rest is the command.
+expect() {
+	local name="$1" what="$2"
+	shift 2
+	if "$@"; then
+		tap_ok "${name}"
+	else
+		tap_not_ok "${name}" "${what}"
+	fi
+}
+
+# Print the plan, and answer whether every check passed.
+tap_done() {
+	printf '1..%d\n' "${tap_n}"
+	[ "${tap_failed}" -eq 0 ]
+}
+
+# Stop with the skip code, for a format that the hook does not check.
+skip_format() {
+	printf '# %s does not apply to the %s format\n' "$1" "${format}"
+	exit 77
+}
+
+# Set verapdf_bin to the veraPDF command line: VERAPDF, then the copy that
+# Quarto installs on macOS and on Linux. A hook that cannot find it stops.
+find_verapdf() {
+	local candidate
+	for candidate in "${VERAPDF:-}" \
+		"${HOME}/Library/Application Support/quarto/verapdf/verapdf" \
+		"${XDG_DATA_HOME:-${HOME}/.local/share}/quarto/verapdf/verapdf"; do
+		if [ -n "${candidate}" ] && [ -x "${candidate}" ]; then
+			verapdf_bin="${candidate}"
+			return 0
+		fi
+	done
+	printf 'Bail out! veraPDF is not installed; run "quarto install verapdf", or set VERAPDF to its command line.\n'
+	exit 1
+}
+
+# Succeed when the PDF complies with the PDF/UA-1 profile of veraPDF.
+# Needs find_verapdf first.
+# $1 PDF file.
+verapdf_ua1() {
+	local report
+	report="$("${verapdf_bin}" --flavour ua1 "$1")"
+	grep -q '<validationReport ' <<<"${report}" && grep -q 'isCompliant="true"' <<<"${report}"
+}
+
+# Answer the alternative texts of a PDF, one per line, from the /Alt entries of
+# its objects (inflating the compressed streams that hold them).
+# $1 PDF file.
+pdf_alt_texts() {
+	python3 -I - "$1" <<'PY'
+import re
+import sys
+import zlib
+
+data = open(sys.argv[1], "rb").read()
+chunks = [data]
+for match in re.finditer(rb"stream\r?\n", data):
+    end = data.find(b"endstream", match.end())
+    try:
+        chunks.append(zlib.decompress(data[match.end():end]))
+    except zlib.error:
+        continue
+for chunk in chunks:
+    for literal in re.findall(rb"/Alt\s*\(((?:[^()\\]|\\.)*)\)", chunk):
+        print(literal.decode("latin-1"))
+    for hexed in re.findall(rb"/Alt\s*<([0-9A-Fa-f\s]*)>", chunk):
+        raw = bytes.fromhex(re.sub(rb"\s", b"", hexed).decode())
+        print(raw[2:].decode("utf-16-be") if raw[:2] == b"\xfe\xff" else raw.decode("latin-1"))
+PY
+}
