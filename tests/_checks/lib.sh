@@ -81,6 +81,12 @@ lacks() {
 	! grep -qF -- "$2" "$1"
 }
 
+# Count the lines of a file that hold a fixed string.
+# $1 file. $2 string.
+count() {
+	grep -cF -- "$2" "$1" || true
+}
+
 # Answer the text of a PDF, with the layout kept.
 # Status 141 is SIGPIPE: the reader of a pipe, such as `grep -q`, stopped
 # reading after its match, which is not a failure of pdftotext.

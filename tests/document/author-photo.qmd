@@ -43,7 +43,7 @@ _quarto:
         regex: '\[atelier\] the photo of the author Ana Author has no alt text, so it is decorative\. Add photo-alt to the author\.'
         count: 1
       ensureFileRegexMatches:
-        - ['<img class="atelier-author-photo" src="data:image/png;base64,[^"]+" alt="Bo Builder smiling">']
+        - ['<img class="kit-author-photo" src="data:image/png;base64,[^"]+" alt="Bo Builder smiling">']
         - []
 ---
 

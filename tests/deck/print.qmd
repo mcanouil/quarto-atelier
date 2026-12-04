@@ -1,0 +1,18 @@
+---
+title: Print rules
+format: atelier-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The deck theme keeps the slide padding and draws the motif as an image in a PDF export, hides the title slide furniture per page, keeps the slide number at the bottom of a deck with a logo, and honours reduced motion.
+        check: bash _checks/deck-css.sh
+    atelier-revealjs:
+      noErrors: true
+---
+
+# Part
+
+## Content
+
+A paragraph.

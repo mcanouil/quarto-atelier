@@ -1,0 +1,34 @@
+---
+title: Sections
+format: atelier-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Section slides are flat with no number and keep a long title at its size; a dark section and a dark slide take the dark state, an author state is merged, and the deck script is linked once.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="first" class="[^"]*kit-section kit-motif kit-flat[^"]*" data-background-color="#[0-9a-f]+" data-state="atelier-section-state atelier-no-number-state">'
+          - '<section id="a-section-title-long-enough-to-shrink" class="[^"]*kit-section[^"]*kit-long[^"]*"'
+          - '<section id="dark-part" class="[^"]*dark kit-section[^"]*has-dark-background[^"]*" data-background-color="#[0-9a-f]+" data-state="atelier-no-number-state kit-dark">'
+          - '<section id="after-dark" class="[^"]*has-dark-background[^"]*" data-background-color="#[0-9a-f]+" data-state="kit-dark">'
+          - '<section id="own-state" class="slide level2" data-state="mine">'
+          - 'kit-deck-1\.0\.0/deck\.js'
+        - - 'class="kit-section-number"'
+          - '<section id="own-state"[^>]* state='
+---
+
+# First
+
+## Own state {state="mine"}
+
+A paragraph.
+
+# A section title long enough to shrink
+
+# Dark part {.dark}
+
+## After dark {.dark}
+
+A paragraph.

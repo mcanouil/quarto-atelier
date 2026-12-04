@@ -1,0 +1,35 @@
+---
+title: Footer deck
+footer: Own footer
+copyright: "© 2026 Ana Diaz"
+logo:
+  path: ../document/logo.svg
+  alt: Lab logo
+format: atelier-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The footer fills three slots with no measuring script, the title on the left, the footer of the author in the centre, and the rights, the logo and room for the slide number on the right; a slide footer replaces the centre slot.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<div class="footer footer-default kit-footer">\s*<span class="kit-slot kit-slot-left">Footer deck</span><span class="kit-slot kit-slot-centre">Own footer</span><span class="kit-slot kit-slot-right kit-slot-page"><span class="kit-footer-logo"><img src="[^"]+" alt="[^"]*"></span> © 2026 Ana Diaz</span>'
+          - '<div class="footer kit-footer">\s*<span class="kit-slot kit-slot-left">Footer deck</span><span class="kit-slot kit-slot-centre">Slide footer</span>'
+        - - 'kit-slot-number'
+          - 'atelier-bottom-row'
+          - 'atelier-scroll-state'
+          - 'atelier-chalkboard-buttons'
+---
+
+## Content
+
+A paragraph.
+
+## With footer
+
+A slide with its own footer.
+
+::: footer
+Slide footer
+:::
