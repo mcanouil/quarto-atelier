@@ -13,6 +13,7 @@ inputs:
   - ../_scripts/build-demos.sh
   - ../_scripts/sync-extension.sh
   - ../_scripts/render-gallery.sh
+  - ../_scripts/capture-gallery.sh
 shots:
   - name: workshop-sidebar-light
     source: demos/workshop-sidebar/workshop/first-site/index.html

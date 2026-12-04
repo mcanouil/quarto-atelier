@@ -11,11 +11,7 @@
 #
 # Reads the sources in docs/_samples/shashin.yml, writes the rendered files to
 # docs/_build/gallery/, and stops when a sample and the manifest disagree.
-# Run it before the capture:
-#
-#   docs/_scripts/render-gallery.sh
-#   CHROME_PATH=<browser> uvx --from git+https://github.com/mcanouil/shashin@<pin> \
-#     shashin capture docs/_samples/shashin.yml
+# capture-gallery.sh runs it, then captures the screenshots with shashin.
 #
 
 set -euo pipefail
@@ -35,7 +31,7 @@ fi
 sources=()
 while IFS= read -r line; do
 	sources+=("${line}")
-done < <(sed -n 's/^[[:space:]]*source:[[:space:]]*//p' "${MANIFEST}")
+done < <(sed -n "s/^[[:space:]]*source:[[:space:]]*[\"']\{0,1\}\([^\"']*\)[\"']\{0,1\}[[:space:]]*\$/\\1/p" "${MANIFEST}")
 
 contains() {
 	local needle="$1" item
