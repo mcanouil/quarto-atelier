@@ -13,6 +13,10 @@
 --- `data-kit-highlight`. `atelier-a11y.lua` writes the `#kit-labels` element
 --- that both scripts read.
 ---
+--- A page that sets `title-block-banner` to a colour or an image keeps it as
+--- the background of its title block; `true` keeps the ground gradient of the
+--- preset.
+---
 --- Options under `extensions.atelier.title-block`:
 --- - `kicker`: text above the title.
 --- - `rule`: `gilded` (default), `plain` or `none`.
@@ -28,6 +32,7 @@ local authors = atelier.loader.common('authors')
 local logo = atelier.loader.common('logo')
 local common_motifs = atelier.loader.common('motifs')
 local str = atelier.loader.vendor('string')
+local colour = atelier.loader.vendor('colour')
 
 --- @type table<string, boolean> Values of the `rule` option.
 local RULES = { plain = true, gilded = true, none = true }
@@ -115,6 +120,83 @@ local function authors_html(meta)
     .. authors.html(list, { photos = true, marks = true, grouped = true }, ctx) .. '</div>'
 end
 
+--- Answer the hex form of a hex or named colour, or nil for any other value.
+--- @param value string
+--- @return string|nil
+local function hex_of(value)
+  if colour.is_named_colour(value) then
+    return colour.named_to_HTML(value)
+  end
+  local hex = colour.expand_hex_colour(value)
+  return hex:match('^#%x%x%x%x%x%x$') and hex or nil
+end
+
+--- Answer the text colour that reads best on a hex or named banner colour,
+--- or nil when the colour has another form.
+--- @param background string
+--- @return string|nil
+local function text_on(background)
+  local hex = hex_of(background)
+  if hex == nil then
+    return nil
+  end
+  if colour.contrast_ratio(hex, '#000000') >= colour.contrast_ratio(hex, '#ffffff') then
+    return '#000000'
+  end
+  return '#ffffff'
+end
+
+--- Answer a CSS value of the banner options, and stop on a value that could
+--- end the style rule.
+--- @param key string
+--- @param value string
+--- @return string
+local function css_value(key, value)
+  if value:find('[;{}<>"\\]') then
+    ctx.stop(string.format('%s "%s" is not valid; use a colour or the path of an image.', key, value))
+  end
+  return value
+end
+
+--- Add the style of a banner that the page sets to a colour or an image.
+--- Quarto writes its own banner style for `.quarto-title-banner`, an element
+--- that the shared title block does not have.
+--- @param meta pandoc.Meta
+local function add_banner_style(meta)
+  local banner = meta['title-block-banner']
+  if banner == nil or pandoc.utils.type(banner) == 'boolean' then
+    return
+  end
+  local value = text_of(banner)
+  if value == nil or value == 'true' or value == 'false' then
+    return
+  end
+  value = css_value('title-block-banner', value)
+  local rules = {}
+  local text = text_of(meta['title-block-banner-color'])
+  local input_dir = pandoc.path.directory(quarto.doc.input_file or '')
+  local file = io.open(pandoc.path.join({ input_dir, value }), 'r')
+  if file ~= nil then
+    file:close()
+    quarto.doc.add_resource(value)
+    rules[#rules + 1] = 'background-image: url("' .. value .. '"); background-size: cover; background-position: center;'
+  else
+    rules[#rules + 1] = 'background-color: ' .. value .. '; background-image: none;'
+    text = text or text_on(value)
+  end
+  if text ~= nil then
+    text = css_value('title-block-banner-color', text)
+    rules[#rules + 1] = string.format(
+      'color: %s; --kit-on-ground-text: %s; --kit-on-ground-title: %s; --kit-on-ground-accent: %s;',
+      text, text, text, text
+    )
+  end
+  quarto.doc.include_text(
+    'in-header',
+    '<style>#title-block-header.kit-title-block.kit-title-banner { ' .. table.concat(rules, ' ') .. ' }</style>'
+  )
+end
+
 --- Write the `kit-title-block` metadata and add the page scripts.
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta|nil
@@ -144,6 +226,7 @@ local function on_meta(meta)
     block.authors = pandoc.MetaBlocks({ pandoc.RawBlock('html', byline) })
   end
   meta['kit-title-block'] = block
+  add_banner_style(meta)
   quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/code-blocks.html'))
   if core.read_mode(meta, quarto.doc.input_file or '', true) ~= core.MODE_WORKSHOP then
     quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/toc-card.html'))

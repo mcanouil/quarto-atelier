@@ -261,6 +261,12 @@ html .callout > .callout-header a {
   text-transform: uppercase;
 }
 
+// On a banner, the muted text of the byline takes the text colour of the
+// banner, so it keeps its contrast on a colour or an image.
+#title-block-header.kit-title-banner .kit-byline {
+  --atelier-muted: var(--kit-on-ground-text);
+}
+
 // Quarto fades a category badge with opacity 0.6, which puts its text below AA
 // (4.34:1 in light mode). Keep the text at full strength and draw the border
 // from the control border token.

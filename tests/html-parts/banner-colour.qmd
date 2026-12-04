@@ -1,0 +1,16 @@
+---
+title: Title block with a colour banner
+format: atelier-html
+title-block-banner: "#2a6f4e"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A banner colour is the background of the title block, and the text takes the colour that reads best on it.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="quarto-title-block kit-title-block kit-title-banner', '#title-block-header\.kit-title-block\.kit-title-banner \{ background-color: #2a6f4e; background-image: none; color: #ffffff; --kit-on-ground-text: #ffffff;']
+        - []
+---
+
+A paragraph.
