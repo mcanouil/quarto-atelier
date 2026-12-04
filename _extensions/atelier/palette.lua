@@ -358,7 +358,6 @@ M.KIT_NAMES = {
   ['code-ink'] = 'code-ink',
   ['navbar-bg'] = 'chrome',
   ['navbar-fg'] = 'chrome-fg',
-  ['navbar-accent'] = 'chrome-accent',
 }
 
 --- The Sass variable that each `kit` token of a preset sets, as
@@ -373,7 +372,6 @@ M.PRESET_VARIABLES = {
   ['code-ink'] = 'atelier-code-ink',
   chrome = 'atelier-chrome-bg',
   ['chrome-fg'] = 'atelier-chrome-fg',
-  ['chrome-accent'] = 'atelier-chrome-accent',
   note = 'blue',
   tip = 'green',
   warning = 'yellow',
@@ -381,11 +379,18 @@ M.PRESET_VARIABLES = {
   caution = 'orange',
 }
 
---- The terminal block colours that a preset takes from its `kit` tokens,
---- as `html/presets.scss` sets them.
+--- The other Sass variables that a preset takes from its `kit` tokens, as
+--- `html/presets.scss` sets them. Both presets pin a dark chrome, so the
+--- chrome accent of the preset is the source that `html/chrome.scss` holds
+--- at 4.5:1 on the tinted chrome surfaces.
 --- @type table<string, table<string, string>>
-M.PRESET_TERMINAL = {
-  terminal = { ['atelier-terminal-bg'] = 'tint', ['atelier-terminal-prompt'] = 'accent-text' },
+M.PRESET_EXTRA = {
+  quarto = { ['atelier-chrome-dark-accent'] = 'chrome-accent' },
+  terminal = {
+    ['atelier-chrome-dark-accent'] = 'chrome-accent',
+    ['atelier-terminal-bg'] = 'tint',
+    ['atelier-terminal-prompt'] = 'accent-text',
+  },
 }
 
 --- The brand Sass variable of each `kit` token that a user can set.
@@ -468,9 +473,10 @@ local function apply_kit(v, preset, tokens)
   for token, name in pairs(M.PRESET_VARIABLES) do
     v.set(name, M.parse(tokens[token]))
   end
-  for name, token in pairs(M.PRESET_TERMINAL[preset] or {}) do
-    v.set(name, M.parse(tokens[token]))
+  for name, token in pairs(M.PRESET_EXTRA[preset] or {}) do
+    v.default(name, M.parse(tokens[token]))
   end
+  v.default('atelier-chrome', 'dark')
 end
 
 --- Apply the dark page fallback of `html/dark.scss`.

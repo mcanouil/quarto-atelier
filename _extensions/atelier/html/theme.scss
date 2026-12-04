@@ -169,7 +169,7 @@ $border-color: null;
   --atelier-navbar-surface: #{$atelier-chrome-surface};
   --atelier-navbar-fg: var(--kit-chrome-fg, #{$atelier-chrome-fg});
   --atelier-navbar-muted: #{$atelier-chrome-muted};
-  --atelier-navbar-accent: var(--kit-chrome-accent, #{$atelier-chrome-accent});
+  --atelier-navbar-accent: #{$atelier-chrome-accent};
   --atelier-navbar-accent-soft: #{$atelier-chrome-accent-soft};
   --atelier-navbar-border: #{$atelier-chrome-border};
 
