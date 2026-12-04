@@ -15,6 +15,10 @@ $kit-focus-width: 2px !default;
 // the motif, so the title block keeps no room for it there.
 $kit-toggle-room: 0rem !default;
 
+// The corner motif keeps the size it had before the shared title block, so a
+// short title leaves no tall empty band under it.
+$kit-motif-size: clamp(4.5rem, 14vw, 9rem) !default;
+
 $btn-close-white-filter: none !default;
 
 /*-- scss:functions --*/
