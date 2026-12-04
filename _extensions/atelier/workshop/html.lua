@@ -22,7 +22,6 @@ local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
-local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 
 local M = {}
 
@@ -60,8 +59,7 @@ local function publish_geometry()
   quarto.doc.include_text('in-header', '<style>' .. style .. '</style>')
 end
 
---- Add the workshop data block to the head, the block geometry, the authors that
---- `html/title-metadata.html` writes in the title block, and the
+--- Add the workshop data block to the head, the block geometry, and the
 --- title-block labels of a workshop page.
 --- @param meta table The document metadata
 --- @param model table The page model of `core.page`
@@ -80,14 +78,7 @@ function M.publish(meta, model)
     offset = quarto.project.offset or '',
     labels = model.labels,
   }
-  local authors = core.authors(meta, model.labels)
-  if #authors > 0 then
-    meta['atelier-authors'] = core.authors_meta(authors, model.labels, function(path)
-      quarto.doc.add_resource(path)
-      return path
-    end)
-  end
-  local changed = #authors > 0 and meta or nil
+  local changed = nil
   if model.mode == core.MODE_WORKSHOP then
     changed = meta
     data.duration = model.duration
@@ -282,74 +273,6 @@ function M.div(div, model)
     return head_block(div, kind, model)
   end
   return nil
-end
-
---- Build the CRediT section: a heading and the table, in an `.appendix`
---- section that Quarto moves into its appendix.
---- @param credit table The table of `core.credit`
---- @param labels table<string, string> The resolved labels
---- @return pandoc.Div
-function M.credit_section(credit, labels)
-  return pandoc.Div({
-    pandoc.Header(2, pandoc.Inlines(labels['credit-title']), pandoc.Attr('atelier-credit-title', { 'unnumbered' })),
-    core.credit_table(credit, labels),
-  }, pandoc.Attr('', { 'atelier-credit', 'appendix' }))
-end
-
---- Build the funding section: a heading, the statements and the awards, in
---- an `.appendix` section that Quarto moves into its appendix.
---- @param funding table The funding of `core.funding`
---- @param labels table<string, string> The resolved labels
---- @return pandoc.Div
-function M.funding_section(funding, labels)
-  local blocks = pandoc.Blocks({
-    pandoc.Header(2, pandoc.Inlines(labels['funding-title']), pandoc.Attr('atelier-funding-title', { 'unnumbered' })),
-  })
-  blocks:extend(core.funding_blocks(funding, labels))
-  return pandoc.Div(blocks, pandoc.Attr('', { 'atelier-funding', 'appendix' }))
-end
-
---- Build the closing section: the heading and the parts, with the links as
---- a list that keeps its semantics.
---- @param closing table The closing of `core.closing`
---- @return pandoc.Div
-local function closing_section(closing)
-  local blocks = pandoc.Blocks({
-    pandoc.Header(2, closing.title, pandoc.Attr('atelier-closing-title', { 'unnumbered' })),
-  })
-  blocks:extend(core.closing_parts_html(closing))
-  return pandoc.Div(blocks, pandoc.Attr('', { 'atelier-closing' }))
-end
-
---- Finish a page after its blocks: the closing at the end of the body, then
---- the funding and the CRediT table as `.appendix` sections, which Quarto
---- moves into its appendix before the references.
---- The closing drops its copyright and its licence line when Quarto's
---- appendix shows it, as Copyright or Reuse.
---- The pages of a website or a book share their authors and their funding, so
---- such a page shows the funding and the CRediT table only when it sets
---- `extensions.atelier.closing`.
---- @param doc pandoc.Pandoc The document
---- @param model table The page model
---- @return pandoc.Pandoc|nil
-function M.finish(doc, model)
-  local closing = core.closing(doc.meta, model, core.appendix_rights(doc.meta))
-  local shows_end_matter = closing ~= nil or not (logo.in_website() or core.in_book(doc.meta))
-  local funding = shows_end_matter and core.funding(doc.meta) or nil
-  local credit = shows_end_matter and core.credit(doc.meta, model) or nil
-  if closing == nil and funding == nil and credit == nil then
-    return nil
-  end
-  if closing ~= nil then
-    doc.blocks:insert(closing_section(closing))
-  end
-  if funding ~= nil then
-    doc.blocks:insert(M.funding_section(funding, model.labels))
-  end
-  if credit ~= nil then
-    doc.blocks:insert(M.credit_section(credit, model.labels))
-  end
-  return doc
 end
 
 --- Draw a `.terminal` code block as a terminal, in both modes.

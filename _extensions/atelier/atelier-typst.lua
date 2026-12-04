@@ -18,22 +18,22 @@
 --- gives each image its `fig-alt` text as `alt`.
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local ctx = atelier.ctx
+local loader = atelier.loader
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
-local loader = dofile(quarto.utils.resolve_path('common/lua/loader.lua'))
 local kit = loader.common('palette')
 local fonts = loader.common('fonts')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
-local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
+local logo = loader.common('logo')
+local authors = loader.common('authors')
+local escape = loader.common('escape')
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
 
---- Name that prefixes each warning.
---- @type string
-local EXTENSION_NAME = 'atelier'
-
---- Keys of the labels, without the `atelier-` prefix.
---- The text comes from the `language` files.
+--- Keys of the labels that the partials read, without the `atelier-` prefix.
+--- The text comes from the `language` files, or from the common label of
+--- `KIT_LABELS`.
 --- @type table<integer, string>
 local LABELS = {
   'chapter',
@@ -48,6 +48,16 @@ local LABELS = {
   'duration',
   'answer-page',
   'answers-title',
+}
+
+--- The common label of each key of `LABELS` that has one.
+--- @type table<string, string>
+local KIT_LABELS = {
+  ['closing-contact'] = 'kit-closing-contact',
+  ['closing-licence'] = 'kit-closing-licence',
+  ['colophon'] = 'kit-closing-colophon',
+  ['colophon-typeset'] = 'kit-closing-typeset',
+  ['colophon-fonts'] = 'kit-closing-fonts',
 }
 
 --- The report switches under `extensions.atelier`, each `false` by default.
@@ -67,12 +77,7 @@ local TOKEN_FUNCTIONS = {
   er = 'ErrorTok',
 }
 
---- A Typst string literal.
---- @param text string
---- @return string
-local function typst_string(text)
-  return '"' .. str.escape_typst_string(text) .. '"'
-end
+local typst_string = escape.typst_string
 
 --- A Typst dictionary of `name: value` entries, sorted by name.
 --- @param entries table<string, string> Each value is already Typst code
@@ -122,9 +127,7 @@ local function switches_code(options)
     if value == nil or type(value) == 'boolean' then
       switches[name] = value == true and 'true' or 'false'
     else
-      log.log_warning(
-        EXTENSION_NAME,
-        'extensions.atelier.' .. name .. ' must be true or false, but was "' .. str.stringify(value) ..
+      ctx.warn('extensions.atelier.' .. name .. ' must be true or false, but was "' .. str.stringify(value) ..
         '" in ' .. (quarto.doc.input_file or '') .. ', so it is off. Write `' .. name .. ': true` to turn it on.'
       )
       switches[name] = 'false'
@@ -200,47 +203,44 @@ end
 --- The labels of the document language, as a Typst dictionary of strings.
 --- @return string
 local function labels_code()
-  local language = quarto.doc.language or {}
   local entries = {}
   for _, key in ipairs(LABELS) do
-    local value = language['atelier-' .. key]
-    entries[key] = typst_string(type(value) == 'string' and value or '')
+    entries[key] = typst_string(ctx.label(KIT_LABELS[key] or ('atelier-' .. key)))
   end
   return typst_dict(entries)
 end
 
 --- The authors of the document as a Typst dictionary: each author with the
---- fields of `core.authors`, the affiliation names under the author, and the
---- visible text of the author attributes.
+--- fields of `authors.collect`, the affiliation names under the author, and
+--- the visible text of the author marks.
 --- @param meta table
 --- @return string
 local function authors_code(meta)
-  local authors = {}
-  for _, author in ipairs(core.authors(meta, core.resolve_labels())) do
-    local degrees, affiliations, attributes = {}, {}, {}
-    for _, degree in ipairs(author.degrees) do
-      degrees[#degrees + 1] = typst_string(degree)
-    end
+  local people = {}
+  for _, author in ipairs(authors.collect(meta, ctx)) do
+    local affiliations = {}
     for _, affiliation in ipairs(author.affiliations) do
       affiliations[#affiliations + 1] = typst_string(affiliation.name)
     end
-    for _, attribute in ipairs(author.attributes) do
-      attributes[#attributes + 1] = typst_string(attribute)
+    local marks = {}
+    for _, mark in ipairs(atelier.author_marks(author)) do
+      marks[#marks + 1] = typst_string(mark)
     end
-    authors[#authors + 1] = typst_dict({
+    local photo = atelier.photo_path(author)
+    people[#people + 1] = typst_dict({
       name = typst_string(author.name),
       url = author.url and typst_string(author.url) or 'none',
-      photo = author.photo and typst_string(author.photo) or 'none',
-      alt = author.photo and author.photo_alt ~= '' and typst_string(author.photo_alt) or 'none',
-      degrees = typst_array(degrees),
+      photo = photo and typst_string(photo) or 'none',
+      alt = photo and author.photo_alt and typst_string(author.photo_alt) or 'none',
+      degrees = author.degrees and typst_array({ typst_string(author.degrees) }) or '()',
       orcid = typst_string(author.orcid or ''),
       email = typst_string(author.email or ''),
       affiliations = typst_array(affiliations),
-      attributes = typst_array(attributes),
+      attributes = typst_array(marks),
       note = author.note and typst_string(author.note) or 'none',
     })
   end
-  return typst_dict({ authors = typst_array(authors) })
+  return typst_dict({ authors = typst_array(people) })
 end
 
 --- The corner motif, as a Typst dictionary of its shapes, colour, opacity
@@ -259,18 +259,18 @@ local function motif_code(preset, tokens, dark)
   })
 end
 
---- Answer the logo of the document as Typst: its image for the tone of the
---- page, with the alt text (`none` when there is none), or `none`.
+--- Answer the logo of the document as Typst: a function that takes the
+--- arguments of `image()`, with the image of the scheme of the page, or
+--- `none`.
 --- @param meta table
 --- @param dark boolean True when the page is dark
 --- @return string
 local function logo_code(meta, dark)
-  local resolved = logo.resolve(meta)
+  local resolved = logo.resolve(meta, nil, ctx)
   if resolved == nil then
     return 'none'
   end
-  local image = dark and resolved.dark or resolved.light
-  return typst_dict({ path = typst_string(image.path), alt = image.alt ~= '' and typst_string(image.alt) or 'none' })
+  return logo.typst(resolved, dark and 'dark' or 'light')
 end
 
 --- The block geometry of a preset, as a Typst dictionary of lengths: the CSS

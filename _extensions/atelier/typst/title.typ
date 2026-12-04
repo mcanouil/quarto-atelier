@@ -136,10 +136,8 @@
 // - title-size: size of the title.
 #let atelier-title-block(meta, title-size: 2em) = {
   let headings(content) = if meta.fonts.headings != none { text(font: meta.fonts.headings, content) } else { content }
-  // A logo with no alt text only decorates, so it is an artefact.
   if meta.logo != none {
-    let mark = image(meta.logo.path, height: 2.2em, alt: meta.logo.alt)
-    block(below: 1.2em, atelier-motif-guard(if meta.logo.alt == none { pdf.artifact(mark) } else { mark }))
+    block(below: 1.2em, atelier-motif-guard((meta.logo)(height: 2.2em)))
   }
   if meta.title != none {
     let decorate(mark) = if atelier-terminal-decoration { atelier-terminal-mark(mark, "accent-ink") }

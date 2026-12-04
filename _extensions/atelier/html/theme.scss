@@ -1726,7 +1726,7 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
 
 // A standalone document puts its logo above the title, at the left of the
 // title block, clear of the workshop motif in the top right corner.
-// `atelier-html-logo.lua` writes both images, `html/title-block.html`
+// `atelier-document.lua` writes the images, `html/title-block.html`
 // puts them in the row `atelier-title-tools` above the title, and the colour
 // scheme shows one. The row also holds the colour scheme toggle on a page
 // with no navbar. The row is a flex box, so it sits beside the motif float.

@@ -16,7 +16,7 @@
 local EXTENSION_NAME = 'atelier'
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
+local ctx = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', '')).ctx
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
@@ -212,7 +212,7 @@ local function social_metadata(meta)
 
   local relative_output = project_relative_output()
   if not relative_output then
-    log.log_warning(EXTENSION_NAME, 'No project context; skipping the social metadata head tags.')
+    ctx.warn('No project context; skipping the social metadata head tags.')
     return meta
   end
 

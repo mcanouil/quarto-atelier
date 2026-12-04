@@ -19,11 +19,12 @@
 --- slide number and the logo.
 
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
-local kit = dofile(quarto.utils.resolve_path('common/lua/loader.lua')).common('palette')
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local kit = atelier.loader.common('palette')
+local logo = atelier.loader.common('logo')
+local slots = atelier.loader.common('slots')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
-local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
-local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 
 --- The fallback family of each font role.
 --- @type table<string, string>
@@ -394,8 +395,7 @@ local deck = {}
 --- @param meta table
 --- @return pandoc.Inlines|nil
 local function rights_text(meta)
-  local copyright = core.copyright_text(meta.copyright)
-  local licence = core.licence_text(meta.license)
+  local copyright, licence = slots.copyright_licence(meta)
   if copyright == nil or licence == nil then
     return copyright or licence
   end
@@ -418,10 +418,10 @@ local function publish(meta)
   deck.section_dark = palette.tone(tokens['navbar-bg']) == 'dark'
   deck.dark_bg = palette.hex(dark.bg, dark.bg)
   deck.dark_section_bg = palette.hex(dark['navbar-bg'], dark.bg)
-  deck.logo = logo.resolve(meta)
+  deck.logo = logo.resolve(meta, nil, atelier.ctx)
   deck.rights = rights_text(meta)
   if deck.logo ~= nil then
-    deck.logo_html = logo.images_html(deck.logo, 'atelier-logo-light', 'atelier-logo-dark')
+    deck.logo_html = atelier.logo_html(deck.logo, { light = 'atelier-logo-light', dark = 'atelier-logo-dark' })
     meta['atelier-logo-html'] = pandoc.RawInline('html', deck.logo_html)
   end
   quarto.doc.include_text('in-header', deck_style(scheme, tokens, dark, deck, left_buttons(meta)))
@@ -587,6 +587,6 @@ if not quarto.doc.is_format('revealjs') then
 end
 
 return {
-  { Meta = publish },
+  { Meta = atelier.ctx.guard(publish) },
   { Header = mark_slide, Div = fill_footer },
 }

@@ -15,15 +15,13 @@
 --- prompts.
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local ctx = atelier.ctx
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
-local citation = require(quarto.utils.resolve_path('workshop/citation.lua'):gsub('%.lua$', ''))
+local authors = atelier.loader.common('authors')
+local end_matter = atelier.loader.common('end-matter')
 
 local M = {}
-
---- Name that prefixes each warning.
---- @type string
-local EXTENSION_NAME = 'atelier'
 
 --- Values of `extensions.atelier.answers`, the default first.
 --- @type string[]
@@ -38,12 +36,7 @@ local function answer_name(number)
   return (type(value) == 'string' and value or '') .. ' ' .. tostring(number)
 end
 
---- A Typst string literal.
---- @param text string
---- @return string
-local function typst_string(text)
-  return '"' .. str.escape_typst_string(text) .. '"'
-end
+local typst_string = atelier.loader.common('escape').typst_string
 
 --- Read `extensions.atelier.answers`. An unknown value logs a warning and
 --- gives the default.
@@ -60,9 +53,7 @@ local function read_placement(options)
       return placement
     end
   end
-  log.log_warning(
-    EXTENSION_NAME,
-    'extensions.atelier.answers must be end, inline, or hide, but was "' .. text .. '" in ' ..
+  ctx.warn('extensions.atelier.answers must be end, inline, or hide, but was "' .. text .. '" in ' ..
     (quarto.doc.input_file or '') .. ', so the answers go to the end.'
   )
   return PLACEMENTS[1]
@@ -211,10 +202,9 @@ end
 
 --- The Typst code of the CRediT table: a call of `atelier-ws-credit` with
 --- the title, the header row and the rows.
---- @param credit table The table of `core.credit`
---- @param labels table<string, string> The resolved labels
+--- @param matrix table The full matrix of `authors.credit_matrix`
 --- @return string
-local function credit_call(credit, labels)
+local function credit_call(matrix)
   local function row(cells)
     local items = {}
     for _, text in ipairs(cells) do
@@ -222,22 +212,14 @@ local function credit_call(credit, labels)
     end
     return '(' .. table.concat(items, ', ') .. ',)'
   end
-  local head = { labels['credit-role'] }
-  for _, name in ipairs(credit.authors) do
-    head[#head + 1] = name
-  end
   local rows = {}
-  for _, entry in ipairs(credit.rows) do
-    local cells = { entry.role }
-    for _, text in ipairs(entry.cells) do
-      cells[#cells + 1] = text
-    end
+  for _, cells in ipairs(matrix.rows) do
     rows[#rows + 1] = row(cells)
   end
   return string.format(
     '#atelier-ws-credit(%s, %s, (%s,))',
-    typst_string(labels['credit-title']),
-    row(head),
+    typst_string(ctx.label('kit-credit-title')),
+    row(matrix.head),
     table.concat(rows, ', ')
   )
 end
@@ -246,7 +228,7 @@ end
 --- which the closing section or the closing page shows: the title, the
 --- content, the links, the copyright and the licence, each as content or
 --- `none`.
---- @param closing table The closing of `core.closing`
+--- @param closing KitClosing The closing of `closing.model`
 --- @return pandoc.Blocks
 local function closing_update(closing)
   local raw = function(code) return pandoc.RawInline('typst', code) end
@@ -289,18 +271,13 @@ end
 --- The Typst code that stores the citation in the state
 --- `atelier-citation-data`, which the template shows after the bibliography:
 --- the heading, the "cite as" label and the entry.
---- @param entry pandoc.Inlines The entry of `citation.text`
+--- @param entry pandoc.Inlines The entry of `end_matter.citation`
 --- @return pandoc.Plain
 local function citation_update(entry)
-  local language = quarto.doc.language or {}
-  local function label(key, default)
-    local value = language[key]
-    return type(value) == 'string' and value or default
-  end
   local inlines = pandoc.Inlines({ pandoc.RawInline('typst', string.format(
     '#atelier-citation-data.update((title: %s, label: %s, body: [',
-    typst_string(label('section-title-citation', 'Citation')),
-    typst_string(label('appendix-attribution-cite-as', 'For attribution, please cite this work as:'))
+    typst_string(ctx.label('kit-citation-title')),
+    typst_string(ctx.label('kit-citation-cite-as'))
   )) })
   inlines:extend(entry)
   inlines:insert(pandoc.RawInline('typst', ']))'))
@@ -322,9 +299,7 @@ local function unlink_hidden(doc, hidden)
       if identifier == nil or not hidden[identifier] then
         return nil
       end
-      log.log_warning(
-        EXTENSION_NAME,
-        "The link to '#" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
+      ctx.warn("The link to '#" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
         ' is text only, because its answer is left out with extensions.atelier.answers: hide.'
       )
       return link.content
@@ -343,10 +318,11 @@ end
 function M.finish(doc, model)
   local page = model.answers
   doc = unlink_hidden(doc, page.hidden)
-  local credit = core.credit(doc.meta, model)
-  local closing = core.closing(doc.meta, model)
-  local funding = core.funding(doc.meta)
-  local cite = citation.text(doc.meta)
+  local list = authors.collect(doc.meta, ctx)
+  local credit = authors.credit_matrix(list, ctx, false)
+  local closing = atelier.closing(doc.meta, { authors = list })
+  local funding = end_matter.funding(doc.meta, ctx)
+  local cite = end_matter.citation(doc.meta)
   if page.count == 0 and credit == nil and closing == nil and funding == nil and cite == nil then
     return doc
   end
@@ -366,12 +342,12 @@ function M.finish(doc, model)
     doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-closing-section()'))
   end
   if funding ~= nil then
-    doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-ws-funding(' .. typst_string(model.labels['funding-title']) .. ')['))
-    doc.blocks:extend(core.funding_blocks(funding, model.labels))
+    doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-ws-funding(' .. typst_string(ctx.label('kit-funding-title')) .. ')['))
+    doc.blocks:extend(funding)
     doc.blocks:insert(pandoc.RawBlock('typst', ']'))
   end
   if credit ~= nil then
-    doc.blocks:insert(pandoc.RawBlock('typst', credit_call(credit, model.labels)))
+    doc.blocks:insert(pandoc.RawBlock('typst', credit_call(credit)))
   end
   if cite ~= nil then
     doc.blocks:insert(citation_update(cite))

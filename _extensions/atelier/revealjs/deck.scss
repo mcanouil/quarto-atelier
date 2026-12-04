@@ -903,37 +903,21 @@ html.print-pdf .reveal .slide-background.atelier-motif::after {
   shape-margin: 16px;
 }
 
-.reveal .slides section.atelier-closing .atelier-closing-links ul {
+.reveal .slides section.kit-closing .kit-closing-links ul {
   margin-left: 0;
   list-style: none;
   font-size: 0.8em;
 }
 
-.reveal .slides section.atelier-closing .atelier-closing-copyright,
-.reveal .slides section.atelier-closing .atelier-closing-licence {
-  font-size: 0.6em;
-  color: var(--atelier-muted);
-}
-
-.reveal .slides section.atelier-closing .atelier-closing-copyright p {
-  margin-bottom: 0;
-}
-
-.reveal .slides .atelier-credit {
+.reveal .slides .kit-credit {
   font-size: 0.5em;
 }
 
-.reveal .slides .atelier-funding {
+.reveal .slides .kit-funding {
   font-size: 0.6em;
 }
 
-.reveal .slides section.atelier-closing h3,
-.reveal .slides section#atelier-end-slide h3 {
-  margin-top: 0.6em;
-  font-size: 0.7em;
-}
-
-.reveal .slides .atelier-credit table {
+.reveal .slides .kit-credit table {
   margin: 0;
 }
 
