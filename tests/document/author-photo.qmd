@@ -1,0 +1,50 @@
+---
+title: Author photo
+author:
+  - name: Ana Author
+    photo: photo.png
+    corresponding: true
+  - name: Bo Builder
+    photo: photo.png
+    photo-alt: Bo Builder smiling
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An author photo with no photo-alt warns once in each format and is decorative; a photo with photo-alt keeps it; the author marks use the common labels.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the photo of the author Ana Author has no alt text, so it is decorative\. Add photo-alt to the author\.'
+        count: 1
+      ensureFileRegexMatches:
+        - ['<img class="atelier-author-photo" src="photo\.png" alt="">', '<img class="atelier-author-photo" src="photo\.png" alt="Bo Builder smiling">', 'atelier-author-attributes">Corresponding author<']
+        - []
+    atelier-typst:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the photo of the author Ana Author has no alt text, so it is decorative\. Add photo-alt to the author\.'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['"photo": "photo\.png"', '"alt": "Bo Builder smiling"', '"alt": none', '"attributes": \("Corresponding author",\)']
+        - []
+    atelier-revealjs:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the photo of the author Ana Author has no alt text, so it is decorative\. Add photo-alt to the author\.'
+        count: 1
+      ensureFileRegexMatches:
+        - ['<img class="atelier-author-photo" src="data:image/png;base64,[^"]+" alt="Bo Builder smiling">']
+        - []
+---
+
+A paragraph.

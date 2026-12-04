@@ -1,0 +1,45 @@
+---
+title: Closing
+author:
+  - name: Ana Author
+    orcid: 0000-0002-1825-0097
+    email: ana@example.org
+copyright:
+  holder: Ana Author
+  year: 2026
+license: CC BY 4.0
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+extensions:
+  atelier:
+    closing:
+      text: "Questions are *welcome*."
+      links:
+        - "[Slides](https://example.org/slides)"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The closing shows its title, text, links and rights in HTML, stores them for the Typst closing section, and is the last slide of a deck, without the rights of the footer.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['id="kit-closing-title" class="[^"]*kit-closing', '>Thank you</h2>', '<ul role="list">\s*<li><a href="https://example\.org/slides"[^>]*>Slides</a></li>', 'Questions are <em>welcome</em>', 'class="kit-closing-copyright"']
+        - ['class="kit-closing-licence"']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#atelier-closing-data\.update\(\(title: \[Thank you\]', '#link\("https://example\.org/slides"\)\[Slides\]', '#atelier-closing-section\(\)']
+        - []
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<section id="kit-closing" class="[^"]*kit-closing[^"]*">\s*<h2>Thank you</h2>']
+        - ['class="kit-closing-copyright"', 'class="kit-closing-licence"']
+---
+
+A paragraph.
