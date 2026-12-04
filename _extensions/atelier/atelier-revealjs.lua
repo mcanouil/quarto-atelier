@@ -3,26 +3,30 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Give a Reveal.js deck the Atelier tokens and the Atelier slide types.
+--- @brief Give a Reveal.js deck the Atelier tokens and the shared slide types.
 --- @description Quarto gives the Sass of a Reveal.js theme no brand
 --- `defaults.bootstrap.defaults`, so the deck Sass cannot read the preset,
 --- and it cannot read `brand-mode` either. This filter reads the colours from
 --- `palette.lua` and writes them as `--atelier-*` custom properties: once for
 --- the deck, in the scheme of `brand-mode`, and once for the slides with the
---- `dark` class, in the dark scheme. It also writes the fonts of the preset
---- and the highlighting colours, held at 4.5:1 on the code surfaces.
---- The rules of `revealjs/deck.scss` read these properties.
---- The filter gives each level-1 heading the section slide class, each
---- `.dark` slide its background, the title slide its class, and the footer
---- one row of slots: the title on the left, the footer of the author in the
---- centre, and at the right the copyright and the licence, the place of the
---- slide number and the logo.
+--- `dark` class, in the dark scheme. It also writes the fonts of the preset,
+--- the highlighting colours, held at 4.5:1 on the code surfaces, and the
+--- colours of the corner motif. The rules of `revealjs/deck.scss` and
+--- `common/scss/deck.scss` read these properties.
+--- The slide types come from `common/lua/deck.lua`: each level-1 heading
+--- starts a flat section slide with no number, each `.dark` slide gets the
+--- dark scheme, the title slide gets the `kit-title-slide` metadata of
+--- `common/revealjs/title-slide.html`, and the footer gets three slots: the
+--- title on the left, the footer of the author in the centre, and the
+--- copyright, the licence, the logo and the slide number on the right.
 
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local kit = atelier.loader.common('palette')
 local logo = atelier.loader.common('logo')
 local slots = atelier.loader.common('slots')
+local authors = atelier.loader.common('authors')
+local deck_base = atelier.loader.common('deck')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
 
@@ -69,49 +73,34 @@ end
 --- `data-state` of the current slide on the viewport. In a PDF export, the
 --- frame is the footer and the slide number of each page.
 --- @type string
-local DARK_FRAME_SCOPE = '.atelier-dark-state .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
+local DARK_FRAME_SCOPE = '.' .. deck_base.DARK_STATE
+  .. ' .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
   .. print_page('.dark') .. ' > :is(.footer, .slide-number)'
 
---- The `data-state` of a dark slide and of a section slide.
---- @type string
-local DARK_STATE = 'atelier-dark-state'
-
+--- The `data-state` of a section slide that is not dark: the frame takes
+--- the colours of the section surface.
 --- @type string
 local SECTION_STATE = 'atelier-section-state'
 
---- The `data-state` of the title slide and of the section slides, which
---- hide part of the bottom row: the title slide keeps only the centre slot
---- of the footer, and both show no slide number.
---- @type string
-local TITLE_STATE = 'atelier-title-state'
-
+--- The `data-state` of the section slides, which show no slide number.
 --- @type string
 local NO_NUMBER_STATE = 'atelier-no-number-state'
-
---- The class of a slide in the dark scheme.
---- @type string
-local DARK_CLASS = 'dark'
-
---- The class that tells Reveal.js and Quarto that a slide has a dark
---- background, so the controls and the footer follow.
---- @type string
-local DARK_BACKGROUND_CLASS = 'has-dark-background'
-
---- The class of a section slide.
---- @type string
-local SECTION_CLASS = 'atelier-section'
 
 --- The heading level of the slides. Quarto sets it to 2 unless the author
 --- sets `slide-level`.
 --- @type integer
 local SLIDE_LEVEL = PANDOC_WRITER_OPTIONS.slide_level or 2
 
---- The class of a slide that shows the motif: the title
---- slide and the section slides. Reveal.js copies the classes of a slide to
---- its background, which covers the window and moves with the slide, and
---- which the PDF export draws on each page, so the motif sits on it.
---- @type string
-local MOTIF_CLASS = 'atelier-motif'
+--- The footer slots of an Atelier deck: the title on the left, the footer of
+--- the author in the centre, and the copyright and the licence, the logo and
+--- the slide number on the right. The logo comes first in the right slot:
+--- `revealjs/deck.scss` floats it to the end, so a long copyright and licence
+--- flow beside it and give way to it.
+--- @type { header: table, footer: table }
+local FURNITURE = {
+  header = { left = '', centre = '', right = '' },
+  footer = { left = 'title', centre = '', right = { 'logo', 'rights', 'page' } },
+}
 
 --- Sorted keys of a table.
 --- @param entries table
@@ -225,37 +214,48 @@ local function font_declarations(scheme)
   return lines
 end
 
---- The rules of the motif of a deck: the mask of the preset, and its size on the
---- title slide and on the section slides, for the background that paints the
---- motif and for the slide that keeps its text clear of it. Also its colour,
---- its opacity and its image in that colour, which the print export draws
---- in place of the mask, on the title slide, on the section slides and on
---- the dark section slides, after the surface that `mark_slide` paints. A
---- light surface takes the mark at `motifs.LIGHT_OPACITY`, and a dark one the
---- ink, or the chrome mark on a section slide. The motif sits on the slide
---- background, outside the slide, so the colours are written as they resolve,
---- not as the tokens of a slide.
+--- The rules of the motif of a deck, which `common/scss/deck.scss` draws:
+--- the mask of the preset, and its size on the title slide and on the
+--- section slides. Also its colour, its opacity and its image in that
+--- colour, which the print export draws in place of the mask, on the title
+--- slide, on the section slides and on the dark section slides, after the
+--- surface that `mark_slide` paints. A light surface takes the mark at
+--- `motifs.LIGHT_OPACITY`, and a dark one the ink, or the chrome mark on a
+--- section slide. The motif sits on the slide background, outside the slide,
+--- so the colours are written as they resolve, not as the tokens of a slide.
+--- A section slide also gets the mask and the size of the float of
+--- `revealjs/deck.scss`, which keeps its text clear of the motif.
+--- The size selectors name `.backgrounds`, so they win over the default
+--- sizes of `common/scss/deck.scss`.
 --- @param scheme string The scheme of the deck
 --- @param tokens table<string, table> The tokens of the deck
 --- @param dark table<string, table> The tokens of the dark slides
 --- @return string[]
 local function motif_rules(scheme, tokens, dark)
   local preset = palette.preset(palette.painted_scheme(scheme))
-  local background = '.reveal .slide-background.' .. MOTIF_CLASS
-  local slide = '.reveal .slides section.' .. MOTIF_CLASS
+  local motif = '.' .. deck_base.MOTIF_CLASS
+  local section = '.' .. deck_base.SECTION_CLASS
+  local background = '.reveal .slide-background' .. motif
+  local sized = '.reveal .backgrounds .slide-background' .. motif
+  local slide = '.reveal .slides section' .. section .. motif
   local lines = {
     background .. ', ' .. slide .. ' {',
-    '  --atelier-motif: ' .. motifs.mask(motifs.name(preset)) .. ';',
-    '  --atelier-motif-size: ' .. string.format('%g', motifs.RATIO.title) .. ';',
+    '  --kit-motif: ' .. motifs.mask(motifs.name(preset)) .. ';',
     '}',
-    background .. '.' .. SECTION_CLASS .. ', ' .. slide .. '.' .. SECTION_CLASS .. ' {',
+    sized .. ' {',
+    '  --kit-motif-size: ' .. string.format('%g', motifs.RATIO.title) .. ';',
+    '}',
+    sized .. section .. ' {',
+    '  --kit-motif-size: ' .. string.format('%g', motifs.RATIO.large) .. ';',
+    '}',
+    slide .. ' {',
     '  --atelier-motif-size: ' .. string.format('%g', motifs.RATIO.large) .. ';',
     '}',
   }
   local surfaces = {
     { scope = background, palette = tokens, surface = 'bg', light = 'accent-mark', dark = 'accent-ink' },
-    { scope = background .. '.' .. SECTION_CLASS, palette = tokens, surface = 'navbar-bg', light = 'navbar-accent-mark', dark = 'navbar-accent-mark' },
-    { scope = background .. '.' .. SECTION_CLASS .. '.' .. DARK_CLASS, palette = dark, surface = 'navbar-bg', light = 'navbar-accent-mark', dark = 'navbar-accent-mark' },
+    { scope = background .. section, palette = tokens, surface = 'navbar-bg', light = 'navbar-accent-mark', dark = 'navbar-accent-mark' },
+    { scope = background .. section .. '.' .. deck_base.DARK_CLASS, palette = dark, surface = 'navbar-bg', light = 'navbar-accent-mark', dark = 'navbar-accent-mark' },
   }
   for _, entry in ipairs(surfaces) do
     local values = entry.palette
@@ -263,9 +263,9 @@ local function motif_rules(scheme, tokens, dark)
     local paint = values[is_dark and entry.dark or entry.light]
     lines[#lines + 1] = entry.scope .. ' {'
     local hex = palette.hex(paint, values[entry.surface])
-    lines[#lines + 1] = '  --atelier-motif-paint: ' .. hex .. ';'
-    lines[#lines + 1] = '  --atelier-motif-image: ' .. motifs.image(motifs.name(preset), hex) .. ';'
-    lines[#lines + 1] = '  --atelier-motif-opacity: ' .. (is_dark and '1' or string.format('%g', motifs.LIGHT_OPACITY)) .. ';'
+    lines[#lines + 1] = '  --kit-motif-paint: ' .. hex .. ';'
+    lines[#lines + 1] = '  --kit-motif-image: ' .. motifs.image(motifs.name(preset), hex) .. ';'
+    lines[#lines + 1] = '  --kit-motif-opacity: ' .. (is_dark and '1' or string.format('%g', motifs.LIGHT_OPACITY)) .. ';'
     lines[#lines + 1] = '}'
   end
   return lines
@@ -304,8 +304,8 @@ local function logo_rules(page_dark, section_dark)
   local show = function(scopes, shown, hidden)
     local scope = ':is(' .. table.concat(scopes, ', ') .. ')'
     return {
-      scope .. ' .atelier-logo-' .. hidden .. ' { display: none; }',
-      scope .. ' .atelier-logo-' .. shown .. ' { display: block; }',
+      scope .. ' .kit-logo-' .. hidden .. ' { display: none; }',
+      scope .. ' .kit-logo-' .. shown .. ' { display: inline-block; }',
     }
   end
   -- On screen, the state of the current slide is on the viewport. In a PDF
@@ -318,9 +318,9 @@ local function logo_rules(page_dark, section_dark)
     }
   end
   if not page_dark then
-    local scopes = state(DARK_STATE, '.' .. DARK_CLASS)
+    local scopes = state(deck_base.DARK_STATE, '.' .. deck_base.DARK_CLASS)
     if section_dark then
-      for _, scope in ipairs(state(SECTION_STATE, '.' .. SECTION_CLASS)) do
+      for _, scope in ipairs(state(SECTION_STATE, '.' .. deck_base.SECTION_CLASS)) do
         scopes[#scopes + 1] = scope
       end
     end
@@ -328,7 +328,7 @@ local function logo_rules(page_dark, section_dark)
   end
   local rules = show({ ':root .reveal' }, 'dark', 'light')
   if not section_dark then
-    local light = state(SECTION_STATE, '.' .. SECTION_CLASS .. ':not(.' .. DARK_CLASS .. ')')
+    local light = state(SECTION_STATE, '.' .. deck_base.SECTION_CLASS .. ':not(.' .. deck_base.DARK_CLASS .. ')')
     for _, rule in ipairs(show(light, 'light', 'dark')) do
       rules[#rules + 1] = rule
     end
@@ -383,202 +383,142 @@ local function deck_style(scheme, tokens, dark, state, buttons)
   return table.concat(lines, '\n')
 end
 
---- What the block handlers read: the title of the deck, the background of
---- the section slides and whether it is dark, and the backgrounds of the dark
---- slides and of the dark section slides. `publish` fills it.
+--- What the block handlers read: the background of the section slides and
+--- whether it is dark, the backgrounds of the dark slides and of the dark
+--- section slides, the logo, and the footer slots. `publish` fills it.
 --- @type table
 local deck = {}
 
---- Answer the copyright and the licence of the deck on one line, copyright
---- first: "© 2026 Ana Diaz · CC BY 4.0". The bottom row shows them on every
---- slide, as the footer of every PDF page does.
+--- Answer whether the deck shows the slide number: Quarto turns it off
+--- with `slide-number: false`.
 --- @param meta table
---- @return pandoc.Inlines|nil
-local function rights_text(meta)
-  local copyright, licence = slots.copyright_licence(meta)
-  if copyright == nil or licence == nil then
-    return copyright or licence
+--- @return boolean
+local function shows_number(meta)
+  local value = meta['slide-number']
+  if value == nil then
+    value = meta.slideNumber
   end
-  local inlines = pandoc.Inlines(copyright)
-  inlines:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
-  inlines:extend(licence)
-  return inlines
+  return not (value == false or (value ~= nil and pandoc.utils.stringify(value) == 'false'))
 end
 
---- Add the deck style and read the deck state. Give the title slide its
---- state, and mark it for the motif.
+--- Answer the duration of a workshop page for the title slide, from the
+--- metadata that `workshop/revealjs.lua` writes.
 --- @param meta table
---- @return table The metadata, with the state of the title slide
+--- @return { label: string, value: string }|nil
+local function duration(meta)
+  if meta['atelier-duration'] == nil then
+    return nil
+  end
+  return {
+    label = pandoc.utils.stringify(meta['atelier-duration-label'] or ''),
+    value = pandoc.utils.stringify(meta['atelier-duration']),
+  }
+end
+
+--- Add the terminal cursor after the title of the title slide. The footer
+--- resolves the title from `deck.meta`, which keeps the title of the author,
+--- and the page title keeps the plain text.
+--- @param meta table
+local function add_cursor(meta)
+  if meta.pagetitle == nil then
+    meta.pagetitle = pandoc.MetaString(pandoc.utils.stringify(meta.title))
+  end
+  local title = pandoc.Inlines(meta.title)
+  title:insert(pandoc.RawInline('html', '<span class="atelier-cursor" aria-hidden="true"></span>'))
+  meta.title = pandoc.MetaInlines(title)
+end
+
+--- Add the deck style and the deck script, read the deck state, and write
+--- the metadata of the title slide.
+--- @param meta table
+--- @return table The metadata, with the title slide
 local function publish(meta)
+  local ctx = atelier.ctx
   local scheme = palette.document_scheme(meta)
   local tokens = palette.tokens(scheme)
   local dark = palette.tokens('dark')
-  deck.title = meta.title and pandoc.utils.stringify(meta.title) or ''
   deck.section_bg = palette.hex(tokens['navbar-bg'], tokens.bg)
   deck.section_dark = palette.tone(tokens['navbar-bg']) == 'dark'
   deck.dark_bg = palette.hex(dark.bg, dark.bg)
   deck.dark_section_bg = palette.hex(dark['navbar-bg'], dark.bg)
-  deck.logo = logo.resolve(meta, nil, atelier.ctx)
-  deck.rights = rights_text(meta)
+  deck.logo = logo.resolve(meta, nil, ctx)
   if deck.logo ~= nil then
-    deck.logo_html = logo.images_html(deck.logo, { light = 'atelier-logo-light', dark = 'atelier-logo-dark' })
-    meta['atelier-logo-html'] = pandoc.RawInline('html', deck.logo_html)
+    deck.logo_html = logo.images_html(deck.logo, { light = 'kit-logo-light', dark = 'kit-logo-dark' })
   end
+  deck.meta = setmetatable({ title = meta.title }, { __index = meta })
+  deck.furniture = slots.furniture(nil, FURNITURE, ctx)
+  deck.number = shows_number(meta)
+  quarto.doc.add_html_dependency({
+    name = 'kit-deck',
+    version = '1.0.0',
+    scripts = { { path = atelier.dir .. 'common/revealjs/deck.js', afterBody = true } },
+  })
   quarto.doc.include_text('in-header', deck_style(scheme, tokens, dark, deck, left_buttons(meta)))
+  quarto.doc.include_file('after-body', 'revealjs/motif-guard.html')
+  local rights = slots.rights(meta)
+  deck_base.title_slide(meta, {
+    rights = #rights > 0 and rights or nil,
+    background = 'flat',
+    authors = 'full',
+    people = authors.collect(meta, ctx),
+    logo = deck.logo_html,
+    duration = duration(meta),
+  }, ctx)
   if palette.terminal_decoration(scheme) then
     quarto.doc.include_file('in-header', 'revealjs/terminal-decoration.html')
-    meta['atelier-terminal-cursor'] = true
+    add_cursor(meta)
   end
-  quarto.doc.include_file('after-body', 'revealjs/motif-guard.html')
-  quarto.doc.include_file('after-body', 'revealjs/bottom-row.html')
-  quarto.doc.include_file('after-body', 'revealjs/scroll-state.html')
-  if meta.chalkboard then
-    quarto.doc.include_file('after-body', 'revealjs/chalkboard-buttons.html')
-  end
-  local attributes = meta['title-slide-attributes'] or {}
-  local states = attributes['data-state'] and pandoc.utils.stringify(attributes['data-state']) or ''
-  attributes['data-state'] = (states == '' and TITLE_STATE) or (states .. ' ' .. TITLE_STATE)
-  meta['title-slide-attributes'] = attributes
-  meta['atelier-motif'] = true
   return meta
 end
 
---- Add a class to an attribute set once.
---- @param attr pandoc.Attr
---- @param class string
-local function add_class(attr, class)
-  if not attr.classes:includes(class) then
-    attr.classes:insert(class)
-  end
-end
-
---- Add states to the `data-state` of a slide, after the states that it has.
---- @param attr pandoc.Attr
---- @param added string The states to add, separated by spaces
-local function add_state(attr, added)
-  local states = attr.attributes['data-state'] or ''
-  for state in added:gmatch('%S+') do
-    if not (' ' .. states .. ' '):find(' ' .. state .. ' ', 1, true) then
-      states = (states == '' and state) or (states .. ' ' .. state)
-    end
-  end
-  attr.attributes['data-state'] = states
-end
-
---- Move the `state` of the author into `data-state`. Reveal.js reads both,
---- and Pandoc writes both as `data-state`, so one of them would be lost.
---- @param attr pandoc.Attr
-local function merge_states(attr)
-  local own = attr.attributes['state']
-  if own == nil then
-    return
-  end
-  attr.attributes['state'] = nil
-  add_state(attr, own)
-end
-
---- Give a slide its background colour, unless the author set one.
---- @param attr pandoc.Attr
---- @param colour string
-local function set_background(attr, colour)
-  if attr.attributes['background-color'] == nil then
-    attr.attributes['background-color'] = colour
-  end
-end
-
---- Mark the section slides and the dark slides.
---- Reveal.js paints the background of a slide on its own layer, so each one
---- gets its colour. A section slide with the `dark` class takes the dark
---- tokens, so it gets the section colour of the dark scheme. A level-1
---- heading starts a section slide only when the slides are deeper, so with
---- `slide-level: 1` each level-1 heading starts a content slide.
+--- Turn a heading into its slide type. A level-1 heading starts a section
+--- slide when the slides are deeper: flat, with no number, on the section
+--- colour of its scheme, and with the motif. A heading with the `dark` class
+--- starts a dark slide. Reveal.js paints the background of a slide on its own
+--- layer, so each one gets its colour.
 --- @param header pandoc.Header
---- @return pandoc.Header|nil
+--- @return pandoc.Blocks|pandoc.Header|nil
 local function mark_slide(header)
   if header.level > SLIDE_LEVEL then
     return nil
   end
-  merge_states(header.attr)
-  local dark = header.classes:includes(DARK_CLASS)
-  if header.level == 1 and SLIDE_LEVEL >= 2 then
-    add_class(header.attr, SECTION_CLASS)
-    add_state(header.attr, dark and DARK_STATE or SECTION_STATE)
-    add_state(header.attr, NO_NUMBER_STATE)
-    add_class(header.attr, MOTIF_CLASS)
-    set_background(header.attr, dark and deck.dark_section_bg or deck.section_bg)
-    if dark or deck.section_dark then
-      add_class(header.attr, DARK_BACKGROUND_CLASS)
+  local dark = header.classes:includes(deck_base.DARK_CLASS)
+  if deck_base.is_section(header, SLIDE_LEVEL) then
+    deck_base.merge_state(header.attr)
+    if header.attributes['background-color'] == nil then
+      header.attributes['background-color'] = dark and deck.dark_section_bg or deck.section_bg
     end
-    return header
+    deck_base.add_state(header.attr, (dark and '' or (SECTION_STATE .. ' ')) .. NO_NUMBER_STATE)
+    if not dark and deck.section_dark then
+      header.classes:insert(deck_base.DARK_BACKGROUND_CLASS)
+    end
+    return deck_base.section_slide(header, 0, { background = 'flat', dark = dark, number = { show = false } })
   end
   if dark then
-    set_background(header.attr, deck.dark_bg)
-    add_class(header.attr, DARK_BACKGROUND_CLASS)
-    add_state(header.attr, DARK_STATE)
+    deck_base.dark_slide(header.attr, { paper = deck.dark_bg })
+  else
+    deck_base.merge_state(header.attr)
   end
   return header
 end
 
---- Answer the light and the dark image of the logo, for the logo slot of the
---- footer. The images are raw HTML: Pandoc writes a `data-src` for a deck
---- image, which Reveal.js loads only inside a slide, and the footer is
---- outside the slides.
---- @return pandoc.Inlines
-local function logo_images()
-  return pandoc.Inlines({ pandoc.RawInline('html', deck.logo_html) })
-end
-
---- Fill the slots of the footer that Quarto adds to the deck. The title of
---- the deck goes in the left slot and the footer of the author in the centre
---- one. The end slot holds the copyright and the licence, an empty place for
---- the slide number, over which `revealjs/bottom-row.html` puts the number,
---- and the logo. The centre slot also holds the copyright and the licence,
---- which only the title slide shows. The slots sit in one row inside the
---- footer, so Quarto can still show or hide the footer itself.
+--- Fill the footer that Quarto adds to the deck, and the footer of a slide,
+--- with the three slots. The footer of the author takes the centre slot.
 --- @param div pandoc.Div
 --- @return pandoc.Div|nil
 local function fill_footer(div)
-  -- The footer of one slide replaces the footer of the deck on that slide.
   if not div.classes:includes('footer-default') and not div.classes:includes('footer') then
     return nil
   end
   local own = pandoc.utils.blocks_to_inlines(div.content)
-  local slot = function(name, content)
-    return pandoc.Span(content, pandoc.Attr('', { 'atelier-slot', 'atelier-slot-' .. name }))
+  local resolve = function(slot)
+    return slots.resolve(slot, deck.meta, { format = 'revealjs', et_al = atelier.ctx.label('kit-et-al') })
   end
-  local text = function(content, class)
-    if #content == 0 then
-      return {}
-    end
-    local plain = pandoc.utils.stringify(content)
-    return { pandoc.Span(content, pandoc.Attr('', { 'atelier-slot-text', class }, { title = plain })) }
+  local content = deck_base.footer(deck.furniture, deck.logo_html, { resolve = resolve, own = own, number = deck.number })
+  div.content = pandoc.Blocks({ pandoc.Plain(content) })
+  if not div.classes:includes('kit-footer') then
+    div.classes:insert('kit-footer')
   end
-  local centre = text(own)
-  local ending = pandoc.Inlines({})
-  if deck.rights ~= nil then
-    local title_rights = pandoc.Inlines({})
-    if #own > 0 then
-      title_rights:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
-    end
-    title_rights:extend(deck.rights)
-    centre[#centre + 1] = pandoc.Span(title_rights, pandoc.Attr('', { 'atelier-title-rights' }))
-    ending:extend(text(deck.rights, 'atelier-slot-rights'))
-  end
-  ending:insert(pandoc.Span({}, pandoc.Attr('', { 'atelier-slot-number' }, { ['aria-hidden'] = 'true' })))
-  if deck.logo ~= nil then
-    ending:insert(slot('logo', logo_images()))
-  end
-  div.content = pandoc.Blocks({
-    pandoc.Div(
-      pandoc.Plain({
-        slot('left', text(pandoc.Inlines(deck.title))),
-        slot('centre', centre),
-        slot('end', ending),
-      }),
-      pandoc.Attr('', { 'atelier-footer-row' })
-    ),
-  })
-  add_class(div.attr, 'atelier-footer')
   return div
 end
 

@@ -7,9 +7,8 @@
 --- @description Checks the options under `extensions.atelier` against
 --- `_schema.yml` at each render, with the vendored `schema-check.lua`, and
 --- warns about an unknown key or a wrong type.
---- In Reveal.js, writes the authors of `common/lua/authors.lua` as the
---- `atelier-authors` metadata, which `revealjs/title-slide.html` reads.
---- `atelier-html-parts.lua` writes the HTML title block.
+--- `atelier-html-parts.lua` writes the HTML title block, and
+--- `atelier-revealjs.lua` the title slide.
 --- After the blocks, an HTML page gets its closing and its end matter
 --- (funding, then the CRediT table), and a deck gets the end matter slides
 --- and the closing slide last. `workshop/typst.lua` writes the Typst closing
@@ -61,84 +60,6 @@ local function text_of(value)
     return ''
   end
   return pandoc.utils.stringify(value)
-end
-
---- Text for a template that puts it in an attribute. Pandoc escapes `&` and
---- `<` in inlines but not `"`, so each `"` becomes a raw entity and the value
---- cannot end the attribute.
---- @param text string
---- @return pandoc.MetaInlines
-local function escaped(text)
-  local inlines = pandoc.List({})
-  local first = true
-  for piece in (text .. '"'):gmatch('(.-)"') do
-    if not first then
-      inlines:insert(pandoc.RawInline('html', '&quot;'))
-    end
-    first = false
-    if piece ~= '' then
-      inlines:insert(pandoc.Str(piece))
-    end
-  end
-  return pandoc.MetaInlines(inlines)
-end
-
---- Write the authors as metadata for a template partial: one map for each
---- author, with no key for an absent field, so `$if(...)$` works.
---- @param list KitAuthor[]
---- @return pandoc.List
-local function authors_meta(list)
-  local items = pandoc.List({})
-  for index, author in ipairs(list) do
-    local item = {
-      index = pandoc.MetaString(tostring(index)),
-      name = pandoc.MetaString(author.name),
-      url = author.url and escaped(author.url) or nil,
-      degrees = author.degrees and pandoc.MetaString(author.degrees) or nil,
-      email = author.email and escaped(author.email) or nil,
-      note = author.note and pandoc.MetaString(author.note) or nil,
-    }
-    if author.photo ~= nil then
-      item.photo = escaped(author.photo)
-      item['photo-alt'] = escaped(author.photo_alt or '')
-    end
-    if author.orcid then
-      item.orcid = escaped(author.orcid)
-      item['orcid-label'] = escaped((ctx.label('kit-author-orcid-profile'):gsub('{name}', function()
-        return author.name
-      end)))
-    end
-    if #author.affiliations > 0 then
-      local affiliations = pandoc.List({})
-      for _, affiliation in ipairs(author.affiliations) do
-        affiliations:insert({
-          name = pandoc.MetaString(affiliation.name),
-          url = affiliation.url and escaped(affiliation.url) or nil,
-        })
-      end
-      item.affiliations = affiliations
-    end
-    local marks = atelier.author_marks(author)
-    if #marks > 0 then
-      item.attributes = pandoc.List(marks):map(pandoc.MetaString)
-    end
-    items:insert(item)
-  end
-  return items
-end
-
---- Write the authors of a deck.
---- @param meta pandoc.Meta
---- @return pandoc.Meta|nil
-local function write_meta(meta)
-  if format() ~= 'revealjs' then
-    return nil
-  end
-  local list = authors.collect(meta, ctx)
-  if #list > 0 then
-    meta['atelier-authors'] = authors_meta(list)
-  end
-  return meta
 end
 
 --- @type boolean|nil Whether the project is a Quarto book, read once.
@@ -278,6 +199,5 @@ local function write_body(doc)
 end
 
 return check.guard(checker, {
-  { Meta = ctx.guard(write_meta) },
   { Pandoc = ctx.guard(write_body) },
 })
