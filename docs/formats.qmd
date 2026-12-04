@@ -183,7 +183,8 @@ It shows the slide number as "n/total" and a progress bar.
 - The menu button and the chalkboard buttons sit at the bottom left of each slide, and the footer comes after them, on the same centre line.
 - The footer has three slots.
   The left slot shows the title of the document, and the centre slot your `footer` text.
-  The right slot shows the `copyright`, the `license`, and the logo, and the slide number at its end, also when the deck has a logo.
+  The right slot shows the `copyright` and the `license`, then the slide number, then the logo.
+  If a slot cuts its text, the full text shows when you hold the pointer over the slot.
 - With a logo, the title slide shows it above the title, and the other slides show it in the footer.
   A dark slide shows the dark image of the logo.
 - The title slide has no footer, no slide number, and no progress bar.

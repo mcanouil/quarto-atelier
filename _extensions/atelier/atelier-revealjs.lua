@@ -92,15 +92,20 @@ local NO_NUMBER_STATE = 'atelier-no-number-state'
 local SLIDE_LEVEL = PANDOC_WRITER_OPTIONS.slide_level or 2
 
 --- The footer slots of an Atelier deck: the title on the left, the footer of
---- the author in the centre, and the copyright and the licence, the logo and
---- the slide number on the right. The logo comes first in the right slot:
---- `revealjs/deck.scss` floats it to the end, so a long copyright and licence
---- flow beside it and give way to it.
+--- the author in the centre, and the copyright and the licence, the slide
+--- number and the logo on the right. `revealjs/slide-number.html` moves the
+--- slide number into the right slot, and `revealjs/deck.scss` puts it
+--- between the copyright and the licence and the logo.
 --- @type { header: table, footer: table }
 local FURNITURE = {
   header = { left = '', centre = '', right = '' },
-  footer = { left = 'title', centre = '', right = { 'logo', 'rights', 'page' } },
+  footer = { left = 'title', centre = '', right = { 'rights', 'logo', 'page' } },
 }
+
+--- The footer slots that show their full text as a tooltip, as their text
+--- can be cut.
+--- @type table<string, boolean>
+local TOOLTIP_SLOTS = { ['kit-slot-left'] = true, ['kit-slot-centre'] = true }
 
 --- Sorted keys of a table.
 --- @param entries table
@@ -415,6 +420,22 @@ local function duration(meta)
   }
 end
 
+--- Answer the copyright and the licence of the deck on one line, copyright
+--- first: "© 2026 Ana Diaz · CC BY 4.0". A deck leaves out the `version`
+--- that `slots.rights` puts first.
+--- @param meta table
+--- @return pandoc.Inlines|nil
+local function rights_text(meta)
+  local copyright, licence = slots.copyright_licence(meta)
+  if copyright == nil or licence == nil then
+    return copyright or licence
+  end
+  local inlines = pandoc.Inlines(copyright)
+  inlines:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
+  inlines:extend(licence)
+  return inlines
+end
+
 --- Add the terminal cursor after the title of the title slide. The footer
 --- resolves the title from `deck.meta`, which keeps the title of the author,
 --- and the page title keeps the plain text.
@@ -455,9 +476,10 @@ local function publish(meta)
   })
   quarto.doc.include_text('in-header', deck_style(scheme, tokens, dark, deck, left_buttons(meta)))
   quarto.doc.include_file('after-body', 'revealjs/motif-guard.html')
-  local rights = slots.rights(meta)
+  deck.rights = rights_text(meta)
+  quarto.doc.include_file('after-body', 'revealjs/slide-number.html')
   deck_base.title_slide(meta, {
-    rights = #rights > 0 and rights or nil,
+    rights = deck.rights,
     background = 'flat',
     authors = 'full',
     people = authors.collect(meta, ctx),
@@ -502,8 +524,26 @@ local function mark_slide(header)
   return header
 end
 
+--- Answer the content of a footer slot: the copyright and the licence as
+--- one cut text with its full text as a tooltip, and the other fields from
+--- `slots.resolve`.
+--- @param slot table Slot from `slots.furniture`
+--- @return pandoc.Inlines
+local function resolve_slot(slot)
+  if slot.kind == 'field' and slot.value == 'rights' then
+    if deck.rights == nil then
+      return pandoc.Inlines({})
+    end
+    local text = pandoc.utils.stringify(deck.rights)
+    return pandoc.Inlines({ pandoc.Span(deck.rights, { class = 'atelier-slot-rights', title = text }) })
+  end
+  return slots.resolve(slot, deck.meta, { format = 'revealjs', et_al = atelier.ctx.label('kit-et-al') })
+end
+
 --- Fill the footer that Quarto adds to the deck, and the footer of a slide,
---- with the three slots. The footer of the author takes the centre slot.
+--- with the three slots in one row. The footer of the author takes the
+--- centre slot, and the left and the centre slot show their full text as a
+--- tooltip.
 --- @param div pandoc.Div
 --- @return pandoc.Div|nil
 local function fill_footer(div)
@@ -511,11 +551,15 @@ local function fill_footer(div)
     return nil
   end
   local own = pandoc.utils.blocks_to_inlines(div.content)
-  local resolve = function(slot)
-    return slots.resolve(slot, deck.meta, { format = 'revealjs', et_al = atelier.ctx.label('kit-et-al') })
+  local content = deck_base.footer(deck.furniture, deck.logo_html, { resolve = resolve_slot, own = own, number = deck.number })
+  for index, span in ipairs(content) do
+    local text = pandoc.utils.stringify(span.content)
+    if text ~= '' and span.classes:find_if(function(class) return TOOLTIP_SLOTS[class] end) then
+      span.attributes.title = text
+      content[index] = span
+    end
   end
-  local content = deck_base.footer(deck.furniture, deck.logo_html, { resolve = resolve, own = own, number = deck.number })
-  div.content = pandoc.Blocks({ pandoc.Plain(content) })
+  div.content = pandoc.Blocks({ pandoc.Div(pandoc.Plain(content), { class = 'atelier-footer-row' }) })
   if not div.classes:includes('kit-footer') then
     div.classes:insert('kit-footer')
   end

@@ -190,6 +190,7 @@ $code-block-font-size: 0.6em !default;
   --atelier-icon: 22px;
   --atelier-row-gap: 4px;
   --atelier-row-left: calc(var(--atelier-row-edge) + var(--atelier-row-buttons, 1) * (var(--atelier-hit) + var(--atelier-row-gap)) + 12px);
+  --atelier-row-side: max(var(--atelier-row-left), var(--atelier-end-min, 0px));
 }
 
 // A PDF export hides the buttons, so the footer starts at the slide edge.
@@ -233,31 +234,164 @@ html.print-pdf:root {
   margin: 0;
 }
 
-// The footer starts after the buttons, and takes the colour and the font of
-// the deck. The colour wins over the `.has-dark-background` colour of Quarto,
-// and stays under the weight of the section slide rule, so section slides
-// keep their colour. The footer and the slide number share the centre line
-// of the buttons; 18px is the line box of the common footer, 15px at 1.2.
-.reveal {
-  --atelier-row-text-bottom: calc(var(--atelier-row-bottom) + (var(--atelier-row-height) - 18px) / 2);
+// THE FOOTER
+// The menu button, the chalkboard buttons and the three slots of the footer
+// sit in one row: each item is a box of the row height at the same bottom,
+// so all items have the same centre line. The row inside the footer holds
+// the layout, because Quarto sets `display` inline on the footer to show the
+// footer of the deck or the footer of a slide. The centre slot takes up to
+// half of the row, and the side slots share the rest, each no narrower than
+// the buttons or the slide number and the logo, `--atelier-row-side`, so the
+// centre slot stays in the middle; each slot cuts its text. The right slot
+// holds the copyright and the licence, the slide number, which
+// `revealjs/slide-number.html` moves into it, and the logo.
+// These rules replace the geometry of the slots of `common/scss/deck.scss`.
+// Remove when: never.
+.reveal.reveal > .footer.kit-footer,
+html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
+  left: 0;
+  right: 0;
+  bottom: var(--atelier-row-bottom);
+  width: auto;
+  height: var(--atelier-row-height);
+  margin: 0;
+  font-size: 18px;
+  pointer-events: none;
 }
 
+// The colour wins over the `.has-dark-background` colour of Quarto, and
+// stays under the weight of the slide state rules, so section slides and
+// dark slides keep their colour.
 .reveal .footer.kit-footer {
-  left: max(var(--kit-slide-pad), var(--atelier-row-left));
-  bottom: var(--atelier-row-text-bottom);
   color: var(--atelier-muted);
   font-family: var(--atelier-font-base, var(--r-main-font));
 }
 
-.reveal.reveal.reveal .slide-number {
-  bottom: var(--atelier-row-text-bottom);
+.reveal .footer.kit-footer a {
+  pointer-events: auto;
 }
 
-// The logo keeps its place at the end of the right slot of the footer, and
-// a long copyright and licence give way to it.
-.reveal .footer.kit-footer .kit-slot-right .kit-footer-logo {
-  float: right;
-  margin-left: 0.5em;
+.reveal .footer.kit-footer .atelier-footer-row {
+  display: grid;
+  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(50%) minmax(var(--atelier-row-side), 1fr);
+  align-items: center;
+  column-gap: 24px;
+  height: 100%;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.reveal .footer.kit-footer .atelier-footer-row .kit-slot {
+  position: static;
+  box-sizing: border-box;
+  max-width: none;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.reveal .footer.kit-footer .atelier-footer-row .kit-slot-left {
+  grid-column: 1;
+  padding-left: var(--atelier-row-left);
+}
+
+.reveal .footer.kit-footer .atelier-footer-row .kit-slot-centre {
+  display: block;
+  grid-column: 2;
+  text-align: center;
+}
+
+.reveal .footer.kit-footer .atelier-footer-row .kit-slot-centre:empty {
+  visibility: hidden;
+}
+
+.reveal .footer.kit-footer .atelier-footer-row .kit-slot-right {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-right: var(--atelier-row-edge);
+  padding-right: 0;
+  overflow: visible;
+}
+
+.reveal .footer.kit-footer .atelier-slot-rights {
+  flex: 0 1 auto;
+  order: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reveal .footer.kit-footer .kit-slot-right > .slide-number {
+  flex: none;
+  order: 2;
+}
+
+.reveal .footer.kit-footer .kit-footer-logo {
+  display: flex;
+  flex: none;
+  order: 3;
+  align-items: center;
+}
+
+.reveal .footer.kit-footer .kit-footer-logo img {
+  width: auto;
+  max-width: 25vw;
+  height: var(--atelier-hit);
+  object-fit: contain;
+  object-position: right center;
+}
+
+// THE CENTRE LINE OF THE TEXT
+// A line box centres the whole height of the font, not its capitals, so
+// text sits a little off the centre line of the icons and the logo. Each text
+// item trims its box to the cap height and the baseline, and the row centres
+// that box. The same padding above and below keeps the centre, and leaves
+// room for accents and descenders in a slot that cuts its text. Figures stay
+// on the baseline and at the cap height, also in a font whose default
+// figures are old-style.
+// Remove when: never.
+.reveal :is(.footer, .slide-number) {
+  font-variant-numeric: lining-nums;
+}
+
+.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-centre, .atelier-slot-rights) {
+  padding-block: 0.3em;
+  text-box: trim-both cap alphabetic;
+}
+
+// THE SLIDE NUMBER
+// In the right slot, the number takes the size of Quarto's slide number
+// and proportional figures in place of the tabular figures of
+// `common/scss/deck.scss`, as the text of the footer, and its link is a flex box, so the parts of "3/13" have no space between
+// them; its text is trimmed as the text of the footer is. Reveal.js sets
+// `display` inline on the slide number.
+// Remove when: never.
+.reveal .footer.kit-footer .kit-slot-right > .slide-number {
+  position: static;
+  height: auto;
+  margin: 0;
+  font-size: 16px;
+  font-variant-numeric: lining-nums;
+  line-height: normal;
+  color: inherit;
+}
+
+html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-number {
+  margin: 0;
+  font-variant-numeric: lining-nums;
+}
+
+.reveal .footer.kit-footer .kit-slot-right > .slide-number a {
+  display: flex;
+  align-items: center;
+  line-height: normal;
+}
+
+.reveal .footer.kit-footer .kit-slot-right > .slide-number a > * {
+  text-box: trim-both cap alphabetic;
 }
 
 // THE LOGO
