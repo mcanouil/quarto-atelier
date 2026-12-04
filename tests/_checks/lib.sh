@@ -69,6 +69,18 @@ need() {
 	fi
 }
 
+# Succeed when a file holds a fixed string.
+# $1 file. $2 string.
+has() {
+	grep -qF -- "$2" "$1"
+}
+
+# Succeed when a file lacks a fixed string.
+# $1 file. $2 string.
+lacks() {
+	! grep -qF -- "$2" "$1"
+}
+
 # Answer the text of a PDF, with the layout kept.
 # Status 141 is SIGPIPE: the reader of a pipe, such as `grep -q`, stopped
 # reading after its match, which is not a failure of pdftotext.

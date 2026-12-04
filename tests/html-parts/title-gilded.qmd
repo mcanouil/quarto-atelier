@@ -1,0 +1,28 @@
+---
+title: Title block in the default look
+subtitle: Kicker, gilded rule and grouped meta
+author:
+  - name: Test Author
+    orcid: 0000-0002-1825-0097
+date: 2026-01-01
+date-modified: 2026-02-01
+doi: 10.5555/12345678
+abstract: A short abstract.
+keywords: [alpha, beta]
+format: atelier-html
+extensions:
+  atelier:
+    title-block:
+      kicker: Report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The title block shows the kicker, the gilded rule by default, the corner motif, the authors under their label, and the published, modified and DOI groups with ARIA names.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="quarto-title-block kit-title-block', '<p class="kit-kicker">Report</p>', 'class="kit-title-rule kit-title-rule-gilded" aria-hidden="true"', '<div class="kit-title-motif" aria-hidden="true">', 'data-motif="steps"', 'aria-labelledby="kit-meta-authors"', 'id="kit-meta-authors">Author</div>', 'class="kit-author-name"', 'class="kit-orcid"', 'role="group" aria-labelledby="kit-meta-published"', 'role="group" aria-labelledby="kit-meta-modified"', 'role="group" aria-labelledby="kit-meta-doi"', 'href="https://doi.org/10.5555/12345678"', '<li class="kit-keyword">alpha</li>', '<div class="atelier-title-tools"></div>']
+        - ['atelier-meta-', 'class="atelier-authors"']
+---
+
+A paragraph.

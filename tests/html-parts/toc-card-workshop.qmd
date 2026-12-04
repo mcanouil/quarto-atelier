@@ -1,0 +1,27 @@
+---
+title: Contents of a workshop page
+format:
+  atelier-html:
+    toc: true
+extensions:
+  atelier:
+    mode: workshop
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A workshop page shows its reading progress in the table of contents, so it gets no contents card script.
+        warnings: exhaustive
+    atelier-html:
+      printsMessage:
+        level: WARN
+        regex: 'is in workshop mode, but extensions\.atelier\.sidebars lists no sidebar'
+        count: 1
+      ensureFileRegexMatches:
+        - ['id="TOC"', '<script id="kit-code-blocks"']
+        - ['<script id="kit-toc-card"']
+---
+
+## Section
+
+A paragraph.

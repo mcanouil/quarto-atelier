@@ -1,0 +1,19 @@
+---
+title: Title block with no rule
+format: atelier-html
+extensions:
+  atelier:
+    title-block:
+      rule: none
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The rule none leaves the rule out.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<h1 class="title">Title block with no rule</h1>']
+        - ['class="kit-title-rule']
+---
+
+A paragraph.
