@@ -440,39 +440,6 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
   }
 }
 
-#title-block-header {
-  &::before {
-    content: "";
-    float: right;
-    width: clamp(4.5rem, 14vw, 9rem);
-    aspect-ratio: 1;
-    pointer-events: none;
-    shape-outside: var(--atelier-motif);
-    shape-margin: 0.75rem;
-    mask-image: var(--atelier-motif);
-    mask-repeat: no-repeat;
-    mask-size: contain;
-    @if tone($body-bg) == "dark" {
-      background-color: var(--atelier-accent-ink);
-      opacity: 1;
-    } @else {
-      background-color: var(--atelier-accent-mark);
-      opacity: 0.85;
-    }
-
-    @media (forced-colors: active) {
-      display: none;
-    }
-  }
-}
-
-// A block with a border runs under a float, as only its lines wrap. A heading
-// or a rule with its own block formatting context sits beside the motif, so
-// its rule stays clear of it.
-main :is(h1, h2, h3, h4, h5, h6, hr) {
-  display: flow-root;
-}
-
 .kit-closing {
   margin-top: 3rem;
   padding-top: 1.5rem;
@@ -723,13 +690,13 @@ html pre.sourceCode.atelier-terminal {
     background-color: transparent;
   }
 
-  code > span.atelier-line-highlight {
+  code > span.kit-line-highlight {
     background-color: var(--atelier-terminal-highlight);
     box-shadow: inset 3px 0 0 var(--atelier-terminal-prompt);
   }
 }
 
-html pre.numberSource.atelier-terminal code > span.atelier-line-highlight {
+html pre.numberSource.atelier-terminal code > span.kit-line-highlight {
   background-image: linear-gradient(var(--atelier-terminal-prompt), var(--atelier-terminal-prompt));
   box-shadow: none;
 }

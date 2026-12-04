@@ -186,11 +186,11 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 
 : Keys the project type sets on `atelier-html`. {.striped .hover tbl-colwidths="[30,70]"}
 
-It also bundles seventeen scripts into every page.
+It also bundles eighteen scripts into every page.
 One script is in the head: the page load, which sets the header before the browser first paints the page, so the content does not move down.
-The other sixteen are after the body.
-They are the current year, the external-link marks, the ordinal dates, the accessibility fixes, the navbar tooltips, the header offset, the page chrome, the course model, the reading bar, the course, the announcement bar, the table of contents card, the title block, the code blocks, the listings, and the table scroll.
-Replacing the format with `html` drops all seventeen, which is what the `id="navbar-tooltips"` check on the [home page](index.qmd) looks for.
+The other seventeen are after the body.
+They are the current year, the external-link marks, the ordinal dates, the accessibility fixes, the navbar tooltips, the header offset, the page chrome, the course model, the reading bar, the course, the announcement bar, the table of contents card, the code windows, the terminal lines, the listings, and the table scroll.
+Replacing the format with `html` drops all eighteen, which is what the `id="navbar-tooltips"` check on the [home page](index.qmd) looks for.
 
 Code blocks show on a tinted surface, with a border and an inset.
 If you set `code-block-bg: false` under `format.atelier-html`, the tint is not shown and code blocks show as outlines.
@@ -337,6 +337,7 @@ Keep your options under `extensions:`: both copies read them.
 | `extensions.atelier.closing` | `true`, or a map with `title`, `text` or `file`, `links`, `rights`, `copyright`, and `licence`. `rights`, `copyright` and `licence` accept only `true` or `false`; `rights: false` hides both lines. Set it on the last page of a workshop only. See [Closing](workshop.qmd#closing). |
 | `extensions.atelier.answers` | `end` (the default), `inline`, or `hide`. Where a PDF puts the answers. See [Answers in a PDF](formats.qmd#answers-in-a-pdf). |
 | `extensions.atelier.cover`, `toc-page`, `chapter-dividers`, `chapter-contents`, `closing-page` | Report switches of `atelier-typst`, each `false` by default. See [Report switches](formats.qmd#report-switches). |
+| `extensions.atelier.title-block` | `kicker`: a short text above the title. `rule`: the rule under the title, `gilded` (the default), `plain`, or `none`. HTML only. |
 | `extensions.atelier.chapter-toc-depth` | How many heading levels under the chapter the contents page of a chapter lists, `2` by default. See [Report switches](formats.qmd#report-switches). |
 | `author` keys `photo` and `photo-alt` | The photo of an author and its alt text. See [Authors](workshop.qmd#authors). |
 | `logo`                 | A path, or a map with `light`, `dark`, and `alt`. The name of a brand logo, such as `medium` or a key of `logo.images`, gives that brand logo. `false` gives no logo. Otherwise, it comes before the brand logo. An HTML document outside a website shows it above the title. In a website, the navbar or the sidebar logo shows instead. A PDF shows it above the title and in the page footer, and a deck above the title of the title slide and at the end of the bottom row, each with the dark image on a dark surface. A logo with no `alt` is decorative, and the render warns. A logo file that Atelier cannot open stops the render with an `[atelier]` message. |
@@ -386,10 +387,7 @@ language:
 | `atelier-announcement-success`   | `Success`                            | `Succès`                                    |
 | `atelier-announcement-notice`    | `Notice`                             | `Avis`                                      |
 | `atelier-announcement-region`    | `Announcement`                       | `Annonce`                                   |
-| `atelier-toc-reading-time`       | `{n} min read`                       | `{n} min de lecture`                        |
 | `atelier-toc-updated`            | `Updated {date}`                     | `Mis à jour le {date}`                      |
-| `atelier-toc-copy-link`          | `Copy link`                          | `Copier le lien`                            |
-| `atelier-toc-link-copied`        | `Link copied`                        | `Lien copié`                                |
 | `atelier-table-scroll`           | `Scrollable table`                   | `Tableau défilant`                          |
 | `atelier-duration-minutes`       | `{m} min`                            | `{m} min`                                   |
 | `atelier-duration-hours`         | `{h} h`                              | `{h} h`                                     |
@@ -422,7 +420,6 @@ language:
 | `atelier-page-metadata`          | `Page metadata`                      | `Métadonnées de la page`                    |
 | `atelier-home`                   | `Home`                               | `Accueil`                                   |
 | `atelier-logo-link`              | `{site} — home`                      | `{site} — accueil`                          |
-| `atelier-code-window`            | `Code`                               | `Code`                                      |
 | `atelier-version`                | `Version`                            | `Version`                                   |
 | `atelier-chapter`                | `Chapter`                            | `Chapitre`                                  |
 | `atelier-part`                   | `Part`                               | `Partie`                                    |
@@ -437,7 +434,7 @@ language:
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
-The authors, the closing, the funding, the CRediT table, the citation, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
+The authors, the closing, the funding, the CRediT table, the citation, the contents card, the code windows, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
 Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, and German, and uses English for another language.
 To change one of these texts, set its key under `language`, as for an `atelier-*` key.
 
@@ -463,6 +460,10 @@ To change one of these texts, set its key under `language`, as for an `atelier-*
 | `kit-closing-colophon`     | `Colophon`                                   | `Colophon`                                                 |
 | `kit-closing-typeset`      | `Typeset with Quarto and Typst.`             | `Composé avec Quarto et Typst.`                            |
 | `kit-closing-fonts`        | `Fonts`                                      | `Polices`                                                  |
+| `kit-toc-reading-time`     | `{n} min read`                               | `{n} min de lecture`                                       |
+| `kit-toc-copy-link`        | `Copy link`                                  | `Copier le lien`                                           |
+| `kit-toc-link-copied`      | `Link copied`                                | `Lien copié`                                               |
+| `kit-code-window`          | `Code`                                       | `Code`                                                     |
 | `kit-footnote-back`        | `Back to note {n} in the text`               | `Retour à la note {n} dans le texte`                       |
 | `kit-toc-title`            | `On this page`                               | `Sur cette page`                                           |
 | `kit-navigation-toggle`    | `Toggle navigation`                          | `Afficher ou masquer la navigation`                        |

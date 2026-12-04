@@ -5,8 +5,9 @@
 --- @author Mickaël Canouil
 --- @brief The corner motif of each preset, its size and its CSS values.
 --- @description The geometry of each motif comes from
---- `common/lua/motifs.lua`. HTML and Reveal.js draw a motif as a CSS mask
---- from `M.mask`, in a colour from the palette; Typst draws the shapes that
+--- `common/lua/motifs.lua`. Reveal.js draws a motif as a CSS mask from
+--- `M.mask`, in a colour from the palette; the HTML title block draws the
+--- SVG that `atelier-html-parts.lua` writes, and Typst draws the shapes that
 --- `atelier-typst.lua` writes. A motif only decorates.
 
 local HERE = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './'
@@ -16,15 +17,14 @@ local common = dofile(HERE .. 'common/lua/loader.lua').common('motifs')
 local M = {}
 
 --- The factor of every opacity of a motif on a light surface. On a dark
---- surface the opacities stay as they are. `html/workshop.scss` holds the
---- same value, as Sass cannot read this module.
+--- surface the opacities stay as they are.
 --- @type number
 M.LIGHT_OPACITY = 0.85
 
 --- The size of the motif, as a fraction of the width of its surface. `title`
 --- is for the title surfaces (the title slide and the first page of the PDF),
---- `large` for the section slides and the chapter dividers. HTML keeps its own
---- `clamp()` in `html/workshop.scss`, as a page has no fixed width.
+--- `large` for the section slides and the chapter dividers. The HTML title
+--- block sizes its motif with `$kit-motif-size` of `common/scss/title-block.scss`.
 --- @type { title: number, large: number }
 M.RATIO = { title = 0.21, large = 0.45 }
 

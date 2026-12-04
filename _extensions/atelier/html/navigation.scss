@@ -518,6 +518,17 @@ body.floating .sidebar.sidebar-navigation {
   text-underline-offset: 3px;
 }
 
+// The contents card of `common/scss/content.scss` in the Atelier look: the
+// colours of the contents tokens.
+#quarto-margin-sidebar #TOC.kit-toc-card {
+  --kit-card: var(--atelier-toc-bg);
+  --kit-ink: var(--atelier-toc-fg);
+  --kit-muted: var(--atelier-toc-muted);
+  --kit-line: var(--atelier-toc-border);
+  --kit-accent: var(--atelier-toc-accent);
+  --kit-accent-text: var(--atelier-toc-accent);
+}
+
 #quarto-margin-sidebar #TOC {
   padding: 0.9rem;
   border: 1px solid var(--atelier-toc-border);
@@ -535,22 +546,15 @@ body.floating .sidebar.sidebar-navigation {
     text-transform: uppercase;
   }
 
-  .atelier-toc-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+  // The update date of `html/scripts/toc-early.html` sits in its own box,
+  // right under the reading time of `common/html/toc-card.html`.
+  .kit-toc-meta {
     margin-bottom: 0.7rem;
     color: var(--atelier-toc-muted);
     font-size: 0.78rem;
-  }
 
-  .atelier-toc-reading-time {
-    min-height: 1lh;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .atelier-toc-meta.atelier-filled > .atelier-toc-reading-time {
-      animation: atelier-bar-fade 150ms ease-out;
+    &:has(+ .kit-toc-meta) {
+      margin-bottom: 0.15rem;
     }
   }
 
@@ -812,15 +816,8 @@ $atelier-icon-code: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/s
   color: var(--atelier-fg);
 }
 
-.quarto-title-banner .code-tools-button,
-.quarto-title-banner .code-tools-button:hover {
-  color: currentcolor;
-}
-
 .code-tools-button > .bi::before,
-.code-tools-button:hover > .bi::before,
-.quarto-title-banner .code-tools-button > .bi::before,
-.quarto-title-banner .code-tools-button:hover > .bi::before {
+.code-tools-button:hover > .bi::before {
   @include kit-icon-mask($atelier-icon-code);
 }
 
@@ -1005,11 +1002,10 @@ footer.footer .nav-footer {
   }
 }
 
-// The page focus ring is held against the page. The footer, the floating
-// sidebar card and the title banner are painted with the chrome colour, so
-// their ring takes the accent of that surface, as the navbar does.
-footer.footer,
-.quarto-title-banner {
+// The page focus ring is held against the page. The footer and the floating
+// sidebar card are painted with the chrome colour, so their ring takes the
+// accent of that surface, as the navbar does.
+footer.footer {
   :is(a, button):focus-visible {
     outline-color: var(--atelier-navbar-accent);
   }
