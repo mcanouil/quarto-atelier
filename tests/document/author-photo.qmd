@@ -34,7 +34,7 @@ _quarto:
         regex: '\[atelier\] the photo of the author Ana Author has no alt text, so it is decorative\. Add photo-alt to the author\.'
         count: 1
       ensureTypstFileRegexMatches:
-        - ['"photo": "photo\.png"', '"alt": "Bo Builder smiling"', '"alt": none', '"attributes": \("Corresponding author",\)']
+        - ['"photo": \("data": bytes\(', '"alt": "Bo Builder smiling"', '"alt": none', '"marks": \("corresponding": "Corresponding author"']
         - []
     atelier-revealjs:
       noErrors: true
