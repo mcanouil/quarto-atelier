@@ -154,6 +154,8 @@ shots:
     kind: html
     target: ".atelier-objectives"
     scheme: light
+  # A trim of 87 px is 20 mm at 110 ppi: the header and the footer of atelier-typst sit in the outer
+  # 17.5 mm of the 25 mm `margin.y`. Page 1 has no header.
   - name: workshop-objectives-typst
     source: samples/blocks.typ
     kind: typst

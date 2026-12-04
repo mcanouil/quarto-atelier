@@ -55,7 +55,8 @@ for source in "${sources[@]}"; do
 	samples/*)
 		stem="${source#samples/}"
 		stem="${stem%.*}"
-		stem="${stem%-slides}"
+		# A deck sample writes `<stem>-slides.html`, unless `<stem>-slides.qmd` exists.
+		[[ -f "${SAMPLES_DIR}/${stem}.qmd" ]] || stem="${stem%-slides}"
 		contains "${stem}" "${stems[@]+"${stems[@]}"}" || stems+=("${stem}")
 		;;
 	esac

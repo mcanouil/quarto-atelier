@@ -19,6 +19,12 @@ SHASHIN_REVISION="d7f0bfe814c18b58f9b22c18cd3c1ee4d0b87c31"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+if ! command -v uvx >/dev/null; then
+	printf '[gallery] failed: uvx is missing. Install uv from https://docs.astral.sh/uv/ and run again.\n' >&2
+	exit 1
+fi
+SHASHIN="git+https://github.com/mcanouil/shashin@${SHASHIN_REVISION}"
+uvx --from "${SHASHIN}" shashin --help >/dev/null
+
 "${SCRIPT_DIR}/render-gallery.sh"
-uvx --from "git+https://github.com/mcanouil/shashin@${SHASHIN_REVISION}" \
-	shashin capture "${SCRIPT_DIR}/../_samples/shashin.yml" "$@"
+uvx --from "${SHASHIN}" shashin capture "${SCRIPT_DIR}/../_samples/shashin.yml" "$@"
