@@ -3,8 +3,11 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Give HTML and Reveal.js the document model.
---- @description In HTML and Reveal.js, writes the authors of `common/lua/authors.lua` as the
+--- @brief Check the Atelier options, and give HTML and Reveal.js the document model.
+--- @description Checks the options under `extensions.atelier` against
+--- `_schema.yml` at each render, with the vendored `schema-check.lua`, and
+--- warns about an unknown key or a wrong type.
+--- In HTML and Reveal.js, writes the authors of `common/lua/authors.lua` as the
 --- `atelier-authors` metadata, which `html/title-metadata.html` and
 --- `revealjs/title-slide.html` read. A standalone HTML document also gets
 --- its logo above the title, as `atelier-title-logo`; in a website, the
@@ -16,14 +19,19 @@
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local site = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
+local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 
 local ctx = atelier.ctx
 local loader = atelier.loader
+local check = loader.vendor('schema-check')
 local meta_mod = loader.vendor('metadata')
 local authors = loader.common('authors')
 local logo = loader.common('logo')
 local closing = loader.common('closing')
 local end_matter = loader.common('end-matter')
+
+--- @type table The options check, built once for the render.
+local checker = check.new(schema, 'atelier')
 
 --- The prefixes of Quarto cross-reference identifiers. A citation with
 --- another identifier cites the bibliography.
@@ -313,7 +321,7 @@ local function write_body(doc)
   return nil
 end
 
-return {
+return check.guard(checker, {
   { Meta = ctx.guard(write_meta) },
   { Pandoc = ctx.guard(write_body) },
-}
+})
