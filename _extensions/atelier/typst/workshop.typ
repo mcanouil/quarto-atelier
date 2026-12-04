@@ -133,7 +133,7 @@
 // - body: the content of the section.
 #let atelier-ws-funding(title, body) = {
   heading(level: 1, numbering: none, title)
-  atelier-chapter-end()
+  kit-chapter-end()
   body
 }
 
@@ -149,7 +149,7 @@
 // - body: the entry.
 #let atelier-ws-citation(title, label, body) = {
   heading(level: 1, numbering: none, title)
-  atelier-chapter-end()
+  kit-chapter-end()
   block(below: 0.6em, text(fill: atelier-colour("muted"), label))
   body
 }
@@ -169,7 +169,7 @@
 // - rows: one array for each role, the role then the degree for each author.
 #let atelier-ws-credit(title, head, rows) = {
   heading(level: 1, numbering: none, title)
-  atelier-chapter-end()
+  kit-chapter-end()
   set text(size: 0.9em)
   table(
     columns: (1fr,) + (auto,) * (head.len() - 1),

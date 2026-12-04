@@ -95,6 +95,10 @@ options:
     type: boolean
     default: false
     description: "`atelier-typst`: the contents of each chapter on its divider page."
+  chapter-toc-depth:
+    type: number
+    default: 2
+    description: "`atelier-typst`: how many heading levels under the chapter the chapter contents list."
   closing-page:
     type: boolean
     default: false
