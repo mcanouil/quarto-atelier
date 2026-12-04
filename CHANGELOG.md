@@ -5,12 +5,18 @@
 ### Breaking Changes
 
 - feat: The `quarto` and `terminal` presets now take the colours of the shared preset files, so their page, chrome, accent, code and callout colours change in every format.
+- feat: The author, CRediT, funding, citation and closing labels now come from the shared `kit-*` language keys, in English, French and German. Rename `atelier-credit-*`, `atelier-funding-*`, `atelier-closing-*`, `atelier-colophon*` and the `atelier-author-*` keys other than `atelier-author-orcid` to their `kit-*` names in your `language` settings.
+- feat: The closing, funding and CRediT sections now have the `kit-closing`, `kit-funding` and `kit-credit` classes in place of their `atelier-*` classes. A deck shows the funding, the CRediT table and the citation each on a slide of its own, before the closing slide.
 
 ### Other Changes
 
 - feat: Add an `enabled` option to each embedded extension, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - build: Update the bundled typst-extras to 0.4.0, which adds the `math-alt-fallback` option for Typst formulas, and the vendored Lua modules to 2.19.0.
 - feat: Each format now gets the shared `--kit-*` colour tokens, which the Atelier page, text, link, code and chrome colours read. A brand colour that falls under 4.5:1 is lifted to reach it, and the render log names the colour, its background and the new colour.
+- feat: Atelier now checks the options under `extensions.atelier` against its new `_schema.yml` at each render, and warns about an unknown key or a value of the wrong type.
+- feat: An author photo with no `photo-alt` and a logo with no alt text now give a warning, and both stay decorative.
+- fix: A wrong preset or chrome value now stops the render with an `[atelier]` message, where it used to log an error and go on.
+- fix: A `closing` key that Atelier does not know now stops the render with the list of the keys it accepts.
 
 ## 0.16.2 (2026-12-01)
 

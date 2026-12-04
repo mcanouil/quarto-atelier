@@ -425,7 +425,7 @@ author:
 The `photo` path is relative to the document.
 A path that starts with `/` is relative to the project root, so an author list in `_quarto.yml` works on nested pages.
 The photo can be an SVG, PNG, JPG, GIF, or WebP file.
-If you write no `photo-alt`, the photo is decorative, because the name is next to it.
+If you write no `photo-alt`, the photo is decorative, because the name is next to it, and the render warns.
 If the file is missing or has the wrong type, Atelier logs a warning that names the file and shows no photo.
 
 These pictures show an author with a photo in each format.
@@ -465,17 +465,17 @@ The [Presets](gallery.qmd#presets) part of the gallery shows the motif of each p
 The end matter is what comes after the body: the closing, the funding, the CRediT table, the references, the licence and copyright, and the citation.
 It works in every mode.
 HTML and the PDF show these parts in one order, and each heading has the level of a top-level section.
-The deck keeps its closing slide last, so it shows the references slide before the closing slide.
+The deck keeps its closing slide last, so it shows the references, the funding, the CRediT table, and the citation on slides before the closing slide.
 The bottom row of every slide shows the licence and copyright.
 
-| Part                  | HTML                                  | PDF                                    | Deck                                         |
-| --------------------- | ------------------------------------- | -------------------------------------- | -------------------------------------------- |
-| Closing               | End of the body                       | End of the body, or the closing page   | The last slide                               |
-| Funding               | Quarto appendix                       | After the closing                      | On the closing slide, or on the end slide    |
-| CRediT table          | Quarto appendix                       | After the funding                      | On the closing slide, or on the end slide    |
-| References            | Quarto appendix                       | After the CRediT table                 | A slide before the closing slide             |
-| Licence and copyright | Quarto appendix                       | Page footer, and the closing section   | The bottom row of every slide                |
-| Citation              | Quarto appendix                       | The last section, when `citation` is set | Not shown                                  |
+| Part                  | HTML            | PDF                                      | Deck                                                     |
+| --------------------- | --------------- | ---------------------------------------- | -------------------------------------------------------- |
+| Closing               | End of the body | End of the body, or the closing page     | The last slide                                           |
+| Funding               | Quarto appendix | After the closing                        | A slide after the references                             |
+| CRediT table          | Quarto appendix | After the funding                        | A slide after the funding                                |
+| References            | Quarto appendix | After the CRediT table                   | A slide before the funding                               |
+| Licence and copyright | Quarto appendix | Page footer, and the closing section     | The bottom row of every slide                            |
+| Citation              | Quarto appendix | The last section, when `citation` is set | A slide before the closing slide, when `citation` is set |
 
 : The order of the end matter in each format. {.striped .hover tbl-colwidths="[18,24,28,30]"}
 
@@ -514,7 +514,7 @@ The licence line comes from the Quarto `license`: a text, its `text`, or its `ty
 The PDF footer shows the copyright and the licence on every page, also when the closing hides them.
 
 Set `text` or `file`, not both.
-The build stops when you set both, when the file does not exist, or when `copyright` or `licence` is not `true` or `false`.
+The build stops when you set both, when the file does not exist, when `copyright` or `licence` is not `true` or `false`, or when a key is not in this table.
 Quarto shortcodes in `text` and in the file do not expand.
 
 Put `closing` in the front matter of the one page that ends the workshop.
@@ -588,7 +588,7 @@ A page with no roles shows no table.
 
 The table comes after the funding.
 On a web page it is in the Quarto appendix, so it comes after the closing.
-In the deck it sits on the closing slide, or on the end slide when there is no closing.
+In the deck it is on a slide of its own, after the funding slide.
 The [Closing](#closing) pictures show the table in the PDF and in the deck.
 
 ![The CRediT table of a web page.](assets/gallery/workshop-credit-html.png){.lightbox group="workshop-credit" width="996" height="160" loading="lazy" fig-alt="The table Author contributions (CRediT) on a web page: a column Role and a column Ana Diaz, with the row Writing, original draft, and the value Lead."}
