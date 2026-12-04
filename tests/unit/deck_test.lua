@@ -90,6 +90,16 @@ cases['deck-dark-slide'] = function()
   equal(attr.attributes['data-state'], 'kit-dark', 'state')
 end
 
+cases['deck-extend-attr-order'] = function()
+  local attr = pandoc.Attr('', {}, {})
+  deck.extend_attr(attr, {}, { ['data-state'] = 'one', ['data-b'] = 'b', ['background-color'] = '#111111', ['data-a'] = 'a' })
+  local keys = {}
+  for key in pairs(attr.attributes) do
+    keys[#keys + 1] = key
+  end
+  equal(table.concat(keys, ' '), 'background-color data-a data-b data-state', 'attributes in name order')
+end
+
 local function render(inlines)
   return pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html', { wrap_text = 'none' })
 end

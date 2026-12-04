@@ -124,7 +124,8 @@ end
 
 --- Add classes and attributes to an attribute set, after the `state` that
 --- the author set. A background attribute is left out when the author set a
---- background on the slide.
+--- background on the slide. The attributes are added in the order of their
+--- names, so the output is the same at each render.
 --- @param attr pandoc.Attr Attribute set
 --- @param classes string[] Classes
 --- @param attributes table<string, string> Attributes; `data-state` adds states
@@ -136,7 +137,13 @@ function M.extend_attr(attr, classes, attributes)
       attr.classes:insert(class)
     end
   end
-  for key, value in pairs(attributes) do
+  local keys = {}
+  for key in pairs(attributes) do
+    keys[#keys + 1] = key
+  end
+  table.sort(keys)
+  for _, key in ipairs(keys) do
+    local value = attributes[key]
     if key == 'data-state' then
       M.add_state(attr, value)
     elseif not (author_background and key:match('^background')) then
