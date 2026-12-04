@@ -12,7 +12,8 @@
 --- `atelier-typst-data` metadata. The `typst/data.typ` partial writes that
 --- value in front of the template, so every partial can read it. The common
 --- labels go into `kit-labels`, which the template defines before the common
---- partials. The DOI and the keywords go into `atelier-doi` and
+--- partials; the abstract and keywords labels take the Quarto labels of the
+--- document language when the `language` metadata does not set them. The DOI and the keywords go into `atelier-doi` and
 --- `atelier-keywords` as Typst strings.
 --- The filter also marks each callout with its type and appearance, marks
 --- the chapters, the parts and the nested level-1 headings with
@@ -304,6 +305,35 @@ local function publish_strings(meta)
   meta['atelier-keywords'] = pandoc.RawInline('typst', typst_array(items))
 end
 
+--- Kit labels that take the Quarto label: `labels` of the metadata, which
+--- follows `abstract-title` and `keywords-title`, then the Quarto language.
+local QUARTO_LABELS = {
+  ['kit-abstract'] = { field = 'abstract', language = 'section-title-abstract' },
+  ['kit-keywords'] = { field = 'keywords', language = 'title-block-keywords' },
+}
+
+--- Answer the common labels for Typst. A `language` value wins; otherwise the
+--- abstract and keywords labels are the Quarto labels, so a language that
+--- Quarto translates and the common labels lack keeps its own text.
+--- @param meta pandoc.Meta
+--- @return table<string, string>
+local function typst_labels(meta)
+  local all = atelier.labels()
+  local language = quarto.doc.language or {}
+  local quarto_labels = meta.labels or {}
+  for key, source in pairs(QUARTO_LABELS) do
+    if type(language[key]) ~= 'string' then
+      local value = quarto_labels[source.field]
+      if value ~= nil then
+        all[key] = pandoc.utils.stringify(value)
+      elseif type(language[source.language]) == 'string' then
+        all[key] = language[source.language]
+      end
+    end
+  end
+  return all
+end
+
 --- Write the document data into `atelier-typst-data`.
 --- @param meta table
 --- @return table
@@ -342,7 +372,7 @@ local function publish(meta)
     '#let atelier-block-icons = ' .. block_icons_code(),
   }
   meta['atelier-typst-data'] = pandoc.MetaBlocks({ pandoc.RawBlock('typst', table.concat(lines, '\n')) })
-  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(atelier.labels()))
+  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(typst_labels(meta)))
   publish_strings(meta)
   return meta
 end
