@@ -110,6 +110,7 @@ Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels,
 In a Quarto book, `chapter-contents` also adds an "In this chapter" list to the title block of each HTML chapter and appendix page.
 The list links to the sections of the page, to the same `chapter-toc-depth`.
 A page with no numbered section, such as the preface, has no list.
+Atelier tells a chapter from the other pages by its section numbers, so a book with `number-sections: false` shows no list.
 
 ```{.yaml filename="report.qmd"}
 format: atelier-typst
