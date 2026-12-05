@@ -65,12 +65,15 @@ function M.closing(meta, settings)
   if value == nil or value == false then
     return nil
   end
-  if value ~= true and pandoc.utils.type(value) ~= 'table' then
+  local is_table = pandoc.utils.type(value) == 'table'
+  if value ~= true and not is_table then
     return loader.common('closing').model(meta, value, M.ctx)
   end
   local merged = {}
-  for key, item in pairs(value ~= true and value or {}) do
-    merged[key] = item
+  if is_table then
+    for key, item in pairs(value) do
+      merged[key] = item
+    end
   end
   for key, item in pairs(settings) do
     merged[key] = item

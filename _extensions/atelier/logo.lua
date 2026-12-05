@@ -10,24 +10,12 @@
 --- metadata, so it comes from the project metadata that Quarto writes for the
 --- render.
 
-local HERE = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './'
-
-local loader = dofile(HERE .. 'common/lua/loader.lua')
-local meta_mod = loader.vendor('metadata')
-local common = loader.common('logo')
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local meta_mod = atelier.loader.vendor('metadata')
+local common = atelier.loader.common('logo')
+local text = atelier.loader.vendor('string').to_string
 
 local M = {}
-
---- Answer the text of a metadata value, or nil when it is empty.
---- @param value any
---- @return string|nil
-local function text(value)
-  if value == nil then
-    return nil
-  end
-  local result = type(value) == 'string' and value or pandoc.utils.stringify(value)
-  return result ~= '' and result or nil
-end
 
 --- The `website` map of the project, read once per render: false when the
 --- document is not in a website.
