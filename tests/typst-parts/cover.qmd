@@ -1,0 +1,23 @@
+---
+title: Cover page
+abstract: The abstract after the cover.
+copyright: Copyright 2026 Atelier
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    cover: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The cover is a page of its own with the title and the rights line, and the abstract follows on the next page.
+        check: bash _checks/typst-parts-pdf.sh cover
+    atelier-typst:
+      noErrors: true
+---
+
+## Body
+
+Text.

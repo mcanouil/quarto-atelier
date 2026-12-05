@@ -1,0 +1,33 @@
+---
+title: Title block
+date: 2026-11-24
+date-format: D. MMMM YYYY
+doi: 10.5281/zenodo.1
+abstract: The abstract of the document.
+keywords: [alpha, beta]
+author:
+  - name: Ana Author
+    email: ana@example.org
+    corresponding: true
+    affiliations:
+      - name: Riverlab
+        city: Lyon
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The title block shows the date as text (B121), the DOI and the author marks under their labels, the affiliation name, the framed abstract and the keyword chips.
+        check: bash _checks/typst-parts-pdf.sh title-block
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['date: \[#\[\]24\. November 2026\]']
+        - []
+---
+
+## Body
+
+Text.

@@ -263,79 +263,15 @@
   })
 }
 
-// Answer whether content is the callout marker that `atelier-typst.lua`
-// writes as the first block of the body.
-#let atelier-is-callout-marker(it) = it.func() == metadata and type(it.value) == dictionary and "atelier-callout" in it.value
-
-// Answer the marker of a callout body and the body without it, with no
-// leading or trailing space or paragraph break. The body is none when nothing
-// is left.
-// - body: the body as Quarto passes it.
-#let atelier-callout-split(body) = {
-  let children = if body.has("children") { body.children } else { (body,) }
-  let marker = children.find(atelier-is-callout-marker)
-  let rest = children.filter(child => not atelier-is-callout-marker(child))
-  let blank = ([ ].func(), parbreak)
-  while rest.len() > 0 and rest.first().func() in blank {
-    rest = rest.slice(1)
-  }
-  while rest.len() > 0 and rest.last().func() in blank {
-    rest = rest.slice(0, -1)
-  }
-  (marker: if marker == none { none } else { marker.value }, body: if rest.len() == 0 { none } else { rest.join() })
-}
-
-// Quarto's callout call, in the Atelier look. Quarto passes no type, so the
-// type, the appearance and whether the title is the callout's own come from
-// the marker in the body; a body with no marker is a note. The colours that
-// Quarto passes are not used. The specification goes in front of the callout
-// as metadata, for the cross-reference show rule.
-// - body, title, icon: as Quarto passes them; icon is none for no icon.
-// - ..args: any other argument that a later Quarto passes.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15414
-// Remove when: the minimum Quarto version includes the fix.
-#let callout(body: [], title: none, background_color: none, icon: none, icon_color: none, body_background_color: none, ..args) = {
-  let parts = atelier-callout-split(body)
-  let marker = if parts.marker == none { (atelier-callout: "note", appearance: "default", titled: true) } else { parts.marker }
-  let type = marker.at("atelier-callout")
-  // Quarto turns a minimal callout into a simple one with no icon, as the
-  // HTML classes callout-style-simple and no-icon do.
-  let minimal = marker.appearance == "minimal" or (marker.appearance == "simple" and icon == none)
-  let spec = (
-    type: type,
-    appearance: if minimal { "minimal" } else { marker.appearance },
-    titled: marker.titled,
-    title: if title == none { upper(type.first()) + type.slice(1) } else { title },
-    body: parts.body,
-    icon: icon != none,
-  )
-  metadata((atelier-callout-spec: spec))
-  atelier-callout-box(spec)
-}
-
-// Answer the specification of the callout in content, or none.
-// - it: content.
-#let atelier-find-callout(it) = {
-  if type(it) != content { return none }
-  if it.func() == metadata and type(it.value) == dictionary and "atelier-callout-spec" in it.value {
-    return it.value.at("atelier-callout-spec")
-  }
-  if it.has("children") {
-    for child in it.children {
-      let found = atelier-find-callout(child)
-      if found != none { return found }
-    }
-  }
-  if it.has("body") { return atelier-find-callout(it.body) }
-  if it.has("child") { return atelier-find-callout(it.child) }
-  none
-}
+// Quarto's callout call, in the Atelier look, from the specification that
+// the common callout reader takes from the marker in the body.
+#let callout = kit-callout-with(atelier-callout-box)
 
 // Answer a cross-referenced callout: the callout with the supplement and the
 // number before its title, as Quarto's own show rule does.
 // - it: the figure of the callout.
 #let atelier-callout-figure(it) = {
-  let spec = atelier-find-callout(it.body)
+  let spec = kit-find-callout(it.body)
   if spec == none { return it }
   let number = it.counter.display(it.numbering)
   let title = if spec.titled and spec.title != none { [#it.supplement #number: #spec.title] } else { [#it.supplement #number] }

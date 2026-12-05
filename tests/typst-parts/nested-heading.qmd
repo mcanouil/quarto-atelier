@@ -1,0 +1,57 @@
+---
+title: Nested chapters
+number-sections: true
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    cover: true
+    toc-page: true
+    chapter-dividers: true
+    chapter-contents: true
+    closing-page: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A level-1 heading inside a callout or a div starts no chapter page, so a full report builds (B01).
+        check: bash _checks/typst-parts-pdf.sh nested-heading
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#\[#set heading\(bookmarked: true\)', '#kit-chapter-end\(\)']
+        - []
+---
+
+# Alpha
+
+Alpha opens the report.
+
+## First section
+
+Text of the first section.
+
+::: {.callout-note}
+# Inside a callout
+
+A level-1 heading in a callout.
+:::
+
+::: {#box}
+# Inside a div
+
+A level-1 heading in a div with an identifier.
+:::
+
+## Second section
+
+Text of the second section.
+
+# Beta
+
+Beta closes the report.
+
+## Last section
+
+Text of the last section.
