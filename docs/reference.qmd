@@ -417,10 +417,6 @@ language:
 | `atelier-home`                   | `Home`                               | `Accueil`                                   |
 | `atelier-logo-link`              | `{site} — home`                      | `{site} — accueil`                          |
 | `atelier-version`                | `Version`                            | `Version`                                   |
-| `atelier-chapter`                | `Chapter`                            | `Chapitre`                                  |
-| `atelier-part`                   | `Part`                               | `Partie`                                    |
-| `atelier-in-this-chapter`        | `In this chapter`                    | `Dans ce chapitre`                          |
-| `atelier-author-orcid`           | `ORCID`                              | `ORCID`                                     |
 | `atelier-opens-in-new-tab`       | ` (opens in a new tab)`            | ` (s'ouvre dans un nouvel onglet)`        |
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
