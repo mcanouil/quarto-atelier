@@ -19,6 +19,21 @@ local loader = dofile(HERE .. 'common/lua/loader.lua')
 
 local M = { loader = loader, dir = HERE }
 
+--- The selectors of the tokens of a deck. `light` holds the deck tokens:
+--- `:root:root` wins over the `:root` rules of the theme and of the
+--- plugins, whatever the order. `dark` holds the tokens of a dark slide.
+--- `frame` holds them for the frame around a dark slide: Reveal.js puts
+--- the `data-state` of the current slide on the viewport, and in a PDF
+--- export the frame is the footer and the slide number of each page.
+--- @type { light: string, dark: string, frame: string }
+M.DECK_SCOPES = {
+  light = ':root:root',
+  dark = '.reveal .slides section.dark',
+  frame = '.' .. loader.common('deck').DARK_STATE
+    .. ' .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
+    .. 'html.print-pdf .reveal .pdf-page:has(> section.dark) > :is(.footer, .slide-number)',
+}
+
 --- @type KitLabels|nil Common labels of the document language, read on first use.
 local common_labels = nil
 

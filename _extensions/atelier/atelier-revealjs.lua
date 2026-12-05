@@ -53,14 +53,13 @@ local THEME_PROPERTIES = {
   ['--a11y-accent'] = 'focus',
 }
 
---- The scope of the deck tokens and of the dark slide tokens.
---- `:root:root` wins over the `:root` rules of the theme and of the plugins,
---- whatever the order.
+--- The scopes of the deck tokens, of the dark slide tokens and of the
+--- frame around a dark slide.
 --- @type string
-local ROOT_SCOPE = ':root:root'
+local ROOT_SCOPE = atelier.DECK_SCOPES.light
 
 --- @type string
-local DARK_SCOPE = '.reveal .slides section.dark'
+local DARK_SCOPE = atelier.DECK_SCOPES.dark
 
 --- The page of a PDF export that holds a slide that matches a selector.
 --- @param slide string The selector of the slide, after `section`
@@ -69,13 +68,8 @@ local function print_page(slide)
   return 'html.print-pdf .reveal .pdf-page:has(> section' .. slide .. ')'
 end
 
---- The frame around the deck on a dark slide: Reveal.js puts the
---- `data-state` of the current slide on the viewport. In a PDF export, the
---- frame is the footer and the slide number of each page.
 --- @type string
-local DARK_FRAME_SCOPE = '.' .. deck_base.DARK_STATE
-  .. ' .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
-  .. print_page('.dark') .. ' > :is(.footer, .slide-number)'
+local DARK_FRAME_SCOPE = atelier.DECK_SCOPES.frame
 
 --- The `data-state` of a section slide that is not dark: the frame takes
 --- the colours of the section surface.
