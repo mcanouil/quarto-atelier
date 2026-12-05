@@ -347,10 +347,12 @@ $atelier-control-border: atelier-contrast(
 ) !default;
 
 $atelier-accent-soft: atelier-mix($atelier-chrome-page-accent, $atelier-chrome-page-bg, 13%) !default;
+// The accent ink on its soft fill keeps 4.6:1, the margin of the chrome text.
+$_atelier-accent-ink-ratio: 4.6;
 $atelier-accent-ink: atelier-contrast(
   mix($atelier-chrome-page-accent, $atelier-chrome-page-fg, 72%),
   $atelier-accent-soft,
-  4.5
+  $_atelier-accent-ink-ratio
 ) !default;
 $atelier-accent-mark: atelier-contrast($atelier-chrome-page-accent, $atelier-chrome-page-bg, 3) !default;
 

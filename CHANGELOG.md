@@ -43,6 +43,7 @@
 - fix: A page with `title-block-style: none` now gets the plain title block of Pandoc, as in Quarto, in place of the Atelier title block.
 - feat: In a Quarto book with `chapter-contents` on, the title block of each HTML chapter and appendix page lists the sections of the page under "In this chapter", to `chapter-toc-depth`.
 - fix: Body links now take the Atelier link colour, lifted for contrast, and a brand `typography.link.color` sets it in both schemes, so a brand primary that is too light or too dark for the page no longer leaves body links under 4.5:1.
+- fix: The accent ink on its soft fill, as in the objectives label of a workshop and the home link of the 404 page, now keeps 4.6:1.
 
 ## 0.16.2 (2026-12-01)
 

@@ -53,6 +53,9 @@ local WHITE = { r = 255, g = 255, b = 255, a = 1 }
 --- @type number Contrast of the muted and accent text of the chrome, as `$_atelier-chrome-text-ratio` of `html/chrome.scss`.
 local CHROME_TEXT_RATIO = 4.6
 
+--- @type number Contrast of the accent ink on its soft fill, as `$_atelier-accent-ink-ratio` of `html/chrome.scss`.
+local ACCENT_INK_RATIO = 4.6
+
 --- Build a colour from a hex string such as `#1b242e`, `#fff` or `#1b242e80`.
 --- @param hex string
 --- @return Colour|nil
@@ -626,7 +629,7 @@ function M.resolve(inputs)
   t['border'] = mix_rendered(page_fg, page_bg, 0.14)
   t['control-border'] = contrast(M.mix(page_fg, page_bg, 0.55), page_bg, 3)
   t['accent-soft'] = mix_rendered(page_accent, page_bg, 0.13)
-  t['accent-ink'] = contrast(M.mix(page_accent, page_fg, 0.72), t['accent-soft'], 4.5)
+  t['accent-ink'] = contrast(M.mix(page_accent, page_fg, 0.72), t['accent-soft'], ACCENT_INK_RATIO)
   t['accent-mark'] = contrast(page_accent, page_bg, 3)
   local landing_surface = M.mix(page_bg, page_fg, 0.95)
   local text_surfaces = { page_bg, t['surface'], landing_surface }
