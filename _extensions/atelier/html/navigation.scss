@@ -550,16 +550,15 @@ body.floating .sidebar.sidebar-navigation {
     text-transform: uppercase;
   }
 
-  // The update date of `html/scripts/toc-early.html` sits in its own box,
-  // right under the reading time of `common/html/toc-card.html`.
+  // The meta row holds the reading time of `common/html/toc-card.html` and
+  // the update date of `html/scripts/toc-early.html`, one under the other.
   .kit-toc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
     margin-bottom: 0.7rem;
     color: var(--atelier-toc-muted);
     font-size: 0.78rem;
-
-    &:has(+ .kit-toc-meta) {
-      margin-bottom: 0.15rem;
-    }
   }
 
   ul {
