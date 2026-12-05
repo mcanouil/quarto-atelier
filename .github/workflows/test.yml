@@ -30,3 +30,6 @@ jobs:
       # The Typst format sets `pdf-standard: ua-1`, so Quarto checks each PDF
       # with veraPDF. The checks of `tests/_checks/a11y-pdfua.sh` run it too.
       quarto-tools: verapdf
+      # The PDF checks of `tests/_checks/lib.sh` read the text of a PDF with
+      # pdftotext.
+      apt-packages: poppler-utils
