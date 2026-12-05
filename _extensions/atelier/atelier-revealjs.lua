@@ -224,7 +224,8 @@ end
 --- so the colours are written as they resolve, not as the tokens of a slide.
 --- A section slide also gets the mask and the size of the float of
 --- `revealjs/deck.scss`, which keeps its text clear of the motif.
---- The size selectors name `.backgrounds`, so they win over the default
+--- The size selectors name `.backgrounds`, or the page of a PDF export,
+--- where Reveal.js moves the background, so they win over the default
 --- sizes of `common/scss/deck.scss`.
 --- @param scheme string The scheme of the deck
 --- @param tokens table<string, table> The tokens of the deck
@@ -235,7 +236,7 @@ local function motif_rules(scheme, tokens, dark)
   local motif = '.' .. deck_base.MOTIF_CLASS
   local section = '.' .. deck_base.SECTION_CLASS
   local background = '.reveal .slide-background' .. motif
-  local sized = '.reveal .backgrounds .slide-background' .. motif
+  local sized = ':is(.reveal .backgrounds, html.print-pdf .reveal .pdf-page) .slide-background' .. motif
   local slide = '.reveal .slides section' .. section .. motif
   local lines = {
     background .. ', ' .. slide .. ' {',
