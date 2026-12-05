@@ -41,6 +41,7 @@
 - fix: An `.answer` div with a `sol-` identifier now stays an answer, where Quarto used to turn it into a solution.
 - feat: A block `duration` that is not a duration now shows as written, with a warning, where Atelier used to leave it out.
 - fix: A page with `title-block-style: none` now gets the plain title block of Pandoc, as in Quarto, in place of the Atelier title block.
+- feat: In a Quarto book with `chapter-contents` on, the title block of each HTML chapter and appendix page lists the sections of the page under "In this chapter", to `chapter-toc-depth`.
 
 ## 0.16.2 (2026-12-01)
 

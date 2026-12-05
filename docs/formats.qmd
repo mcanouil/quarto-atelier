@@ -91,7 +91,8 @@ In a document with level-1 headings, these tabs are chapters, so each one gets t
 ### Report switches
 
 Five switches under `extensions.atelier` turn on the parts of a long report.
-Each switch is `false` by default, and only the Typst format reads them.
+Each switch is `false` by default, and the Typst format reads them.
+The HTML pages of a book also read `chapter-contents`.
 
 | Switch             | Effect                                                                                       |
 | ------------------ | -------------------------------------------------------------------------------------------- |
@@ -105,6 +106,10 @@ Each switch is `false` by default, and only the Typst format reads them.
 
 The contents page of a chapter lists two heading levels under the chapter.
 Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels, such as `chapter-toc-depth: 1` for the sections only.
+
+In a Quarto book, `chapter-contents` also adds an "In this chapter" list to the title block of each HTML chapter and appendix page.
+The list links to the sections of the page, to the same `chapter-toc-depth`.
+A page with no numbered section, such as the preface, has no list.
 
 ```{.yaml filename="report.qmd"}
 format: atelier-typst

@@ -8,5 +8,6 @@
 *.pdf
 *.typ
 _site/
+_book/
 .quarto/
 **/_extensions/local/

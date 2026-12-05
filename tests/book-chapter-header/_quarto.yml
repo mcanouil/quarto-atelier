@@ -1,0 +1,19 @@
+project:
+  type: book
+
+book:
+  title: Chapter header
+  chapters:
+    - index.qmd
+    - chapter.qmd
+    - empty.qmd
+  appendices:
+    - appendix.qmd
+
+format:
+  atelier-html: default
+
+extensions:
+  atelier:
+    chapter-contents: true
+    chapter-toc-depth: 1

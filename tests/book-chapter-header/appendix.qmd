@@ -1,0 +1,5 @@
+# Extra material
+
+## Appendix section {#sec-extra}
+
+A paragraph.
