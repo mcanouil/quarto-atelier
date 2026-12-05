@@ -7,8 +7,8 @@
 #
 # - HTML formats: no `<link>`, `<script src>` or `<meta>` tag appears twice,
 #   and no inline `<script>` or `<style>` block appears twice.
-# - Typst: no top-level `atelier-*` or `kit-*` definition appears twice in the
-#   kept `.typ` file.
+# - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
+#   appears twice in the kept `.typ` file.
 #
 # Prints TAP lines.
 #
@@ -68,7 +68,7 @@ atelier-typst)
 		printf 'Bail out! kept Typst file not found: %s\n' "${typ}"
 		exit 1
 	}
-	names="$(grep -oE '^#let (atelier|kit)-[A-Za-z0-9_-]+' "${typ}" || true)"
+	names="$(grep -oE '^#let (atelier|kit|typst-extras)-[A-Za-z0-9_-]+' "${typ}" || true)"
 	require "${format}: extension definitions" "$(grep -c . <<<"${names}" || true)"
 	report "${format}: each extension definition once" "$(sort <<<"${names}" | uniq -d)"
 	;;
