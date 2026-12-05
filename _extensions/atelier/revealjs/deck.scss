@@ -286,6 +286,9 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   box-sizing: border-box;
   max-width: none;
   min-width: 0;
+}
+
+.reveal .footer.kit-footer :is(.atelier-slot-text, .atelier-slot-rights) {
   pointer-events: auto;
 }
 

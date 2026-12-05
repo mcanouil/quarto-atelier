@@ -536,7 +536,9 @@ end
 --- Fill the footer that Quarto adds to the deck, and the footer of a slide,
 --- with the three slots in one row. The footer of the author takes the
 --- centre slot, and the left and the centre slot show their full text as a
---- tooltip.
+--- tooltip. The text of these slots sits in an `atelier-slot-text` span,
+--- the only part of the slot that takes clicks, so the rest of the row
+--- lets clicks through to the slide.
 --- @param div pandoc.Div
 --- @return pandoc.Div|nil
 local function fill_footer(div)
@@ -549,6 +551,7 @@ local function fill_footer(div)
     local text = pandoc.utils.stringify(span.content)
     if text ~= '' and span.classes:find_if(function(class) return TOOLTIP_SLOTS[class] end) then
       span.attributes.title = text
+      span.content = pandoc.Inlines({ pandoc.Span(span.content, { class = 'atelier-slot-text' }) })
     end
   end
   div.content = pandoc.Blocks({ pandoc.Div(pandoc.Plain(content), { class = 'atelier-footer-row' }) })
