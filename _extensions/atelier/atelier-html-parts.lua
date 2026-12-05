@@ -16,6 +16,8 @@
 --- A page that sets `title-block-banner` to a colour or an image keeps it as
 --- the background of its title block; `true` keeps the ground gradient of the
 --- preset.
+--- A page with `title-block-style: none` gets the plain title block of
+--- Pandoc, as in Quarto.
 ---
 --- Options under `extensions.atelier.title-block`:
 --- - `kicker`: text above the title.
@@ -205,13 +207,9 @@ local function add_banner_style(meta)
   )
 end
 
---- Write the `kit-title-block` metadata and add the page scripts.
+--- Write the `kit-title-block` metadata and the banner style.
 --- @param meta pandoc.Meta
---- @return pandoc.Meta|nil
-local function on_meta(meta)
-  if not is_page() then
-    return nil
-  end
+local function write_title_block(meta)
   local settings = title_settings(meta)
   local block = {
     motif = pandoc.MetaBlocks({ pandoc.RawBlock('html', motif_html()) }),
@@ -235,6 +233,28 @@ local function on_meta(meta)
   end
   meta['kit-title-block'] = block
   add_banner_style(meta)
+end
+
+--- Answer whether the page turns the title block off with
+--- `title-block-style: none` (or `false`).
+--- @param meta pandoc.Meta
+--- @return boolean
+local function title_block_off(meta)
+  local style = meta['title-block-style']
+  return style == false or text_of(style) == 'none' or text_of(style) == 'false'
+end
+
+--- Write the `kit-title-block` metadata, unless the page has
+--- `title-block-style: none`, and add the page scripts.
+--- @param meta pandoc.Meta
+--- @return pandoc.Meta|nil
+local function on_meta(meta)
+  if not is_page() then
+    return nil
+  end
+  if not title_block_off(meta) then
+    write_title_block(meta)
+  end
   quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/code-blocks.html'))
   if core.read_mode(meta, quarto.doc.input_file or '', true) ~= core.MODE_WORKSHOP then
     quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/toc-card.html'))

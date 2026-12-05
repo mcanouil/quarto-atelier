@@ -40,6 +40,7 @@
 - feat: A citation of an answer, such as `@ans-hint` or `@sol-hint`, now links to the answer in HTML, Reveal.js and Typst.
 - fix: An `.answer` div with a `sol-` identifier now stays an answer, where Quarto used to turn it into a solution.
 - feat: A block `duration` that is not a duration now shows as written, with a warning, where Atelier used to leave it out.
+- fix: A page with `title-block-style: none` now gets the plain title block of Pandoc, as in Quarto, in place of the Atelier title block.
 
 ## 0.16.2 (2026-12-01)
 

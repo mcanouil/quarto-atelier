@@ -1,17 +1,18 @@
 ---
 title: Page with no title block
+subtitle: A subtitle
 title-block-style: none
 format: atelier-html
 _quarto:
   tests:
     run:
       extension-test:
-        description: A page with title-block-style none renders with the common title block partial as its only HTML partial.
+        description: A page with title-block-style none gets the plain title block of Pandoc, with no Atelier title block, motif, rule or logo row.
     atelier-html:
       noErrors: true
       ensureFileRegexMatches:
-        - ['A paragraph\.']
-        - []
+        - ['<header id="title-block-header">', '<h1 class="title[^"]*">Page with no title block</h1>', '<p class="subtitle[^"]*">A subtitle</p>', 'A paragraph\.']
+        - ['<header[^>]*kit-title-block', 'class="kit-title-rule', 'class="kit-title-motif', 'class="atelier-title-tools']
 ---
 
 A paragraph.
