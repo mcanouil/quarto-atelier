@@ -434,6 +434,13 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   }
 }
 
+// The reduced motion rule of `common/scss/a11y.scss` gives every property a
+// transition of 0.01ms, so the slide number would keep the visibility of the
+// slide before for a moment, hidden to a screen reader but in the tab order.
+.reveal :is(.slide-number, .slide-number *, .slide-chalkboard-buttons) {
+  transition: none !important;
+}
+
 @include kit-slide-state("kit-dark") {
   :is(.footer.kit-footer, .slide-number) {
     color: var(--atelier-muted);
