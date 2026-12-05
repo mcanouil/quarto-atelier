@@ -134,9 +134,35 @@ local function css_value(key, value)
   return value
 end
 
+--- Answer the image of a banner as the page links it, or nil when the value
+--- is no image: a web address as it is, or a file next to the document, or
+--- under the project directory for a path that starts with `/`. A file is
+--- added as a resource of the page.
+--- @param value string
+--- @return string|nil
+local function banner_image(value)
+  if value:match('^https?://') then
+    return value
+  end
+  local path = data_uri.from_document(value)
+  local link = value
+  if value:sub(1, 1) == '/' and quarto.project.directory ~= nil then
+    path = pandoc.path.join({ quarto.project.directory, value:sub(2) })
+    link = pandoc.path.make_relative(path, pandoc.path.directory(quarto.doc.input_file or path))
+  end
+  local file = io.open(path, 'r')
+  if file == nil then
+    return nil
+  end
+  file:close()
+  quarto.doc.add_resource(link)
+  return link
+end
+
 --- Add the style of a banner that the page sets to a colour or an image.
 --- Quarto writes its own banner style for `.quarto-title-banner`, an element
---- that the shared title block does not have.
+--- that the shared title block does not have. A banner text colour that is
+--- no colour, such as Quarto's `body`, is left out with a warning.
 --- @param meta pandoc.Meta
 local function add_banner_style(meta)
   local banner = meta['title-block-banner']
@@ -148,16 +174,20 @@ local function add_banner_style(meta)
     return
   end
   value = css_value('title-block-banner', value)
-  local rules = {}
   local text = str.to_string(meta['title-block-banner-color'])
-  local file = io.open(data_uri.from_document(value), 'r')
-  if file ~= nil then
-    file:close()
-    quarto.doc.add_resource(value)
-    rules[#rules + 1] = 'background-image: url("' .. value .. '"); background-size: cover; background-position: center;'
-  else
+  if text ~= nil and palette.parse(text) == nil then
+    ctx.warn('title-block-banner-color "' .. text .. '" is not a colour, so the banner text keeps its colour. Use a colour such as "#ffffff".')
+    text = nil
+  end
+  local rules = {}
+  local image = palette.parse(value) == nil and banner_image(value) or nil
+  if image ~= nil then
+    rules[#rules + 1] = 'background-image: url("' .. image .. '"); background-size: cover; background-position: center;'
+  elseif palette.parse(value) ~= nil then
     rules[#rules + 1] = 'background-color: ' .. value .. '; background-image: none;'
     text = text or text_on(value)
+  else
+    ctx.warn('title-block-banner "' .. value .. '" is neither a colour nor an image file, so the banner keeps the ground of the preset.')
   end
   if text ~= nil then
     text = css_value('title-block-banner-color', text)
@@ -165,6 +195,9 @@ local function add_banner_style(meta)
       'color: %s; --kit-on-ground-text: %s; --kit-on-ground-title: %s; --kit-on-ground-accent: %s;',
       text, text, text, text
     )
+  end
+  if #rules == 0 then
+    return
   end
   quarto.doc.include_text(
     'in-header',
@@ -184,7 +217,7 @@ local function on_meta(meta)
     motif = pandoc.MetaBlocks({ pandoc.RawBlock('html', motif_html()) }),
     logo = pandoc.MetaBlocks({ pandoc.RawBlock('html', tools_html(meta)) }),
     photos = true,
-    region = site.in_website() or meta.book ~= nil,
+    region = meta.title ~= nil and (site.in_website() or meta.book ~= nil),
     ['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or meta.doi ~= nil,
   }
   if settings.kicker ~= nil then
