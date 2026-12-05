@@ -1,0 +1,38 @@
+---
+title: Objectives
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An objectives block takes the Atelier objectives label and its duration, with checkboxes in HTML, boxes in the deck, and the Atelier theme in Typst.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['class="kit-ws kit-ws-objectives kit-ws-band"\s+role="group" aria-labelledby="kit-ws-label-1"', '<p class="kit-ws-head" id="kit-ws-label-1"><i class="bi bi-bullseye kit-ws-icon" aria-hidden="true"></i><span class="kit-ws-title">By the end of this module, you can</span>', '<label class="kit-ws-objective"><input type="checkbox" data-kit-objective="o-[0-9a-f]+">', '<span class="kit-ws-time">1[^<]*h[^<]*30[^<]*min</span>']
+        - ['data-atelier-objective']
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['class="kit-ws kit-ws-objectives', '<span class="kit-ws-box" aria-hidden="true"></span>']
+        - ['data-kit-objective']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#kit-ws-block\("objectives", "By the end of this module, you can", \[', '#kit-ws-objectives\(theme: atelier-ws-theme\)\[', '"time": "1[^"]*h[^"]*30[^"]*min"']
+        - []
+---
+
+## Session
+
+::: {.objectives duration="1h30min"}
+
+- Read a duration.
+- Write a block.
+
+:::

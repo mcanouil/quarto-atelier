@@ -27,7 +27,7 @@ _quarto:
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['#kit-closing-data\.update\(\(title: \[Merci\]', '#atelier-ws-funding\("Financement"\)', '"colophon": "Colophon"', '"contact": "Contact"', '"kit-chapter": "Chapitre"']
+        - ['#kit-closing-data\.update\(\(title: \[Merci\]', '#heading\(level: 1, numbering: none, "Financement"\)', '"colophon": "Colophon"', '"contact": "Contact"', '"kit-chapter": "Chapitre"']
         - []
 ---
 

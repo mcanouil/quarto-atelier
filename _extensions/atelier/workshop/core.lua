@@ -4,14 +4,15 @@
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
 --- @brief The format-neutral part of the workshop mode.
---- @description Reads the page model (mode, duration, labels), the course
---- model (the sidebar that lists the page and the durations of its pages),
---- and the workshop blocks (objectives, exercise, answer, terminal). Each
---- reader returns plain data, and the writer of each format turns that data
---- into its output. This module writes no output.
+--- @description Reads the page model (mode, duration, labels) and the course
+--- model (the sidebar that lists the page and the durations of its pages).
+--- Each reader returns plain data, and the writer of each format turns that
+--- data into its output. The workshop blocks and the terminal blocks are the
+--- common `workshop.lua` and `terminal.lua`. This module writes no output.
 
-local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local ctx = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', '')).ctx
+local kit = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local ctx = kit.ctx
+local workshop = kit.loader.common('workshop')
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 
 local M = {}
@@ -36,9 +37,6 @@ local RENDERED_EXTENSIONS = { qmd = true, md = true, rmd = true, ipynb = true }
 --- The text comes from the `language` files.
 --- @type table<integer, string>
 local LABELS = {
-  'duration-minutes',
-  'duration-hours',
-  'duration-hours-minutes',
   'reading-bar',
   'reading-progress',
   'reading-position',
@@ -53,17 +51,16 @@ local LABELS = {
   'timer-pause',
   'toc-read',
   'toc-module-read',
-  'objectives-title',
-  'exercise-title',
-  'prerequisites-title',
-  'checkpoint-title',
-  'answer-summary',
-  'terminal',
   'workshop-author-single',
   'workshop-author-plural',
   'workshop-published',
   'workshop-modified',
 }
+
+--- Keys of the common duration labels, without the `kit-` prefix, which
+--- the course script reads to write the durations of the pages.
+--- @type table<integer, string>
+local DURATION_LABELS = { 'duration-minutes', 'duration-hours', 'duration-hours-minutes' }
 
 --- Resolve every label from the `language` files and overrides.
 --- A missing value gives an empty string.
@@ -75,46 +72,10 @@ function M.resolve_labels()
     local value = language['atelier-' .. key]
     labels[key] = type(value) == 'string' and value or ''
   end
+  for _, key in ipairs(DURATION_LABELS) do
+    labels[key] = ctx.label('kit-' .. key)
+  end
   return labels
-end
-
---- Parse a duration into minutes.
---- Accepts `25 min`, `25min`, `1 h`, `1h`, `1 h 30 min`, `1h30min`, and a
---- bare number, which counts as minutes.
---- @param text string The duration text
---- @return integer|nil The minutes, or nil when the text is not a duration
-function M.parse_duration(text)
-  local value = str.trim(text:lower())
-  local minutes = value:match('^(%d+)$') or value:match('^(%d+)%s*min$')
-  if minutes then
-    return tonumber(minutes)
-  end
-  local hours = value:match('^(%d+)%s*h$')
-  if hours then
-    return tonumber(hours) * 60
-  end
-  local h, m = value:match('^(%d+)%s*h%s*(%d+)%s*min$')
-  if h then
-    return tonumber(h) * 60 + tonumber(m)
-  end
-  return nil
-end
-
---- Format minutes with the duration labels.
---- The spaces become no-break spaces, so the duration stays on one line.
---- @param minutes integer The duration in minutes
---- @param labels table<string, string> The resolved labels
---- @return string The text, such as `25 min`, `1 h`, or `1 h 30 min`
-function M.format_duration(minutes, labels)
-  local hours = minutes // 60
-  local rest = minutes % 60
-  local template = labels['duration-minutes']
-  if hours > 0 and rest > 0 then
-    template = labels['duration-hours-minutes']
-  elseif hours > 0 then
-    template = labels['duration-hours']
-  end
-  return (template:gsub('{h}', tostring(hours)):gsub('{m}', tostring(rest)):gsub(' ', '\u{00A0}'))
 end
 
 --- Read the `extensions.atelier` table of a metadata table.
@@ -152,25 +113,11 @@ function M.read_duration(meta, source, quiet)
     return nil
   end
   local text = pandoc.utils.stringify(value)
-  local minutes = M.parse_duration(text)
+  local minutes = workshop.parse_duration(text)
   if minutes == nil and not quiet then
     warn_duration('extensions.atelier.duration', text, source)
   end
   return minutes
-end
-
--- Quarto rewrites a project metadata string as a path relative to the page when a file or folder of that name exists, so `workshop` reaches pages under `workshop/` as `../../workshop`. Strip the leading `../` and `./` segments to get the value back, for the mode and the sidebar id.
--- The mode default stays in this file and never in `_extension.yml`, where the offset also holds the extension folder.
--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/12963
--- Remove when: the minimum Quarto version includes the fix.
---- @param value string The value as the filter reads it
---- @return string The value without the leading `../` and `./` segments
-function M.strip_rewrite(value)
-  local text, count = value, 1
-  while count > 0 do
-    text, count = text:gsub('^%.%.?/', '')
-  end
-  return text
 end
 
 --- Read the mode option, falling back to documentation with a warning.
@@ -183,7 +130,7 @@ function M.read_mode(meta, source, quiet)
   if value == nil then
     return MODE_DOCUMENTATION
   end
-  local text = M.strip_rewrite(pandoc.utils.stringify(value))
+  local text = workshop.strip_rewrite(pandoc.utils.stringify(value))
   if text == MODE_DOCUMENTATION or text == M.MODE_WORKSHOP then
     return text
   end
@@ -376,7 +323,7 @@ local function find_sidebar(options, page)
       local paths = collect_paths(sidebar.contents, base, {})
       for _, path in ipairs(paths) do
         if path == page then
-          return M.strip_rewrite(pandoc.utils.stringify(sidebar.id or '')), paths
+          return workshop.strip_rewrite(pandoc.utils.stringify(sidebar.id or '')), paths
         end
       end
     end
@@ -549,259 +496,14 @@ function M.course(model)
   return course
 end
 
---- Read the duration attribute of a block.
---- @param div pandoc.Div The block
---- @param class string The block class, for the warning
---- @param labels table<string, string> The resolved labels
---- @return string|nil The formatted duration, or nil when absent or invalid
-local function attribute_duration(div, class, labels)
-  local text = div.attributes.duration
-  if text == nil then
-    return nil
-  end
-  local minutes = M.parse_duration(text)
-  if minutes == nil then
-    warn_duration('The duration attribute of the .' .. class .. ' block', text, quarto.doc.input_file or '')
-    return nil
-  end
-  return M.format_duration(minutes, labels)
-end
-
---- Collect the author's classes and attributes of a workshop div: every class
---- but the div class, and every attribute but `title` and `duration`, as the
---- head shows them.
---- @param div pandoc.Div The div
---- @param class string The div class, such as `objectives`
---- @return table classes The other classes
---- @return table attributes The other attributes
-function M.other_attr(div, class)
-  local classes = {}
-  for _, name in ipairs(div.classes) do
-    if name ~= class then
-      classes[#classes + 1] = name
-    end
-  end
-  local attributes = {}
-  for _, pair in ipairs(div.attributes) do
-    if pair[1] ~= 'title' and pair[1] ~= 'duration' then
-      attributes[#attributes + 1] = pair
-    end
-  end
-  return classes, attributes
-end
-
---- Read the objectives block. The objectives are the items of the first
---- bullet list of the block.
---- A block with no bullet list logs a warning.
---- @param div pandoc.Div The `.objectives` div
---- @param model table The page model
---- @return { title: string, time: string|nil, blocks: pandoc.Blocks, list: integer|nil } The block: `list` is the position of the objectives list in `blocks`. A position, not the node: pandoc nodes compare by content, so two equal lists would both match.
-function M.objectives(div, model)
-  local time = attribute_duration(div, 'objectives', model.labels)
-  if time == nil and model.duration ~= nil then
-    time = M.format_duration(model.duration, model.labels)
-  end
-  local list = nil
-  for position, block in ipairs(div.content) do
-    if block.t == 'BulletList' then
-      list = position
-      break
-    end
-  end
-  if list == nil then
-    ctx.warn('The .objectives block in ' .. (quarto.doc.input_file or '') .. ' has no bullet list, so it lists no objectives. ' ..
-      'Write each objective as an item of a bullet list.'
-    )
-  end
-  return {
-    title = div.attributes.title or model.labels['objectives-title'],
-    time = time,
-    blocks = div.content,
-    list = list,
-  }
-end
-
---- Split an objective item into its text and its further blocks.
---- @param item pandoc.Blocks The list item
---- @return pandoc.Inlines text The text of the first block: its inlines for a paragraph, its code for a code block. Empty for any other first block, which stays in the item.
---- @return integer rest The position of the first further block in the item
-function M.objective_text(item)
-  local first = item[1]
-  if first == nil then
-    return pandoc.Inlines({}), 1
-  end
-  if first.t == 'Plain' or first.t == 'Para' then
-    return first.content, 2
-  end
-  if first.t == 'CodeBlock' then
-    return pandoc.Inlines({ pandoc.Code(first.text) }), 2
-  end
-  return pandoc.Inlines({}), 1
-end
-
---- The blocks with a head icon, by class, with the Bootstrap Icons name of
---- the icon of each one, which `icons.lua` draws. The answer has no icon.
---- `M.block_kind` finds all of them but the objectives.
+--- The Bootstrap Icons name of the head icon of each workshop block kind,
+--- which `icons.lua` draws in the deck and in Typst. The answer has no icon.
 --- @type table<string, string>
-M.BLOCKS = {
+M.ICONS = {
   objectives = 'bullseye',
   prerequisites = 'list-check',
   checkpoint = 'flag',
   exercise = 'pencil-square',
 }
-
---- The classes of `M.BLOCKS` other than the objectives, in the order that
---- `M.block_kind` tries them.
---- @type string[]
-local BLOCK_ORDER = { 'prerequisites', 'checkpoint', 'exercise' }
-
---- Answer the class of the first block of `BLOCK_ORDER` that a div has, in the
---- order prerequisites, checkpoint, exercise.
---- @param div pandoc.Div The div
---- @return string|nil The class, or nil when the div is no such block
-function M.block_kind(div)
-  for _, kind in ipairs(BLOCK_ORDER) do
-    if div.classes:includes(kind) then
-      return kind
-    end
-  end
-  return nil
-end
-
---- Read a block of `BLOCK_ORDER`: the `title` attribute, else the label of the
---- kind, and the `duration` attribute.
---- @param div pandoc.Div The div
---- @param kind string The class, an item of `BLOCK_ORDER`
---- @param model table The page model
---- @return { title: string, time: string|nil, blocks: pandoc.Blocks } The block
-function M.block(div, kind, model)
-  return {
-    title = div.attributes.title or model.labels[kind .. '-title'],
-    time = attribute_duration(div, kind, model.labels),
-    blocks = div.content,
-  }
-end
-
---- Read an answer block: a div with the class `answer`, in every mode.
---- The title is the `title` attribute, else the `name` attribute, else the
---- text of a leading heading, which then leaves the body, else nil, and each
---- writer gives its own label. The `name` attribute leaves the div.
---- @param div pandoc.Div The div
---- @param model table The page model
---- @return { title: string|nil, identifier: string, div: pandoc.Div, blocks: pandoc.Blocks }|nil The answer, or nil when the div is not an answer
-function M.answer(div, model)
-  if not div.classes:includes('answer') then
-    return nil
-  end
-  local blocks = div.content
-  local title = div.attributes.title or div.attributes.name
-  div.attributes.name = nil
-  if title == nil and #blocks > 0 and blocks[1].t == 'Header' then
-    title = pandoc.utils.stringify(blocks[1])
-    blocks = pandoc.Blocks({ table.unpack(blocks, 2) })
-  end
-  return {
-    title = not str.is_empty(title) and title or nil,
-    identifier = div.identifier or '',
-    div = div,
-    blocks = blocks,
-  }
-end
-
---- Leave an answer with a `sol-` identifier to Quarto. Quarto turns every
---- div with a `sol-` identifier into its own solution before Atelier sees
---- it, so the div stays a Quarto solution: this drops the `answer` class, so
---- the block pass leaves the div alone, and warns once so the author learns
---- why. It must run in a pass before the block pass, while the slot of the
---- node is still a div. The pass visits each node once, so each warns once.
---- @param proof table The `Proof` node
---- @return table|nil The node without the `answer` class, or nil to keep it
-function M.release_answer_id(proof)
-  local identifier = proof.identifier or ''
-  local div = proof.div
-  if pandoc.utils.type(div) ~= 'Block' or div.t ~= 'Div' or not div.classes:includes('answer') or not identifier:find('^sol%-') then
-    return nil
-  end
-  div.classes = div.classes:filter(function(class)
-    return class ~= 'answer'
-  end)
-  proof.div = div
-  ctx.warn("The answer block with the id '" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
-    ' is a Quarto solution, because Quarto reads every div with a sol- id as one. ' ..
-    'Remove the id to make it an answer, or use .solution for a Quarto cross-reference.'
-  )
-  return proof
-end
-
---- Pandoc can highlight a language when it names the language on the `code`
---- element of a block. A class that only turns on line numbers gives a
---- `sourceCode` class with no language after it.
---- @type table<string, boolean>
-local highlights = {}
-
---- Check that a code element has a class that names a language Pandoc can
---- highlight.
---- @param element pandoc.CodeBlock|pandoc.Code The code block or the inline code
---- @return boolean
-function M.has_highlighted_class(element)
-  for _, class in ipairs(element.classes) do
-    if highlights[class] == nil then
-      local html = pandoc.write(pandoc.Pandoc({ pandoc.CodeBlock('x', { class = class }) }), 'html')
-      highlights[class] = html:find('<code%s+class="sourceCode%s+[^"]') ~= nil
-    end
-    if highlights[class] then
-      return true
-    end
-  end
-  return false
-end
-
---- Read a `.terminal` code block.
---- Each line that starts with `$` and a space loses those two characters, and
---- its number joins `prompts`. A line that is only `$`, with or without
---- spaces after it, becomes one space and is a prompt line too.
---- A command that ends with `\` goes on to the next line. The numbers of these
---- next lines join `continuations`. An indented `$` line is output, as in
---- usage text.
---- A block with no class that Pandoc can highlight cannot show the prompt, so
---- the reader logs a warning and gives nil.
---- @param block pandoc.CodeBlock The code block
---- @return { text: string, prompts: string[], continuations: string[] }|nil The terminal, or nil when the block is not a terminal
-function M.terminal(block)
-  if not block.classes:includes('terminal') then
-    return nil
-  end
-  if not M.has_highlighted_class(block) then
-    ctx.warn('The .terminal block in ' .. (quarto.doc.input_file or '') .. ' has no language class, so it is not highlighted and shows no prompt. ' ..
-      'Add a language class such as `bash`, for example `{.bash .terminal}`.'
-    )
-    return nil
-  end
-  local lines = {}
-  local prompts = {}
-  local continuations = {}
-  local continued = false
-  local number = 0
-  for text_line in (block.text .. '\n'):gmatch('(.-)\n') do
-    local line = text_line
-    number = number + 1
-    local command = true
-    if continued then
-      continuations[#continuations + 1] = tostring(number)
-    elseif line:match('^%$%s*$') then
-      -- A space, not an empty line: the highlighter drops an empty last line.
-      line = ' '
-      prompts[#prompts + 1] = tostring(number)
-    elseif line:sub(1, 2) == '$ ' then
-      line = line:sub(3)
-      prompts[#prompts + 1] = tostring(number)
-    else
-      command = false
-    end
-    continued = command and line:sub(-1) == '\\'
-    lines[#lines + 1] = line
-  end
-  return { text = table.concat(lines, '\n'), prompts = prompts, continuations = continuations }
-end
 
 return M

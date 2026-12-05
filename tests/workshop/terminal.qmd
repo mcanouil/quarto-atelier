@@ -1,0 +1,54 @@
+---
+title: Terminal
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A .terminal block loses its prompts from the text, draws them as decoration, mutes its output lines, and a block with no language warns.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'has no language class, so it shows no prompt'
+          count: 1
+      ensureFileRegexMatches:
+        - ['#shell-1::before \{ content: "\$ "; content: "\$ " / ""; \}', '#shell-3::before', '#shell-2 \{ color: var\(--atelier-terminal-muted\); \}', 'class="sourceCode[^"]* bash terminal kit-terminal kit-dark-surface', 'data-filename="Terminal"']
+        - ['#shell-2::before', '#shell-4 ', '\$ echo', 'data-atelier-prompt']
+    atelier-revealjs:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'has no language class, so it shows no prompt'
+          count: 1
+      ensureFileRegexMatches:
+        - ['#shell-1::before', '#shell-2,\s*#shell-2 span \{ color: var\(--atelier-terminal-muted\); \}', 'kit-terminal']
+        - ['#shell-2::before']
+    atelier-typst:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'has no language class, so it shows no prompt'
+          count: 1
+      ensureTypstFileRegexMatches:
+        - ['let Skylighting = atelier-terminal-skylighting\(Skylighting\); atelier-terminal\(\(1, 3\), \(4,\)\)\[']
+        - ['Tok\("\$ echo']
+---
+
+## Shell
+
+```{.bash #shell .terminal}
+$ echo "hi"
+hi
+$ ls \
+  -la
+```
+
+```{.terminal}
+$ plain
+```

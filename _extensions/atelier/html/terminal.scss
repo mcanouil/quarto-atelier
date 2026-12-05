@@ -100,7 +100,7 @@
     --atelier-code-border: var(--atelier-control-border);
   }
 
-  html div.sourceCode:has(> pre.atelier-terminal) {
+  html div.sourceCode:has(> pre.kit-terminal) {
     --atelier-code-border: var(--atelier-border);
   }
 

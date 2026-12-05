@@ -6,7 +6,7 @@
 --- @brief Give the Typst partials the data of the document.
 --- @description Quarto compiles no Sass for Typst, so this filter reads the
 --- colours from `palette.lua` and writes them, with the fonts of the preset,
---- the labels, the five report switches, the depth of the chapter contents,
+--- the five report switches, the depth of the chapter contents,
 --- the authors of `common/lua/authors.lua`, the corner motif of
 --- `common/lua/motifs.lua` and the logo of `logo.lua`, into the
 --- `atelier-typst-data` metadata. The `typst/data.typ` partial writes that
@@ -35,12 +35,8 @@ local typst_pdfua = loader.common('typst-pdfua')
 local logo = loader.common('logo')
 local authors = loader.common('authors')
 local escape = loader.common('escape')
+local terminal = loader.common('terminal')
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
-
---- Keys of the labels that the partials read, without the `atelier-` prefix.
---- The text comes from the `language` files.
---- @type table<integer, string>
-local LABELS = { 'duration', 'answer-page', 'answers-title' }
 
 --- The Typst report switch of each report switch under
 --- `extensions.atelier`, each `false` by default.
@@ -188,16 +184,6 @@ local function fonts_code(preset)
   return typst_dict(entries)
 end
 
---- The labels of the document language, as a Typst dictionary of strings.
---- @return string
-local function labels_code()
-  local entries = {}
-  for _, key in ipairs(LABELS) do
-    entries[key] = typst_string(ctx.label('atelier-' .. key))
-  end
-  return typst_dict(entries)
-end
-
 --- The corner motif, as a Typst dictionary of its name, shapes, colour,
 --- opacity strength and size ratios. On a light page the motif takes the
 --- accent mark at 85% of its opacities, and on a dark page the accent ink.
@@ -246,7 +232,7 @@ end
 --- @return string
 local function block_icons_code()
   local entries = {}
-  for kind, name in pairs(core.BLOCKS) do
+  for kind, name in pairs(core.ICONS) do
     entries[kind] = typst_string(name)
   end
   return typst_dict(entries)
@@ -352,7 +338,6 @@ local function publish(meta)
       }),
     }),
     '#let atelier-preset-fonts = ' .. fonts_code(preset),
-    '#let atelier-labels = ' .. labels_code(),
     '#let atelier-switches = ' .. switches_code(options),
     '#let atelier-chapter-depth = ' .. tostring(chapters.toc_depth({
       ['chapter-toc-depth'] = options['chapter-toc-depth'] ~= nil and str.stringify(options['chapter-toc-depth']) or nil,
@@ -386,7 +371,7 @@ end
 --- @param code pandoc.Code
 --- @return pandoc.RawInline|pandoc.Inlines
 local function inline_code(code)
-  if core.has_highlighted_class(code) then
+  if terminal.highlighted(code) then
     return pandoc.Inlines({ pandoc.RawInline('typst', '#atelier-inline-box['), code, pandoc.RawInline('typst', ']') })
   end
   return pandoc.RawInline('typst', '#atelier-inline-code(' .. typst_string(code.text) .. ')')

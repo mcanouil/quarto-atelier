@@ -30,11 +30,13 @@ $toc.typ()$
 
 $closing.typ()$
 
+$workshop.typ()$
+
 $data.typ()$
 
 $styles.typ()$
 
-$workshop.typ()$
+$workshop-theme.typ()$
 
 #let atelier-body-font = state("atelier-body-font", ())
 
@@ -180,7 +182,7 @@ $workshop.typ()$
       date: meta.labels.published,
       modified: meta.labels.modified,
       doi: meta.labels.doi,
-      duration: atelier-labels.at("duration"),
+      duration: kit-label("kit-ws-duration"),
     ),
     radius: atelier-radius,
     frame: atelier-frame-width,
@@ -204,7 +206,8 @@ $workshop.typ()$
     if switches.contents { pagebreak() }
   }
   body
-  atelier-citation-section()
+  kit-citation-section()
+  context if kit-citation-data.final() != none { kit-chapter-end() }
   if switches.closing {
     pagebreak(weak: true)
     kit-page-surface("closing", footer: rights-footer)

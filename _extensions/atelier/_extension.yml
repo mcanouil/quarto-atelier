@@ -130,6 +130,7 @@ contributes:
           - common/scss/content.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
+          - common/scss/workshop.scss
           - html/chrome.scss
           - html/presets.scss
           - brand
@@ -149,6 +150,7 @@ contributes:
           - common/scss/content.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
+          - common/scss/workshop.scss
           - html/chrome.scss
           - html/dark.scss
           - html/presets.scss
@@ -209,7 +211,6 @@ contributes:
         - file: html/scripts/reading-bar.html
         - file: html/scripts/course.html
         - file: html/scripts/announcement.html
-        - file: html/scripts/terminal-lines.html
         - file: html/scripts/listings.html
         - file: html/scripts/table-scroll.html
     typst:
@@ -243,9 +244,10 @@ contributes:
         - common/typst/title.typ
         - common/typst/toc.typ
         - common/typst/closing.typ
+        - common/typst/workshop.typ
         - typst/data.typ
         - typst/styles.typ
-        - typst/workshop.typ
+        - typst/workshop-theme.typ
         - typst/typst-template.typ
         - typst/typst-show.typ
     revealjs:
@@ -263,6 +265,7 @@ contributes:
         - common/scss/mixins.scss
         - common/scss/a11y.scss
         - common/scss/deck.scss
+        - common/scss/workshop.scss
         - revealjs/deck.scss
       template-partials:
         - common/revealjs/title-slide.html

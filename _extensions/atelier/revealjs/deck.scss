@@ -581,32 +581,37 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 }
 
 @media (forced-colors: active) {
-  .reveal .slides .atelier-block-head .bi,
+  .reveal .slides .kit-ws-head .bi,
   .reveal .slides div.callout.callout .callout-icon::before {
     background: CanvasText;
   }
 }
 
-.reveal .slides :is(.atelier-prerequisites, .atelier-objectives, .atelier-checkpoint, .atelier-exercise, .atelier-answer) {
+// The common workshop blocks of `common/scss/workshop.scss`, in the Atelier
+// look, as in HTML.
+.reveal .slides .kit-ws {
   margin: var(--r-block-margin) 0;
   overflow: hidden;
   border: 1px solid var(--atelier-border);
   border-radius: var(--atelier-block-radius);
+  background-color: transparent;
+  color: inherit;
   font-size: 0.8em;
 }
 
-.reveal .slides .atelier-block-head {
-  display: flex;
-  align-items: center;
+.reveal .slides .kit-ws-head {
   gap: 0.6em;
   margin: 0;
   padding: 0.4em 0.8em;
+  border-bottom: 0;
+  background-color: transparent;
+  color: inherit;
   font-weight: 650;
 }
 
 // A deck loads no Bootstrap Icons font, so the icons of the HTML block heads
 // are masks in the colour of the head.
-.reveal .slides .atelier-block-head .bi {
+.reveal .slides .kit-ws-head .bi {
   flex: none;
   width: 1em;
   height: 1em;
@@ -616,10 +621,13 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   mask-size: contain;
 }
 
-.reveal .slides .atelier-block-time {
+.reveal .slides .kit-ws-answer .kit-ws-mark {
+  display: none;
+}
+
+.reveal .slides .kit-ws-time {
   margin-left: auto;
   padding: 0.2em 0.5em;
-  border: 1px solid currentcolor;
   border-radius: 99px;
   font-family: var(--atelier-font-monospace, var(--r-code-font));
   font-size: 0.8em;
@@ -627,56 +635,67 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   line-height: 1;
 }
 
-.reveal .slides .atelier-block-body {
+.reveal .slides .kit-ws-body {
   padding: 0.5em 0.8em;
 }
 
-.reveal .slides .atelier-block-body > :first-child {
+.reveal .slides .kit-ws-body > :first-child {
   margin-top: 0;
 }
 
-.reveal .slides .atelier-block-body > :last-child {
+.reveal .slides .kit-ws-body > :last-child {
   margin-bottom: 0;
 }
 
-.reveal .slides .atelier-objectives > .atelier-block-head {
+.reveal .slides .kit-ws-objectives > .kit-ws-head {
   background: var(--atelier-accent-soft);
   color: var(--atelier-accent-ink);
 }
 
-.reveal .slides .atelier-objectives ul {
-  list-style: none;
+.reveal .slides .kit-ws-objectives ul {
   margin-left: 0;
 }
 
-.reveal .slides .atelier-objectives .atelier-box {
+// The deck draws the box of an objective as a ballot box glyph, with an
+// empty alternative text.
+.reveal .slides .kit-ws-objectives .kit-ws-box {
+  width: auto;
+  height: auto;
+  margin-inline-end: 0.25em;
+  border: 0;
   color: var(--atelier-accent-text);
+  vertical-align: baseline;
+
+  &::before {
+    content: "\2610";
+    content: "\2610" / "";
+  }
 }
 
-.reveal .slides .atelier-exercise > .atelier-block-head {
+.reveal .slides .kit-ws-exercise > .kit-ws-head {
   background: var(--atelier-workshop-bar-bg);
   color: var(--atelier-workshop-bar-fg);
 }
 
-.reveal .slides .atelier-prerequisites > .atelier-block-head {
+.reveal .slides .kit-ws-prerequisites > .kit-ws-head {
   background: var(--atelier-surface-strong);
   color: var(--atelier-fg);
 }
 
-.reveal .slides .atelier-checkpoint {
+.reveal .slides .kit-ws-checkpoint {
   border-left: var(--atelier-checkpoint-bar) solid var(--atelier-callout-tip-border);
 }
 
-.reveal .slides .atelier-checkpoint > .atelier-block-head {
+.reveal .slides .kit-ws-checkpoint > .kit-ws-head {
   color: var(--atelier-callout-tip-ink);
 }
 
-.reveal .slides .atelier-answer {
+.reveal .slides .kit-ws-answer {
   border-style: dashed;
   border-color: var(--atelier-control-border);
 }
 
-.reveal .slides .atelier-answer > .atelier-block-head {
+.reveal .slides .kit-ws-answer > .kit-ws-head {
   color: var(--atelier-accent-ink);
 }
 
@@ -722,7 +741,7 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   margin: 0;
 }
 
-.reveal .slides .code-with-filename:has(pre.atelier-terminal) {
+.reveal .slides .code-with-filename:has(pre.kit-terminal) {
   --code-window-bg: var(--atelier-terminal-bg);
   --code-window-title-bg: var(--atelier-terminal-bg);
 
@@ -730,17 +749,17 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   color: var(--atelier-terminal-fg);
 }
 
-.reveal .slides .code-with-filename:has(pre.atelier-terminal) .code-with-filename-file {
+.reveal .slides .code-with-filename:has(pre.kit-terminal) .code-with-filename-file {
   border-bottom-color: var(--atelier-terminal-border);
 }
 
-.reveal .slides .code-with-filename:has(pre.atelier-terminal) .code-with-filename-file pre {
+.reveal .slides .code-with-filename:has(pre.kit-terminal) .code-with-filename-file pre {
   color: var(--atelier-terminal-muted);
 }
 
 // The dots are background paint on an empty box, so they have no text for
 // assistive technology.
-.reveal .slides .code-with-filename:has(pre.atelier-terminal) .code-with-filename-file {
+.reveal .slides .code-with-filename:has(pre.kit-terminal) .code-with-filename-file {
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -756,13 +775,17 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   }
 }
 
-.reveal .slides div.sourceCode:has(> pre.atelier-terminal),
-.reveal .slides pre.atelier-terminal {
+.reveal .slides div.sourceCode:has(> pre.kit-terminal),
+.reveal .slides pre.kit-terminal {
   border-color: var(--atelier-terminal-border);
   background-color: var(--atelier-terminal-bg);
   color: var(--atelier-terminal-fg);
 }
 
-.reveal .slides pre.atelier-terminal code > span > a::before {
+.reveal .slides pre.kit-terminal code > span > a::before {
   color: var(--atelier-terminal-muted);
+}
+
+.reveal .slides pre.kit-terminal code > span::before {
+  color: var(--atelier-terminal-prompt);
 }
