@@ -412,7 +412,7 @@ local function duration(meta)
     return nil
   end
   return {
-    label = pandoc.utils.stringify(meta['atelier-duration-label'] or ''),
+    label = atelier.ctx.label('kit-ws-duration'),
     value = pandoc.utils.stringify(meta['atelier-duration']),
   }
 end

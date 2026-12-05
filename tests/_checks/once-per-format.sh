@@ -117,7 +117,7 @@ atelier-html | atelier-revealjs)
 		rules="$(occurrences "${theme}" '.reveal .slide-background.kit-ground{')"
 		require "${format}: common deck rules" "${rules}"
 		report "${format}: common deck rules once" "$(awk '$1 > 1' <<<"${rules}")"
-		rules="$({ grep -oF '@keyframes kit-ws-reveal' "${theme}" || true; } | wc -l | tr -d ' ')"
+		rules="$(occurrences "${theme}" '@keyframes kit-ws-reveal')"
 		require "${format}: common workshop rules" "${rules}"
 		report "${format}: common workshop rules once" "$(awk '$1 > 1' <<<"${rules}")"
 	else
@@ -127,7 +127,7 @@ atelier-html | atelier-revealjs)
 		require "${format}: compiled themes" "$(grep -c . <<<"${sheets}" || true)"
 		while IFS= read -r sheet; do
 			[[ -n "${sheet}" ]] || continue
-			found="$({ grep -oF '@keyframes kit-ws-reveal' "$(dirname "${output}")/${sheet}" || true; } | wc -l | tr -d ' ')"
+			found="$(occurrences "$(dirname "${output}")/${sheet}" '@keyframes kit-ws-reveal')"
 			require "${format}: common workshop rules in $(basename "${sheet}")" "${found}"
 			report "${format}: common workshop rules once in $(basename "${sheet}")" "$(awk '$1 > 1' <<<"${found}")"
 		done <<<"${sheets}"

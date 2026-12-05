@@ -36,6 +36,20 @@ local function labels()
   return common_labels
 end
 
+--- Answer the output format family.
+--- In Quarto, `is_format('html')` is true for Reveal.js too.
+--- @return 'revealjs'|'html'|'typst'|nil
+function M.output_format()
+  if quarto.doc.is_format('revealjs') then
+    return 'revealjs'
+  elseif quarto.doc.is_format('html') then
+    return 'html'
+  elseif quarto.doc.is_format('typst') then
+    return 'typst'
+  end
+  return nil
+end
+
 --- @type KitContext The context of Atelier.
 M.ctx = loader.common('context').new({
   name = 'atelier',

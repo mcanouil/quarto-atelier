@@ -25,7 +25,6 @@ function M.publish(meta, model)
   core.apply_title_labels(meta, model.labels)
   if model.duration ~= nil then
     meta['atelier-duration'] = pandoc.MetaInlines(pandoc.Inlines(workshop.format_duration(model.duration, kit.ctx)))
-    meta['atelier-duration-label'] = pandoc.MetaInlines(pandoc.Inlines(kit.ctx.label('kit-ws-duration')))
   end
   return meta
 end

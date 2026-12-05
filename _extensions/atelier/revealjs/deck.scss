@@ -653,7 +653,6 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 }
 
 .reveal .slides .kit-ws-objectives ul {
-  list-style: none;
   margin-left: 0;
 }
 
@@ -671,11 +670,6 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
     content: "\2610";
     content: "\2610" / "";
   }
-}
-
-.reveal .slides .kit-ws-exercise {
-  border-color: var(--atelier-border);
-  background-color: transparent;
 }
 
 .reveal .slides .kit-ws-exercise > .kit-ws-head {

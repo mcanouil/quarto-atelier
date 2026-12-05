@@ -61,6 +61,29 @@ local TOKEN_FUNCTIONS = {
   er = 'ErrorTok',
 }
 
+--- Pandoc can highlight a language when it names the language on the `code`
+--- element of a block. A class that only turns on line numbers gives a
+--- `sourceCode` class with no language after it.
+--- @type table<string, boolean>
+local highlights = {}
+
+--- Check that a code element has a class that names a language Pandoc can
+--- highlight.
+--- @param element pandoc.CodeBlock|pandoc.Code The code block or the inline code
+--- @return boolean
+local function has_highlighted_class(element)
+  for _, class in ipairs(element.classes) do
+    if highlights[class] == nil then
+      local html = pandoc.write(pandoc.Pandoc({ pandoc.CodeBlock('x', { class = class }) }), 'html')
+      highlights[class] = html:find('<code%s+class="sourceCode%s+[^"]') ~= nil
+    end
+    if highlights[class] then
+      return true
+    end
+  end
+  return false
+end
+
 local typst_string = escape.typst_string
 
 --- A Typst dictionary of `name: value` entries, sorted by name.
@@ -370,7 +393,7 @@ end
 --- @param code pandoc.Code
 --- @return pandoc.RawInline|pandoc.Inlines
 local function inline_code(code)
-  if core.has_highlighted_class(code) then
+  if has_highlighted_class(code) then
     return pandoc.Inlines({ pandoc.RawInline('typst', '#atelier-inline-box['), code, pandoc.RawInline('typst', ']') })
   end
   return pandoc.RawInline('typst', '#atelier-inline-code(' .. typst_string(code.text) .. ')')

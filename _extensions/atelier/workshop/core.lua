@@ -506,27 +506,4 @@ M.ICONS = {
   exercise = 'pencil-square',
 }
 
---- Pandoc can highlight a language when it names the language on the `code`
---- element of a block. A class that only turns on line numbers gives a
---- `sourceCode` class with no language after it.
---- @type table<string, boolean>
-local highlights = {}
-
---- Check that a code element has a class that names a language Pandoc can
---- highlight.
---- @param element pandoc.CodeBlock|pandoc.Code The code block or the inline code
---- @return boolean
-function M.has_highlighted_class(element)
-  for _, class in ipairs(element.classes) do
-    if highlights[class] == nil then
-      local html = pandoc.write(pandoc.Pandoc({ pandoc.CodeBlock('x', { class = class }) }), 'html')
-      highlights[class] = html:find('<code%s+class="sourceCode%s+[^"]') ~= nil
-    end
-    if highlights[class] then
-      return true
-    end
-  end
-  return false
-end
-
 return M

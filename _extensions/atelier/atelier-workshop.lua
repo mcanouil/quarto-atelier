@@ -23,6 +23,7 @@ local kit = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = kit.ctx
 local workshop = kit.loader.common('workshop')
 local terminal = kit.loader.common('terminal')
+local escape = kit.loader.common('escape')
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local html = require(quarto.utils.resolve_path('workshop/html.lua'):gsub('%.lua$', ''))
 local typst = require(quarto.utils.resolve_path('workshop/typst.lua'):gsub('%.lua$', ''))
@@ -34,32 +35,24 @@ local TYPST_THEME = 'atelier-ws-theme'
 --- @type table<string, table> Writer of the page data of each format.
 local WRITERS = { html = html, revealjs = revealjs, typst = typst }
 
---- Answer the output format of the workshop blocks.
---- In Quarto, `is_format('html')` is true for Reveal.js too.
---- @return 'html'|'revealjs'|'typst'|nil
-local function output_format()
-  if quarto.doc.is_format('revealjs') then
-    return 'revealjs'
-  elseif quarto.doc.is_format('html') then
-    return 'html'
-  elseif quarto.doc.is_format('typst') then
-    return 'typst'
-  end
-  return nil
-end
-
 --- @type table|nil The page model that the later passes read.
 local model = nil
 
+--- @type 'html'|'revealjs'|'typst'|nil The output format, set by the Meta pass.
+local format = nil
+
 --- @type integer Number of terminal blocks so far.
 local terminals = 0
+
+--- @type string[] Style of the terminal blocks, written once in the head.
+local terminal_css = {}
 
 --- Read the page model, then let the writer of the format publish the page.
 --- @param meta table The document metadata
 --- @return table|nil The changed metadata, or nil
 local function publish(meta)
   model = core.page(meta)
-  local format = output_format()
+  format = kit.output_format()
   if format == nil then
     return nil
   end
@@ -83,9 +76,10 @@ end
 --- @return string CSS, empty when no line is output
 local function output_css(identifier, lines, tokens)
   local selectors = {}
+  local prefix = '#' .. terminal.css_identifier(identifier) .. '-'
   for number, line in ipairs(lines) do
     if line.kind == 'output' then
-      local id = '#' .. terminal.css_identifier(identifier) .. '-' .. number
+      local id = prefix .. number
       selectors[#selectors + 1] = id
       if tokens then
         selectors[#selectors + 1] = id .. ' span'
@@ -114,13 +108,10 @@ local function typst_terminal(block, lines)
       continuations[#continuations + 1] = number
     end
   end
-  local function array(numbers)
-    return '(' .. table.concat(numbers, ', ') .. (#numbers == 1 and ',' or '') .. ')'
-  end
   block.text = terminal.text(lines)
   return pandoc.Blocks({
     pandoc.RawBlock('typst', '#{ let Skylighting = atelier-terminal-skylighting(Skylighting); atelier-terminal('
-      .. array(prompts) .. ', ' .. array(continuations) .. ')['),
+      .. escape.typst_literal(prompts) .. ', ' .. escape.typst_literal(continuations) .. ')['),
     block,
     pandoc.RawBlock('typst', ']}'),
   })
@@ -132,7 +123,6 @@ end
 --- @param block pandoc.CodeBlock
 --- @return pandoc.Block|pandoc.Blocks|nil
 local function code_block(block)
-  local format = output_format()
   if format == nil then
     return nil
   end
@@ -149,43 +139,34 @@ local function code_block(block)
   end
   terminals = terminals + 1
   local result = terminal[format](lines, { block = block, index = terminals, label = label })
-  local css = result.css
-  local muted = output_css(result.block.identifier, lines, format == 'revealjs')
-  if muted ~= '' then
-    css = css ~= '' and (css .. '\n' .. muted) or muted
-  end
-  if css ~= '' then
-    quarto.doc.include_text('in-header', '<style>\n' .. css .. '\n</style>')
+  for _, css in ipairs({ result.css, output_css(result.block.identifier, lines, format == 'revealjs') }) do
+    if css ~= '' then
+      terminal_css[#terminal_css + 1] = css
+    end
   end
   return result.block
 end
 
---- Answer the title of an answer from a heading at its start, when it has no
---- `title` or `name`: the heading leaves the body and becomes the `title`.
+--- Prepare a workshop block: an answer that starts with a heading takes it
+--- as its `title`, when it has no `title` or `name`, and in Typst the
+--- level-1 headings of the block are nested, because each Typst block is a
+--- content block of its parent.
 --- @param div pandoc.Div
 --- @return pandoc.Div|nil
-local function answer_title(div)
-  if workshop.block_kind(div.classes) ~= 'answer' then
+local function prepare_block(div)
+  local kind = workshop.block_kind(div.classes)
+  if kind == nil then
     return nil
   end
   local first = div.content[1]
-  if (div.attributes.title or '') ~= '' or (div.attributes.name or '') ~= '' or first == nil or first.t ~= 'Header' then
-    return nil
+  if kind == 'answer' and (div.attributes.title or '') == '' and (div.attributes.name or '') == ''
+    and first ~= nil and first.t == 'Header' then
+    div.attributes.title = pandoc.utils.stringify(first)
+    div.content:remove(1)
   end
-  div.attributes.title = pandoc.utils.stringify(first)
-  div.content:remove(1)
-  return div
-end
-
---- Mark the level-1 headings of the workshop blocks as nested, because each
---- Typst block is a content block of its parent.
---- @param div pandoc.Div
---- @return pandoc.Div|nil
-local function nest_headings(div)
-  if workshop.block_kind(div.classes) == nil then
-    return nil
+  if format == 'typst' then
+    div.content = typst.mark_nested(div.content)
   end
-  div.content = typst.mark_nested(div.content)
   return div
 end
 
@@ -193,27 +174,22 @@ end
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function document(doc)
-  local format = output_format()
   if format == nil then
     return nil
   end
+  if #terminal_css > 0 then
+    quarto.doc.include_text('in-header', '<style>\n' .. table.concat(terminal_css, '\n') .. '\n</style>')
+  end
   local options = model.options
   local mode = workshop.answers_mode({ answers = options.answers and pandoc.utils.stringify(options.answers) }, format, ctx)
-  local duration = nil
-  if model.mode == core.MODE_WORKSHOP and model.duration ~= nil then
-    duration = workshop.format_duration(model.duration, ctx)
-  end
+  local duration = model.duration and workshop.format_duration(model.duration, ctx)
   local writer = workshop.writer(format, {
     icons = format ~= 'typst' and core.ICONS or nil,
     theme = format == 'typst' and TYPST_THEME or nil,
     duration = duration,
     mode = mode,
   }, ctx)
-  local blocks = doc.blocks:walk({ Div = answer_title })
-  if format == 'typst' then
-    blocks = blocks:walk({ Div = nest_headings })
-  end
-  blocks = workshop.number_exercises(blocks)
+  local blocks = workshop.number_exercises(doc.blocks:walk({ Div = prepare_block }))
   blocks = workshop.resolve_answer_refs(blocks, { mode = mode }, ctx)
   doc.blocks = writer.blocks(blocks)
   local answers = writer.finish()
