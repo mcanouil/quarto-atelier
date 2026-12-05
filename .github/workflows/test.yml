@@ -27,3 +27,6 @@ jobs:
       # The extension requires Quarto 1.12.1, which is only on the pre-release
       # channel until Quarto 1.12 is released.
       quarto-channels: '["pre-release"]'
+      # The Typst format sets `pdf-standard: ua-1`, so Quarto checks each PDF
+      # with veraPDF.
+      quarto-tools: verapdf
