@@ -1,0 +1,24 @@
+---
+title: Contrast lift in a dark deck
+format: atelier-revealjs
+brand-mode: dark
+brand:
+  color:
+    link: "#cccccc"
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: quarto
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A dark deck reports only the lifts of the schemes that it paints, so a colour that fails only in the light scheme gives no warning.
+        warnings: exhaustive
+    atelier-revealjs:
+      noErrors: true
+---
+
+## A slide
+
+A paragraph with a link to [the Quarto website](https://quarto.org).

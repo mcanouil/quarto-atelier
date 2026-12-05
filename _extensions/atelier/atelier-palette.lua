@@ -45,7 +45,7 @@ local function deliver(meta)
     tokens[scheme], lifted[scheme] = palette.kit(scheme)
   end
   local scheme = palette.document_scheme(meta)
-  if quarto.doc.is_format('typst') then
+  if quarto.doc.is_format('typst') or (quarto.doc.is_format('revealjs') and scheme == 'dark') then
     kit.report(lifted[scheme], ctx)
   else
     if palette.painted_scheme('light') == 'light' then
