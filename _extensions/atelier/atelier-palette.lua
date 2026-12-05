@@ -60,8 +60,9 @@ local function deliver(meta)
       typst_tokens[token] = value:sub(2)
     end
     meta['kit-tokens'] = typst_tokens
-    meta['kit-scheme'] = palette.painted_scheme(scheme)
-    meta['kit-preset'] = palette.preset(palette.painted_scheme(scheme))
+    local painted = palette.painted_scheme(scheme)
+    meta['kit-scheme'] = painted
+    meta['kit-preset'] = palette.preset(painted)
   end
   return meta
 end

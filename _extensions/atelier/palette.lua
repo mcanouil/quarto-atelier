@@ -756,16 +756,21 @@ local function brand_variables(scheme)
   return values
 end
 
+local preset_dark = {}
+
 --- The scheme whose bundle paints the page: a preset that pins the page dark
 --- paints both schemes with the dark bundle.
 --- @param scheme string The colour scheme, `light` or `dark`
 --- @return string
 function M.painted_scheme(scheme)
   local preset = M.preset(scheme)
-  if preset ~= 'default' and PRESETS[preset] and presets.read(preset, ctx).scheme == 'dark' then
-    return 'dark'
+  if preset == 'default' or not PRESETS[preset] then
+    return scheme
   end
-  return scheme
+  if preset_dark[preset] == nil then
+    preset_dark[preset] = presets.read(preset, ctx).scheme == 'dark'
+  end
+  return preset_dark[preset] and 'dark' or scheme
 end
 
 --- The colour of a brand variable as `#rrggbb`, or nil when the brand does
