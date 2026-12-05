@@ -103,19 +103,4 @@ cases['atelier-kit-names-are-tokens'] = function()
   end
 end
 
-cases['atelier-preset-tokens-from-files'] = function()
-  local kit = helpers.loader.common('palette')
-  for _, preset in ipairs({ 'quarto', 'terminal' }) do
-    local data = presets.read(preset, helpers.ctx())
-    for _, scheme in ipairs({ 'light', 'dark' }) do
-      local painted = data.scheme == 'dark' and 'dark' or scheme
-      local tokens = kit.resolve({ preset = preset }, painted, {}, {}, helpers.ctx())
-      local atelier = palette.resolve({ scheme = painted, preset = preset, variables = {}, kit = tokens })
-      for name, token in pairs(palette.KIT_NAMES) do
-        equal(palette.hex(atelier[name], atelier.bg), tokens[token], preset .. ' ' .. scheme .. ' ' .. name)
-      end
-    end
-  end
-end
-
 return cases

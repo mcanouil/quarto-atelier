@@ -44,12 +44,16 @@ local function deliver(meta)
   for _, scheme in ipairs({ 'light', 'dark' }) do
     tokens[scheme], lifted[scheme] = palette.kit(scheme)
   end
-  if palette.painted_scheme('light') == 'light' then
-    kit.report(lifted.light, ctx)
-  end
-  kit.report(lifted.dark, ctx)
-
   local scheme = palette.document_scheme(meta)
+  if quarto.doc.is_format('typst') then
+    kit.report(lifted[scheme], ctx)
+  else
+    if palette.painted_scheme('light') == 'light' then
+      kit.report(lifted.light, ctx)
+    end
+    kit.report(lifted.dark, ctx)
+  end
+
   if quarto.doc.is_format('revealjs') then
     add_tokens(kit.css(tokens[scheme], tokens.dark, DECK))
   elseif quarto.doc.is_format('html') then
