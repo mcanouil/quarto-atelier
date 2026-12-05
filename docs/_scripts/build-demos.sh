@@ -172,7 +172,15 @@ EOF
 		return 1
 	}
 	printf '[demos] Building %s from templates/%s\n' "${id}" "${template}"
-	if ! quarto render "${site}" --profile "${profiles}" \
+	# The post-render hook of the docs site runs this script with the
+	# QUARTO_PROJECT_* variables of the docs project. Unset them, so the demo
+	# render resolves its own project. Other QUARTO_* variables are kept.
+	local name
+	local env_args=()
+	for name in $(compgen -e); do
+		[[ "${name}" == QUARTO_PROJECT_* ]] && env_args+=(-u "${name}")
+	done
+	if ! env ${env_args[@]+"${env_args[@]}"} quarto render "${site}" --profile "${profiles}" \
 		--output-dir "${output_dir}/demos/${id}" >"${work_dir}/${id}.log" 2>&1; then
 		cat "${work_dir}/${id}.log" >&2
 		printf '[demos] %s failed\n' "${id}" >&2
