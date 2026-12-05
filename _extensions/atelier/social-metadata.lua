@@ -15,9 +15,10 @@
 
 local EXTENSION_NAME = 'atelier'
 
-local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local ctx = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', '')).ctx
-local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local ctx = atelier.ctx
+local str = atelier.loader.vendor('string')
+local meta_mod = atelier.loader.vendor('metadata')
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
 --- Link tags built from the configured paths, in head order.

@@ -80,11 +80,15 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
 // file repeats them for the compile-time colours; `palette.KIT_NAMES` tokens
 // take the `--kit-*` tokens at run time. A unit test compares the two.
 @if $atelier-preset == quarto {
+  @if $_atelier-brand-primary {
+    $link-color: $primary !default;
+    $atelier-chrome-dark-accent: $primary !default;
+  }
   @if $atelier-scheme == dark {
     $body-bg: #0f1b2a !default !global;
     $body-color: #dbe6f0 !default !global;
     $primary: #47709a !default !global;
-    $link-color: if($_atelier-brand-primary, $primary, #74aadb) !default;
+    $link-color: #74aadb !default;
     @if not atelier-meta.variable-exists(secondary) {
       $atelier-text-muted: #9fb0c2 !default;
     }
@@ -109,7 +113,7 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
     $body-bg: #eef4fa !default !global;
     $body-color: #1f2a36 !default !global;
     $primary: #47709a !default !global;
-    $link-color: if($_atelier-brand-primary, $primary, #406993) !default;
+    $link-color: #406993 !default;
     @if not atelier-meta.variable-exists(secondary) {
       $atelier-text-muted: #55626f !default;
     }
@@ -133,7 +137,7 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
   }
   $atelier-code-ink: $body-color !default;
   $atelier-chrome: dark !default;
-  $atelier-chrome-dark-accent: if($_atelier-brand-primary, $primary, #cfe3f5) !default;
+  $atelier-chrome-dark-accent: #cfe3f5 !default;
   $atelier-chrome-accent-soft-alpha: 0.12 !default;
 
   $font-family-sans-serif: "Atkinson Hyperlegible Next", sans-serif !default;
@@ -144,12 +148,16 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
 }
 
 @if $atelier-preset == terminal {
+  @if $_atelier-brand-primary {
+    $link-color: $primary !default;
+    $atelier-chrome-dark-accent: $primary !default;
+  }
   $_terminal-font: "JetBrains Mono", monospace;
 
   $body-bg: #101216 !default !global;
   $body-color: #d8dee9 !default !global;
   $primary: #3fa34d !default !global;
-  $link-color: if($_atelier-brand-primary, $primary, #6cb6ff) !default;
+  $link-color: #6cb6ff !default;
   @if not atelier-meta.variable-exists(secondary) {
     $atelier-text-muted: #a3acb9 !default;
   }
@@ -157,7 +165,7 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
   $atelier-chrome-bg: #101216 !default;
   $atelier-chrome-fg: #ffffff !default;
   $atelier-chrome: dark !default;
-  $atelier-chrome-dark-accent: if($_atelier-brand-primary, $primary, #7ee08a) !default;
+  $atelier-chrome-dark-accent: #7ee08a !default;
   $atelier-terminal-bg: #16191e !default;
   $atelier-terminal-prompt: #7ee08a !default;
 

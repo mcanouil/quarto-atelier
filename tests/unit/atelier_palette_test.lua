@@ -26,16 +26,12 @@ local function read(path)
 end
 
 --- Answer the Sass assignments of one block of `html/presets.scss`, by
---- variable. A value that follows the brand primary colour gives its preset
---- colour.
+--- variable.
 --- @param block string Sass source
 --- @return table<string, string>
 local function assignments(block)
   local values = {}
   for name, value in block:gmatch('%$([%w-]+):%s*(#%x+)%s*!default') do
-    values[name] = value
-  end
-  for name, value in block:gmatch('%$([%w-]+):%s*if%(%$_atelier%-brand%-primary, %$primary, (#%x+)%)%s*!default') do
     values[name] = value
   end
   return values

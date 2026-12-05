@@ -635,6 +635,10 @@ html .code-with-filename:has(pre.kit-terminal) {
         14px 0 0 var(--atelier-terminal-dot),
         28px 0 0 var(--atelier-terminal-dot);
     }
+
+    .kit-code-language {
+      color: inherit;
+    }
   }
 
   // Code Window sets the label of a generated name in small caps. Its

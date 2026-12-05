@@ -20,10 +20,10 @@
 --- `common/lua/chapters.lua`, and writes inline code with no language with
 --- the Atelier code colours.
 
-local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
 local loader = atelier.loader
+local str = loader.vendor('string')
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local kit = loader.common('palette')

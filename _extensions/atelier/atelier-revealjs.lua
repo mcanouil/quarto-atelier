@@ -53,30 +53,6 @@ local THEME_PROPERTIES = {
   ['--a11y-accent'] = 'focus',
 }
 
---- The scope of the deck tokens and of the dark slide tokens.
---- `:root:root` wins over the `:root` rules of the theme and of the plugins,
---- whatever the order.
---- @type string
-local ROOT_SCOPE = ':root:root'
-
---- @type string
-local DARK_SCOPE = '.reveal .slides section.dark'
-
---- The page of a PDF export that holds a slide that matches a selector.
---- @param slide string The selector of the slide, after `section`
---- @return string
-local function print_page(slide)
-  return 'html.print-pdf .reveal .pdf-page:has(> section' .. slide .. ')'
-end
-
---- The frame around the deck on a dark slide: Reveal.js puts the
---- `data-state` of the current slide on the viewport. In a PDF export, the
---- frame is the footer and the slide number of each page.
---- @type string
-local DARK_FRAME_SCOPE = '.' .. deck_base.DARK_STATE
-  .. ' .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
-  .. print_page('.dark') .. ' > :is(.footer, .slide-number)'
-
 --- The `data-state` of a section slide that is not dark: the frame takes
 --- the colours of the section surface.
 --- @type string
@@ -230,7 +206,8 @@ end
 --- so the colours are written as they resolve, not as the tokens of a slide.
 --- A section slide also gets the mask and the size of the float of
 --- `revealjs/deck.scss`, which keeps its text clear of the motif.
---- The size selectors name `.backgrounds`, so they win over the default
+--- The size selectors name `.backgrounds`, or the page of a PDF export,
+--- where Reveal.js moves the background, so they win over the default
 --- sizes of `common/scss/deck.scss`.
 --- @param scheme string The scheme of the deck
 --- @param tokens table<string, table> The tokens of the deck
@@ -241,7 +218,7 @@ local function motif_rules(scheme, tokens, dark)
   local motif = '.' .. deck_base.MOTIF_CLASS
   local section = '.' .. deck_base.SECTION_CLASS
   local background = '.reveal .slide-background' .. motif
-  local sized = '.reveal .backgrounds .slide-background' .. motif
+  local sized = ':is(.reveal .backgrounds, html.print-pdf .reveal .pdf-page) .slide-background' .. motif
   local slide = '.reveal .slides section' .. section .. motif
   local lines = {
     background .. ', ' .. slide .. ' {',
@@ -316,7 +293,7 @@ local function logo_rules(page_dark, section_dark)
   local state = function(name, slide)
     return {
       'html:not(.print-pdf) .' .. name .. ' .reveal',
-      print_page(slide),
+      atelier.deck_print_page(slide),
     }
   end
   if not page_dark then
@@ -347,7 +324,7 @@ end
 --- @param buttons integer The number of buttons at the left of the bottom row
 --- @return string
 local function deck_style(scheme, tokens, dark, state, buttons)
-  local lines = { '<style id="atelier-deck-tokens">', ROOT_SCOPE .. ' {' }
+  local lines = { '<style id="atelier-deck-tokens">', atelier.DECK_SCOPES.light .. ' {' }
   lines[#lines + 1] = '  --atelier-row-buttons: ' .. buttons .. ';'
   local geometry = palette.geometry(palette.preset(palette.painted_scheme(scheme)))
   lines[#lines + 1] = string.format('  --atelier-block-radius: %gpx;', geometry['block-radius'])
@@ -359,7 +336,7 @@ local function deck_style(scheme, tokens, dark, state, buttons)
     lines[#lines + 1] = line
   end
   lines[#lines + 1] = '}'
-  lines[#lines + 1] = DARK_SCOPE .. ',\n' .. DARK_FRAME_SCOPE .. ' {'
+  lines[#lines + 1] = atelier.DECK_SCOPES.dark_all .. ' {'
   for _, line in ipairs(token_declarations(dark)) do
     lines[#lines + 1] = line
   end
@@ -370,7 +347,7 @@ local function deck_style(scheme, tokens, dark, state, buttons)
   for _, rule in ipairs(scheme_highlighting('.reveal .slides', scheme, tokens)) do
     lines[#lines + 1] = rule
   end
-  for _, rule in ipairs(scheme_highlighting(DARK_SCOPE, 'dark', dark)) do
+  for _, rule in ipairs(scheme_highlighting(atelier.DECK_SCOPES.dark, 'dark', dark)) do
     lines[#lines + 1] = rule
   end
   for _, line in ipairs(motif_rules(scheme, tokens, dark)) do
@@ -542,7 +519,9 @@ end
 --- Fill the footer that Quarto adds to the deck, and the footer of a slide,
 --- with the three slots in one row. The footer of the author takes the
 --- centre slot, and the left and the centre slot show their full text as a
---- tooltip.
+--- tooltip. The text of these slots sits in an `atelier-slot-text` span,
+--- the only part of the slot that takes clicks, so the rest of the row
+--- lets clicks through to the slide.
 --- @param div pandoc.Div
 --- @return pandoc.Div|nil
 local function fill_footer(div)
@@ -555,6 +534,7 @@ local function fill_footer(div)
     local text = pandoc.utils.stringify(span.content)
     if text ~= '' and span.classes:find_if(function(class) return TOOLTIP_SLOTS[class] end) then
       span.attributes.title = text
+      span.content = pandoc.Inlines({ pandoc.Span(span.content, { class = 'atelier-slot-text' }) })
     end
   end
   div.content = pandoc.Blocks({ pandoc.Div(pandoc.Plain(content), { class = 'atelier-footer-row' }) })

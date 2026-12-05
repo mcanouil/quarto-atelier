@@ -26,9 +26,7 @@ local function on_meta(meta)
   if quarto.doc.is_format('typst') then
     typst_pdfua.require_title(meta, ctx)
   elseif quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs') then
-    -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
-    local json = quarto.json.encode(atelier.labels()):gsub('<', '\\u003c')
-    quarto.doc.include_text('in-header', '<script id="kit-labels" type="application/json">' .. json .. '</script>')
+    quarto.doc.include_text('in-header', atelier.json_script('kit-labels', atelier.labels()))
   end
   return nil
 end

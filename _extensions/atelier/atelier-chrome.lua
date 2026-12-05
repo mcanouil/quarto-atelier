@@ -11,11 +11,12 @@
 --- can put a wide image below the text and let a landscape image fill its
 --- column.
 
-local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local loader = dofile(quarto.utils.resolve_path('common/lua/loader.lua'))
 local fonts = loader.common('fonts')
+local meta_mod = loader.vendor('metadata')
 local ctx = loader.common('context').new({ name = 'atelier' })
 
 --- Keys of the labels, without the `atelier-` prefix, in output order.
@@ -128,9 +129,11 @@ end
 --- announcement text can wrap at another place, which changes the height of
 --- the header, and the glyphs of a code line move inside the line. Every page
 --- has monospace text, in the version pill and the workshop badges, so the
---- monospace faces are preloaded on every page.
+--- regular monospace face is preloaded on every page, and the bold face on a
+--- page with code, where the highlighting themes use it for some tokens.
+--- @param has_code boolean Whether the page has a code block
 --- @return table<integer, table> The `stylesheets` entries of the preloads
-local function preload_stylesheets()
+local function preload_stylesheets(has_code)
   local families = {}
   for _, scheme in ipairs({ 'light', 'dark' }) do
     local preset_fonts = palette.PRESET_FONTS[palette.preset(palette.painted_scheme(scheme))] or {}
@@ -139,8 +142,11 @@ local function preload_stylesheets()
       monospace = not palette.brand_sets_font(scheme, 'monospace', true) and preset_fonts.monospace or nil,
     }
   end
-  return fonts.preload(quarto.utils.resolve_path('fonts') .. '/', families, true, ctx)
+  return fonts.preload(quarto.utils.resolve_path('fonts') .. '/', families, has_code, ctx, { monospace_regular = true })
 end
+
+--- @type boolean Whether the document has a code block, set by the `CodeBlock` step.
+local has_code = false
 
 --- Add the font stylesheet and the font files that the presets use.
 --- @param stylesheets table<integer, table> Entries to write before `fonts/fonts.css`
@@ -168,7 +174,7 @@ local function publish_options(doc)
     return nil
   end
   -- Every page ships the font files of all presets, because a project can also set the preset in its own Sass, which Lua cannot read. The browser downloads a face only when a stylesheet names it or a preload link asks for it.
-  add_fonts(preload_stylesheets())
+  add_fonts(preload_stylesheets(has_code))
   local options = { labels = resolve_labels(), version = read_version(meta), title = logo.site_title() }
   -- With a light and a dark logo, Quarto drops `logo-alt` and writes `alt=""`
   -- on both images. The options carry each logo with its `logo-alt` for
@@ -184,12 +190,7 @@ local function publish_options(doc)
   if #logos > 0 then
     options.logos = logos
   end
-  -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
-  local json = quarto.json.encode(options):gsub('<', '\\u003c')
-  quarto.doc.include_text(
-    'in-header',
-    '<script type="application/json" id="atelier-options">' .. json .. '</script>'
-  )
+  quarto.doc.include_text('in-header', atelier.json_script('atelier-options', options))
   return nil
 end
 
@@ -269,5 +270,11 @@ local function mark_hero_images(div)
 end
 
 return {
-  { Pandoc = publish_options, Div = mark_hero_images },
+  {
+    CodeBlock = function()
+      has_code = true
+    end,
+    Div = mark_hero_images,
+    Pandoc = publish_options,
+  },
 }
