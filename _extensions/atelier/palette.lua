@@ -538,6 +538,7 @@ function M.resolve(inputs)
     ctx.stop('atelier-preset must be default, quarto, or terminal, but was ' .. tostring(preset) .. '.')
   end
 
+  local brand_primary = v.get('primary') ~= nil
   if inputs.kit ~= nil and preset ~= 'default' then
     apply_kit(v, preset, inputs.kit)
   end
@@ -584,8 +585,12 @@ function M.resolve(inputs)
   local accent_source = v.colour('atelier-chrome-accent')
     or (pinned and pinned.accent)
     or page_accent
+  local accent_ground = t['navbar-surface']
+  if preset == 'quarto' and brand_primary then
+    accent_ground = t['navbar-bg']
+  end
   t['navbar-accent'] = v.colour('atelier-chrome-accent')
-    or contrast_on_tint(accent_source, t['navbar-surface'], soft_alpha, CHROME_TEXT_RATIO)
+    or contrast_on_tint(accent_source, accent_ground, soft_alpha, CHROME_TEXT_RATIO)
   t['navbar-muted'] = v.colour('atelier-chrome-muted')
     or atelier_theme_contrast(M.mix(t['navbar-fg'], t['navbar-bg'], 0.65), t['navbar-surface'], CHROME_TEXT_RATIO)
   t['navbar-accent-soft'] = with_alpha(t['navbar-accent'], soft_alpha)

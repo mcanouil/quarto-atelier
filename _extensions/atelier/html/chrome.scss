@@ -248,9 +248,16 @@ $_atelier-chrome-accent-source: $atelier-chrome-page-accent;
 } @else if $atelier-chrome == light {
   $_atelier-chrome-accent-source: $atelier-chrome-light-accent;
 }
+// The `quarto` preset paints the bar and its menus a mid blue, where no colour
+// but white reaches the ratio on the tinted menu surface. A brand primary is
+// held on the tinted bar instead, so the accent keeps its hue.
+$_atelier-chrome-accent-ground: $atelier-chrome-surface;
+@if atelier-meta.variable-exists(_atelier-brand-primary) and $_atelier-brand-primary and $atelier-preset == quarto {
+  $_atelier-chrome-accent-ground: $atelier-chrome-bg;
+}
 $atelier-chrome-accent: atelier-contrast-on-tint(
   $_atelier-chrome-accent-source,
-  $atelier-chrome-surface,
+  $_atelier-chrome-accent-ground,
   $atelier-chrome-accent-soft-alpha,
   $_atelier-chrome-text-ratio
 ) !default;
