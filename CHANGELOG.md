@@ -13,6 +13,8 @@
 - feat: A title banner set to `true` takes the ground gradient of the preset. A `title-block-banner` colour or image still sets the background of the title block, and `title-block-banner-color` sets its text colour.
 - feat: The contents card and the code windows now read the shared `kit-toc-reading-time`, `kit-toc-copy-link`, `kit-toc-link-copied` and `kit-code-window` language keys. Rename the `atelier-toc-reading-time`, `atelier-toc-copy-link`, `atelier-toc-link-copied` and `atelier-code-window` keys in your `language` settings. A highlighted code line now has the `kit-line-highlight` class, and the language label of a code window the `kit-code-language` class.
 - feat: The Reveal.js title slide now has the shared layout: the title, the subtitle, the authors, the dates, the duration and the copyright and licence line sit at the bottom left, a long title shrinks, and the slide has no footer, no slide number and no progress bar. The title, the logo, the rule under the title, the duration and the author photos change size, and the marks and the email of an author now come before the affiliations. The footer keeps its look and now fills three slots: the title, your `footer` text, and the copyright and licence, the slide number and the logo. The deck markup uses `kit-*` classes and states, such as `kit-title-slide`, `kit-section`, `kit-motif`, `kit-footer` and `kit-dark`, in place of the `atelier-*` ones.
+- feat: The workshop blocks and the terminal block now come from the shared workshop model, with the same look. Their labels come from the shared `kit-ws-*`, `kit-terminal` and `kit-duration-*` language keys: rename `atelier-objectives-title` to `kit-ws-objectives`, and set `kit-ws-exercise`, `kit-ws-prerequisites`, `kit-ws-checkpoint`, `kit-ws-answer`, `kit-ws-answers`, `kit-ws-answer-page`, `kit-ws-duration`, `kit-terminal` and `kit-duration-*` in place of the old `atelier-*` keys. The blocks use `kit-ws-*` classes, the terminal block `kit-terminal`, and an objective box `data-kit-objective`, in place of the `atelier-*` names.
+- feat: An `extensions.atelier.answers` value other than `end`, `inline` or `hide` now stops the render, where it used to warn and use `end`.
 
 ### Other Changes
 
@@ -34,6 +36,9 @@
 - feat: The Typst title block, cover, contents, dividers and closing page now come from the shared page parts, with the same look.
 - fix: A Typst callout now finds its type through the shared callout marker, so tagged callouts keep their type.
 - style: The `dots` motif of the `terminal` preset now uses the shared geometry, so its dots move slightly in Typst and in the HTML and deck masks.
+- feat: The exercises of a page are now numbered, and each answer shows the number of its exercise, as in "Exercise 1 · Add a page" and "Answer 1 · Hint".
+- feat: A citation of an answer, such as `@ans-hint` or `@sol-hint`, now links to the answer in HTML, Reveal.js and Typst.
+- fix: An `.answer` div with a `sol-` identifier now stays an answer, where Quarto used to turn it into a solution.
 
 ## 0.16.2 (2026-12-01)
 
