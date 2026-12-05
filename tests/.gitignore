@@ -1,0 +1,12 @@
+/.quarto/
+**/*.quarto_ipynb
+/_output/
+/_results/
+/generated/
+*_files/
+*.html
+*.pdf
+*.typ
+_site/
+.quarto/
+**/_extensions/local/

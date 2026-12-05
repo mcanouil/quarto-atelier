@@ -15,3 +15,6 @@ templates
 
 # The repository's maintenance scripts, which a new project does not use.
 scripts
+
+# The test runner, test cases and check hooks.
+tests
