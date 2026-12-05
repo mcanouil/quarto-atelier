@@ -1,0 +1,26 @@
+---
+title: Typst scheme lift
+format:
+  atelier-typst:
+    keep-typ: true
+brand:
+  color:
+    link: "#333333"
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: quarto
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand colour that fails contrast only in the dark scheme gives no warning in a light Typst document, which paints the light scheme only.
+        warnings: exhaustive
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['\n  link: rgb\("#333333"\),\n', 'kit-scheme = "light"']
+        - []
+---
+
+A paragraph with a link to [the Quarto website](https://quarto.org).

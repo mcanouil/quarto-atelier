@@ -1,0 +1,35 @@
+---
+title: Schemes
+brand-mode: dark
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With brand-mode dark, every kit token resolves in both schemes in HTML, the deck root takes the dark tokens, and the Typst tokens are the dark ones.
+        warnings: exhaustive
+        check: bash _checks/palette-tokens.sh
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - [':root \{ --kit-paper: #ffffff;', ':root:has\(> body\.quarto-dark\) \{ --kit-paper: #1b242e;']
+        - []
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - [':root:root \{ --kit-paper: #1b242e;', '\.reveal \.slides section\.dark \{ --kit-paper: #1b242e;', '--atelier-bg: var\(--kit-paper\);']
+        - []
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['kit-scheme = "dark"', 'kit-preset = "default"', 'paper: rgb\("#1b242e"\)', 'ink: rgb\("#e8edf2"\)']
+        - ['paper: rgb\("#ffffff"\)']
+---
+
+## Section
+
+A paragraph.

@@ -75,6 +75,7 @@ contributes:
       # source, as Quarto does when it decides whether to move the Typst
       # headings up one level.
       filters:
+        - atelier-palette.lua
         - atelier-chrome.lua
         - atelier-workshop.lua
         - social-metadata.lua
@@ -225,7 +226,8 @@ contributes:
         - path: bundled/typst-extras.lua
           at: post-quarto
       template-partials:
-        - typst/tokens.typ
+        - common/typst/tokens.typ
+        - typst/data.typ
         - typst/motifs.typ
         - typst/elements.typ
         - typst/chrome.typ

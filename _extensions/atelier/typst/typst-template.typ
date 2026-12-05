@@ -8,6 +8,8 @@
 
 $tokens.typ()$
 
+$data.typ()$
+
 $motifs.typ()$
 
 $elements.typ()$

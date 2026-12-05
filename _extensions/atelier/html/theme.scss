@@ -139,33 +139,35 @@ $border-color: null;
 // properties, which is what the rules below
 // read and what a project overrides for a single part of a bar; re-point the
 // Sass variables instead when the change should also reach the colours Quarto
-// bakes into its own markup.
+// bakes into its own markup. The tokens of `M.KIT_NAMES` in `palette.lua`
+// take the `--kit-*` tokens that `atelier-palette.lua` writes, with the Sass
+// value for a page that has no `kit-tokens` dependency.
 :root {
-  --atelier-bg: #{$atelier-chrome-page-bg};
-  --atelier-fg: #{$atelier-chrome-page-fg};
-  --atelier-surface: #{$atelier-surface};
+  --atelier-bg: var(--kit-paper, #{$atelier-chrome-page-bg});
+  --atelier-fg: var(--kit-ink, #{$atelier-chrome-page-fg});
+  --atelier-surface: var(--kit-tint, #{$atelier-surface});
   --atelier-surface-strong: #{$atelier-surface-strong};
-  --atelier-border: #{$atelier-border};
+  --atelier-border: var(--kit-line, #{$atelier-border});
   --atelier-control-border: #{$atelier-control-border};
   --atelier-code-border: var(--atelier-border);
-  --atelier-muted: #{$atelier-text-muted};
+  --atelier-muted: var(--kit-muted, #{$atelier-text-muted});
   --atelier-accent-soft: #{$atelier-accent-soft};
   --atelier-accent-ink: #{$atelier-accent-ink};
   --atelier-accent-mark: #{$atelier-accent-mark};
-  --atelier-accent-text: #{$atelier-accent-text};
+  --atelier-accent-text: var(--kit-accent-text, #{$atelier-accent-text});
   --atelier-accent-fill: #{$atelier-accent-fill};
   --atelier-on-accent: #{$atelier-on-accent};
-  --atelier-code-ink: #{$atelier-code-ink};
+  --atelier-code-ink: var(--kit-code-ink, #{$atelier-code-ink});
   --atelier-heading: #{$atelier-heading};
   --atelier-shadow: #{$atelier-shadow-color};
   --atelier-overlay: #{$atelier-overlay-color};
-  --atelier-link: #{$link-color};
+  --atelier-link: var(--kit-link, #{$link-color});
   --atelier-link-hover: #{$link-hover-color};
   --atelier-code-accent-mark: #{$atelier-code-accent-mark};
 
-  --atelier-navbar-bg: #{$atelier-chrome-bg};
+  --atelier-navbar-bg: var(--kit-chrome, #{$atelier-chrome-bg});
   --atelier-navbar-surface: #{$atelier-chrome-surface};
-  --atelier-navbar-fg: #{$atelier-chrome-fg};
+  --atelier-navbar-fg: var(--kit-chrome-fg, #{$atelier-chrome-fg});
   --atelier-navbar-muted: #{$atelier-chrome-muted};
   --atelier-navbar-accent: #{$atelier-chrome-accent};
   --atelier-navbar-accent-soft: #{$atelier-chrome-accent-soft};

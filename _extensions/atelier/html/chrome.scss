@@ -37,11 +37,11 @@ $_atelier-dark-accent: #7fa8c4;
   @return #fff;
 }
 
-@function atelier-contrast-on-tint($color, $bg, $alpha) {
+@function atelier-contrast-on-tint($color, $bg, $alpha, $ratio: 4.5) {
   $toward: atelier-toward($bg);
   @for $step from 0 through 100 {
     $candidate: atelier-mix($toward, $color, $step * 1%);
-    @if quarto-contrast($candidate, atelier-mix($candidate, $bg, $alpha * 100%)) >= 4.5 {
+    @if quarto-contrast($candidate, atelier-mix($candidate, $bg, $alpha * 100%)) >= $ratio {
       @return $candidate;
     }
   }
@@ -77,8 +77,8 @@ $_atelier-dark-accent: #7fa8c4;
 // passes in Sass, but can round to just under the ratio in the browser.
 // Upstream: https://github.com/quarto-dev/quarto-cli/issues/15298
 // Remove when: the minimum Quarto version includes the fix.
-@function atelier-theme-contrast($color, $bg) {
-  @return atelier-contrast(theme-contrast($color, $bg, "AA"), $bg, 4.5);
+@function atelier-theme-contrast($color, $bg, $ratio: 4.5) {
+  @return atelier-contrast(theme-contrast($color, $bg, "AA"), $bg, $ratio);
 }
 
 // The same, held on every background that the colour sits on.
@@ -232,6 +232,10 @@ $atelier-chrome-fg: atelier-theme-contrast(
   $atelier-chrome-bg
 ) !default;
 
+// The muted and accent text of the chrome keeps 4.6:1, a margin above the
+// 4.5:1 of WCAG 2.2 SC 1.4.3, as the lifted colours land just on the target.
+$_atelier-chrome-text-ratio: 4.6;
+
 // The surface of dropdown menus, a step from the bar towards the ink.
 $atelier-chrome-surface: atelier-mix($atelier-chrome-bg, $atelier-chrome-fg, 90%) !default;
 
@@ -247,12 +251,14 @@ $_atelier-chrome-accent-source: $atelier-chrome-page-accent;
 $atelier-chrome-accent: atelier-contrast-on-tint(
   $_atelier-chrome-accent-source,
   $atelier-chrome-surface,
-  $atelier-chrome-accent-soft-alpha
+  $atelier-chrome-accent-soft-alpha,
+  $_atelier-chrome-text-ratio
 ) !default;
 
 $atelier-chrome-muted: atelier-theme-contrast(
   mix($atelier-chrome-fg, $atelier-chrome-bg, 65%),
-  $atelier-chrome-surface
+  $atelier-chrome-surface,
+  $_atelier-chrome-text-ratio
 ) !default;
 $atelier-chrome-accent-soft: rgba($atelier-chrome-accent, $atelier-chrome-accent-soft-alpha) !default;
 

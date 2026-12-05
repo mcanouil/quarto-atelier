@@ -6,7 +6,9 @@
 # website once for each format and calls this script after each render.
 #
 # - HTML formats: no `<link>`, `<script src>` or `<meta>` tag appears twice,
-#   and no inline `<script>` or `<style>` block appears twice.
+#   and no inline `<script>` or `<style>` block appears twice. The
+#   `kit-tokens` style appears once, and each of its rules declares each
+#   `--kit-*` token once.
 # - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
 #   appears twice in the kept `.typ` file.
 #
@@ -61,6 +63,15 @@ atelier-html | atelier-revealjs)
 	' "${output}")"
 	require "${format}: inline blocks" "$(grep -c . <<<"${blocks}" || true)"
 	report "${format}: each inline script and style block once" "$(sort <<<"${blocks}" | uniq -d | cut -c1-120)"
+	require "${format}: kit-tokens style" "$(grep -c '<style id="kit-tokens">' "${output}" || true)"
+	report "${format}: kit-tokens style once" "$(grep -c '<style id="kit-tokens">' "${output}" | awk '$1 > 1')"
+	rules="$(sed -n '/<style id="kit-tokens">/,/<\/style>/p' "${output}" | grep -F -- '--kit-' || true)"
+	require "${format}: kit-tokens rules" "$(grep -c . <<<"${rules}" || true)"
+	report "${format}: each kit token once per rule" "$(awk '{
+		selector = $0; sub(/ \{.*/, "", selector)
+		delete seen
+		for (i = 1; i <= NF; i++) if ($i ~ /^--kit-.*:$/) { if (seen[$i]++) print selector ": " $i }
+	}' <<<"${rules}")"
 	;;
 atelier-typst)
 	typ="${input}/index.typ"
