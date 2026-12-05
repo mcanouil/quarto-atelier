@@ -62,6 +62,10 @@ options:
         items:
           type: string
         description: "Links under the content, one Markdown link for each item."
+      rights:
+        type: boolean
+        default: true
+        description: "`false` hides both the copyright line and the licence line."
       copyright:
         type: boolean
         default: true

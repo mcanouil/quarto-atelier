@@ -197,7 +197,8 @@ end
 --- @param value any
 --- @return table[]|nil
 local function csl_names(value)
-  local is_list = pandoc.utils.type(value) == 'List' or (type(value) == 'table' and value[1] ~= nil)
+  local kind = pandoc.utils.type(value)
+  local is_list = kind == 'List' or (type(value) == 'table' and kind ~= 'Inlines' and value[1] ~= nil)
   local list = is_list and value or { value }
   local names = {}
   for _, item in ipairs(list) do

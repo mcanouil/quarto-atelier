@@ -26,6 +26,14 @@ cases['closing-model-defaults'] = function()
   equal(pandoc.utils.stringify(model.rights), 'Ana 2026 CC BY 4.0', 'rights')
 end
 
+cases['closing-model-link-inlines'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local link = pandoc.Inlines({ pandoc.Link('Site', 'https://example.org') })
+  local model = closing.model(META, { links = link }, ctx)
+  equal(#model.links, 1, 'one link from inlines')
+  equal(model.links[1][1].t, 'Link', 'the link inline')
+end
+
 cases['closing-model-options'] = function()
   local ctx = helpers.ctx(document.LABELS)
   local model = closing.model(META, {

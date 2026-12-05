@@ -17,6 +17,7 @@
 - feat: An author photo with no `photo-alt` and a logo with no alt text now give a warning, and both stay decorative.
 - fix: A wrong preset or chrome value now stops the render with an `[atelier]` message, where it used to log an error and go on.
 - fix: A `closing` key that Atelier does not know now stops the render with the list of the keys it accepts.
+- fix: A `logo` file that Atelier cannot open now stops the render with an `[atelier]` message that names the file, where the page used to show a broken image.
 
 ## 0.16.2 (2026-12-01)
 

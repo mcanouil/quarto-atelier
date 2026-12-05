@@ -1,0 +1,26 @@
+---
+title: Closing rights
+copyright:
+  holder: Ana Author
+  year: 2026
+license: CC BY 4.0
+format:
+  atelier-html: default
+extensions:
+  atelier:
+    closing:
+      rights: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The closing option `rights` is a known key, and `false` hides the copyright and the licence of the closing.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['>Thank you</h2>']
+        - ['class="kit-closing-copyright"', 'class="kit-closing-licence"']
+---
+
+A paragraph.

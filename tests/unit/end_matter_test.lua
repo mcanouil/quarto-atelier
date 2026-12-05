@@ -37,6 +37,12 @@ cases['end-matter-citation-item'] = function()
   equal(end_matter.citation_item({}), nil, 'no citation')
 end
 
+cases['end-matter-citation-name-inlines'] = function()
+  local item = end_matter.citation_item({ citation = { editor = pandoc.Inlines('Ana Editor') } })
+  equal(#item.editor, 1, 'one editor from inlines')
+  equal(item.editor[1].family, 'Editor', 'editor family')
+end
+
 cases['end-matter-order-by-format'] = function()
   local ctx = helpers.ctx(document.LABELS)
   local html = end_matter.blocks(META, 'html', nil, ctx)

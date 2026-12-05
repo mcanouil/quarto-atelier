@@ -120,7 +120,8 @@ function M.model(meta, settings, ctx)
     contacts = {},
   }
   local links = settings.links
-  if links ~= nil and pandoc.utils.type(links) ~= 'List' and type(links) ~= 'table' then
+  local kind = pandoc.utils.type(links)
+  if links ~= nil and kind ~= 'List' and (type(links) ~= 'table' or kind == 'Inlines') then
     links = { links }
   end
   for _, link in ipairs(links or {}) do
