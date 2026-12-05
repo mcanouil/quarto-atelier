@@ -456,13 +456,14 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 
 // THE TITLE SLIDE
 // The layout comes from `common/scss/deck.scss`; the colours stay those of
-// Atelier.
+// Atelier, at full opacity, so the muted text keeps its contrast.
 .reveal .slides section.kit-title-slide {
   --kit-title-rule: var(--atelier-accent-mark);
 }
 
 .reveal .slides section.kit-title-slide :is(.subtitle, .date, .date-modified, .kit-duration, .kit-meta-heading, .kit-author-degrees, .kit-author-marks, .kit-author-email, .affiliation, .kit-title-rights) {
   color: var(--atelier-muted);
+  opacity: 1;
 }
 
 .reveal .slides section.kit-title-slide p.author {
