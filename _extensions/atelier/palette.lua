@@ -747,9 +747,13 @@ local function brand_variables(scheme)
       values[sass_name] = colours[name]
     end
   end
-  local headings = processed and processed.typography and processed.typography.headings
-  if type(headings) == 'table' and headings.color ~= nil then
-    values['headings-color'] = colours[headings.color] or headings.color
+  local typography = processed and processed.typography or {}
+  local typography_colours = { headings = 'headings-color', link = 'link-color' }
+  for role, sass_name in pairs(typography_colours) do
+    local entry = typography[role]
+    if type(entry) == 'table' and entry.color ~= nil then
+      values[sass_name] = colours[entry.color] or entry.color
+    end
   end
   return values
 end
