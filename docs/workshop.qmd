@@ -107,7 +107,8 @@ A duration has one of these four forms:
 - A number with no unit, which counts as minutes: `25`.
 
 The spaces are optional, so `1h30min` is also correct.
-If a duration has a different form, Atelier logs a warning and ignores the duration.
+If the duration of a page has a different form, Atelier logs a warning and ignores the duration.
+The `duration` attribute of a block can have a different form, and the block shows its text as it is.
 
 The duration of a module is the sum of the durations of its pages.
 The total time of the workshop is the sum of the durations of all its pages.
@@ -192,6 +193,7 @@ The [Set up](demos/workshop-sidebar/workshop/setup/index.html#goals) page of the
 
 An `.exercise` div has a header with a title and an optional duration.
 The default title is "Exercise".
+Atelier numbers the exercises of a page, so the header shows "Exercise 1 · Add a page".
 
 ```markdown
 ::: {.exercise title="Add a page" duration="10 min"}
@@ -210,7 +212,8 @@ An `.answer` div becomes a disclosure that is closed at first.
 The reader opens it to see the answer.
 The summary text comes from the `title` attribute.
 If there is no `title`, it comes from the `name` attribute or from a heading at the start of the div.
-The default summary is "Show the answer".
+The summary shows "Answer" and the number of the exercise before it, for example "Answer 1 · Hint".
+An answer with no `title` shows only "Answer 1".
 
 In a PDF, `extensions.atelier.answers` places the answers: `end`, `inline`, or `hide`.
 See [Answers in a PDF](formats.qmd#answers-in-a-pdf).
@@ -234,8 +237,8 @@ Use `.solution` when you want a Quarto cross-reference, such as `@sol-notes`.
 A `.solution` div needs an `id` that starts with `sol-`, or no `id`.
 Quarto stops the render on a solution with a different prefix ([quarto-cli#15113](https://github.com/quarto-dev/quarto-cli/issues/15113)).
 Quarto reads every div with an `id` that starts with `sol-` as a Quarto solution, also a div with the class `answer`.
-For this reason, an `.answer` with such an `id` stays a Quarto solution, and Atelier logs a warning.
-Give an answer no `id`, or an `id` with a different prefix.
+Atelier changes such a Quarto solution back into an answer.
+A citation of the `id` of an answer, such as `@sol-notes` or `@ans-notes`, becomes a link to the answer in each format.
 The [Exercise](demos/workshop-sidebar/workshop/first-site/exercise.html#the-task) page of the demo shows an answer after the exercise.
 
 ### Terminal
