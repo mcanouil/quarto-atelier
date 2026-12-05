@@ -200,7 +200,8 @@ end
 --- Number the exercises in document order, and give each answer the number
 --- of the exercise that holds it, else of the last exercise before it.
 --- The number is `<session>.<n>` when a session number is set, else `<n>`.
---- It is the `kit-number` attribute, which `head` reads.
+--- When an exercise has more than one answer, each of its answers adds its
+--- position: `1.1`, `1.2`. It is the `kit-number` attribute, which `head` reads.
 --- @param blocks pandoc.Blocks
 --- @param settings { session: string|nil }|nil
 --- @return pandoc.Blocks
@@ -208,6 +209,7 @@ function M.number_exercises(blocks, settings)
   local session = settings and settings.session or nil
   local count = 0
   local current = nil
+  local answers = {}
   local function visit(list)
     for _, block in ipairs(list) do
       if block.t == 'Div' then
@@ -216,8 +218,10 @@ function M.number_exercises(blocks, settings)
           count = count + 1
           current = session and (session .. '.' .. count) or tostring(count)
           block.attributes[NUMBER] = current
+          answers[count] = {}
         elseif kind == 'answer' and current ~= nil then
           block.attributes[NUMBER] = current
+          table.insert(answers[count], block)
         end
         visit(block.content)
       elseif block.t == 'BlockQuote' or block.t == 'Figure' then
@@ -230,6 +234,13 @@ function M.number_exercises(blocks, settings)
     end
   end
   visit(blocks)
+  for _, list in ipairs(answers) do
+    if #list > 1 then
+      for position, answer in ipairs(list) do
+        answer.attributes[NUMBER] = answer.attributes[NUMBER] .. '.' .. position
+      end
+    end
+  end
   return blocks
 end
 

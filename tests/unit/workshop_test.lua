@@ -112,6 +112,26 @@ cases['workshop-number-exercises'] = function()
   equal(workshop.head(blocks[1], 'answer', ctx).title, 'Answer', 'unnumbered answer')
 end
 
+cases['workshop-number-several-answers'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local blocks = pandoc.Blocks({
+    div({ 'exercise' }, nil, {
+      div({ 'answer' }, { title = 'Hint' }),
+    }),
+    div({ 'answer' }),
+    div({ 'answer' }, { title = 'Other way' }),
+    div({ 'exercise' }),
+    div({ 'answer' }),
+  })
+  workshop.number_exercises(blocks, { session = '3' })
+  equal(blocks[1].content[1].attributes['kit-number'], '3.1.1', 'first of three answers')
+  equal(blocks[2].attributes['kit-number'], '3.1.2', 'second answer')
+  equal(blocks[3].attributes['kit-number'], '3.1.3', 'third answer')
+  equal(blocks[5].attributes['kit-number'], '3.2', 'only answer keeps the exercise number')
+  equal(workshop.head(blocks[1].content[1], 'answer', ctx).title, 'Answer 3.1.1 · Hint', 'first title')
+  equal(workshop.head(blocks[3], 'answer', ctx).title, 'Answer 3.1.3 · Other way', 'third title')
+end
+
 cases['workshop-answers-mode'] = function()
   local ctx = helpers.ctx(LABELS)
   equal(workshop.answers_mode({}, 'typst', ctx), 'end', 'default')
@@ -140,8 +160,8 @@ cases['workshop-resolve-answer-refs'] = function()
   local para = blocks[3]
   equal(para.content[1].t, 'Link', 'single citation becomes a link')
   equal(para.content[1].target, '#sol-a', 'target')
-  equal(pandoc.utils.stringify(para.content[1]), 'Answer 1', 'link text')
-  equal(pandoc.utils.stringify(para), 'Answer 1 Answer 1, Answer 1 x', 'list joined, mixed kept')
+  equal(pandoc.utils.stringify(para.content[1]), 'Answer 1.1', 'link text')
+  equal(pandoc.utils.stringify(para), 'Answer 1.1 Answer 1.1, Answer 1.2 x', 'list joined, mixed kept')
   equal(#warnings, 1, 'mixed citation warns')
   contains(warnings[1], '[@sol-a; @fig-x]', 'warning names the citation')
   local hidden = workshop.resolve_answer_refs(pandoc.Blocks({
@@ -240,7 +260,8 @@ cases['workshop-writer-typst-end'] = function()
   contains(out, '#kit-ws-answer-link(<kit-answer-2>', 'generated target')
   local tail = pandoc.write(pandoc.Pandoc(writer.finish()), 'typst')
   contains(tail, '#kit-ws-answers-heading("Answers")', 'answers heading')
-  contains(tail, '#heading(level: 2, numbering: none, "Answer 1") <sol-a>', 'answer heading')
+  contains(tail, '#heading(level: 2, numbering: none, "Answer 1.1") <sol-a>', 'answer heading')
+  contains(tail, '#heading(level: 2, numbering: none, "Answer 1.2") <kit-answer-2>', 'second answer heading')
 end
 
 cases['workshop-writer-typst-hide'] = function()
