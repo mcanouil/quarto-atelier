@@ -1,0 +1,34 @@
+---
+title: Étiquettes
+lang: fr
+author:
+  - name: Ana Author
+    roles: software
+funding:
+  - statement: "Financé par l'Agence."
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The common labels follow the document language, and a document can replace one in its language metadata.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['>Merci</h2>', '>Financement</h2>', '>Contributions des auteurs \(CRediT\)</h2>']
+        - []
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#atelier-closing-data\.update\(\(title: \[Merci\]', '#atelier-ws-funding\("Financement"\)', '"colophon": "Colophon"', '"closing-contact": "Contact"']
+        - []
+---
+
+Un paragraphe.

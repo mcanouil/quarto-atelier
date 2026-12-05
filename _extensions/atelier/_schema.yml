@@ -1,0 +1,101 @@
+# Schema for the Atelier extension.
+# The options go under `extensions.atelier` in `_quarto.yml`, a folder
+# `_metadata.yml`, or the front matter of a page. `atelier-document.lua`
+# checks them at each render and warns about an unknown key or a wrong type.
+
+$schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
+
+options:
+  site-url:
+    type: string
+    description: "Base URL of the `og:url` tag. `website.site-url` is the default."
+  icon:
+    type: string
+    description: "Path to an SVG icon, from the site root, written as `rel=\"icon\"`."
+  apple-touch-icon:
+    type: string
+    description: "Path to a 180 by 180 PNG icon, from the site root, written as `rel=\"apple-touch-icon\"`."
+  manifest:
+    type: string
+    description: "Path to a web app manifest, from the site root, written as `rel=\"manifest\"`."
+  theme-color:
+    type: object
+    additionalProperties: false
+    description: "Browser interface tint of each colour scheme. A scheme that is not set takes the background of its page."
+    properties:
+      light:
+        type: string
+        description: "Tint of the light scheme."
+      dark:
+        type: string
+        description: "Tint of the dark scheme."
+  version:
+    type: [string, number]
+    description: "Text of the version pill, next to the site title. With no version, there is no pill."
+  mode:
+    type: string
+    default: documentation
+    description: "`documentation` or `workshop`. Any other value warns and gives `documentation`."
+  sidebars:
+    type: array
+    description: "The aliases of the `website.sidebar` entries of a workshop, such as `*course`."
+  duration:
+    type: [string, number]
+    description: "Duration of a workshop page: `25 min`, `1 h`, `1 h 30 min`, or a number of minutes."
+  closing:
+    type: [boolean, object]
+    default: false
+    additionalProperties: false
+    description: "The closing of the page: `true`, or a map of its parts."
+    properties:
+      title:
+        type: string
+        description: "Heading of the closing. The `kit-closing-thanks` label is the default."
+      text:
+        type: string
+        description: "Markdown content of the closing. Set `text` or `file`, not both."
+      file:
+        type: string
+        description: "Markdown file with the content of the closing, relative to the page."
+      links:
+        type: [string, array]
+        items:
+          type: string
+        description: "Links under the content, one Markdown link for each item."
+      rights:
+        type: boolean
+        default: true
+        description: "`false` hides both the copyright line and the licence line."
+      copyright:
+        type: boolean
+        default: true
+        description: "`false` hides the copyright line, which comes from the Quarto `copyright` key."
+      licence:
+        type: boolean
+        default: true
+        description: "`false` hides the licence line, which comes from the Quarto `license` key."
+  answers:
+    type: string
+    enum: [end, inline, hide]
+    default: end
+    description: "Where a PDF puts the answers of the exercises."
+  cover:
+    type: boolean
+    default: false
+    description: "`atelier-typst`: a cover page."
+  toc-page:
+    type: boolean
+    default: false
+    description: "`atelier-typst`: a contents page."
+  chapter-dividers:
+    type: boolean
+    default: false
+    description: "`atelier-typst`: a divider page before each chapter."
+  chapter-contents:
+    type: boolean
+    default: false
+    description: "`atelier-typst`: the contents of each chapter on its divider page."
+  closing-page:
+    type: boolean
+    default: false
+    description: "`atelier-typst`: the closing on a page of its own, at the end."

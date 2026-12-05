@@ -473,22 +473,22 @@ main :is(h1, h2, h3, h4, h5, h6, hr) {
   display: flow-root;
 }
 
-.atelier-closing {
+.kit-closing {
   margin-top: 3rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--atelier-border);
 
-  .atelier-closing-links ul {
+  .kit-closing-links ul {
     padding-left: 0;
     list-style: none;
   }
 
-  .atelier-closing-copyright,
-  .atelier-closing-licence {
+  .kit-closing-copyright,
+  .kit-closing-licence {
     color: var(--atelier-muted);
   }
 
-  .atelier-closing-copyright p {
+  .kit-closing-copyright p {
     margin-bottom: 0;
   }
 }

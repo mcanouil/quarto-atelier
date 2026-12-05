@@ -1,0 +1,34 @@
+---
+title: Logo without alt text
+logo: logo.svg
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A logo with no alt text warns once, shows once with an empty alt in HTML, and is an artefact in Typst.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the logo "logo\.svg" has no alt text, so it is decorative\.'
+        count: 1
+      ensureFileRegexMatches:
+        - ['<div class="atelier-title-logo"><img src="data:image/svg\+xml;base64,[^"]+" alt=""></div>']
+        - ['light-content dark-content']
+    atelier-typst:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the logo "logo\.svg" has no alt text, so it is decorative\.'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['#let atelier-logo = \(\.\.args\) => pdf\.artifact\(image\(bytes\(\(', 'format: "svg", alt: none']
+        - []
+---
+
+A paragraph.

@@ -184,9 +184,8 @@ local function publish_options(doc)
   -- Remove when: the minimum Quarto version includes the fix.
   local logos = {}
   for _, found in ipairs(logo.site_logos()) do
-    local alt = found.light.alt ~= '' and found.light.alt or found.dark.alt
-    if alt ~= '' then
-      logos[#logos + 1] = { light = found.light.path, dark = found.dark.path, alt = alt }
+    if found.alt ~= nil then
+      logos[#logos + 1] = { light = found.light, dark = found.dark, alt = found.alt }
     end
   end
   if #logos > 0 then

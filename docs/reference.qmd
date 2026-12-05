@@ -334,11 +334,11 @@ Keep your options under `extensions:`: both copies read them.
 | `subtitle`             | Used for the description tags when `description` is absent.                               |
 | `description-meta`     | Used as written, in preference to both. |
 | `extensions.atelier.duration` | The `duration` of a workshop page: `25 min`, `1 h`, `1 h 30 min`, or a number of minutes. See [Modules and durations](workshop.qmd#modules-and-durations). |
-| `extensions.atelier.closing` | `true`, or a map with `title`, `text` or `file`, `links`, `copyright`, and `licence`. `copyright` and `licence` accept only `true` or `false`. Set it on the last page of a workshop only. See [Closing](workshop.qmd#closing). |
+| `extensions.atelier.closing` | `true`, or a map with `title`, `text` or `file`, `links`, `rights`, `copyright`, and `licence`. `rights`, `copyright` and `licence` accept only `true` or `false`; `rights: false` hides both lines. Set it on the last page of a workshop only. See [Closing](workshop.qmd#closing). |
 | `extensions.atelier.answers` | `end` (the default), `inline`, or `hide`. Where a PDF puts the answers. See [Answers in a PDF](formats.qmd#answers-in-a-pdf). |
 | `extensions.atelier.cover`, `toc-page`, `chapter-dividers`, `chapter-contents`, `closing-page` | Report switches of `atelier-typst`, each `false` by default. See [Report switches](formats.qmd#report-switches). |
 | `author` keys `photo` and `photo-alt` | The photo of an author and its alt text. See [Authors](workshop.qmd#authors). |
-| `logo`                 | A path, or a map with `light`, `dark`, and `alt`. The name of a brand logo, such as `medium` or a key of `logo.images`, gives that brand logo. `false` gives no logo. Otherwise, it comes before the brand logo. An HTML document outside a website shows it above the title. In a website, the navbar or the sidebar logo shows instead. A PDF shows it above the title and in the page footer, and a deck above the title of the title slide and at the end of the bottom row, each with the dark image on a dark surface. A logo with no `alt` is decorative. |
+| `logo`                 | A path, or a map with `light`, `dark`, and `alt`. The name of a brand logo, such as `medium` or a key of `logo.images`, gives that brand logo. `false` gives no logo. Otherwise, it comes before the brand logo. An HTML document outside a website shows it above the title. In a website, the navbar or the sidebar logo shows instead. A PDF shows it above the title and in the page footer, and a deck above the title of the title slide and at the end of the bottom row, each with the dark image on a dark surface. A logo with no `alt` is decorative, and the render warns. A logo file that Atelier cannot open stops the render with an `[atelier]` message. |
 | `canonical-url: false` | Drops the canonical link. Set it on a page served from more than one URL, like `404.qmd`. |
 
 : Front matter keys the project type reads. {.striped .hover tbl-colwidths="[24,76]"}
@@ -411,15 +411,6 @@ language:
 | `atelier-exercise-title`         | `Exercise`                           | `Exercice`                                  |
 | `atelier-prerequisites-title`    | `Prerequisites`                      | `Prérequis`                                 |
 | `atelier-checkpoint-title`       | `Checkpoint`                         | `Point de contrôle`                         |
-| `atelier-credit-title`           | `Author contributions (CRediT)`      | `Contributions des auteurs (CRediT)`        |
-| `atelier-credit-role`            | `Role`                               | `Rôle`                                      |
-| `atelier-credit-lead`            | `Lead`                               | `Principal`                                 |
-| `atelier-credit-equal`           | `Equal`                              | `Égal`                                      |
-| `atelier-credit-supporting`      | `Supporting`                         | `Appui`                                     |
-| `atelier-credit-contributed`     | `Contributed`                        | `A contribué`                               |
-| `atelier-funding-title`          | `Funding`                            | `Financement`                               |
-| `atelier-funding-recipient`      | `awarded to {names}`                 | `attribué à {names}`                        |
-| `atelier-closing-thanks`         | `Thank you`                          | `Merci`                                     |
 | `atelier-terminal`               | `Terminal`                           | `Terminal`                                  |
 | `atelier-workshop-author-single` | `Instructor`                         | `Formateur·rice`                            |
 | `atelier-workshop-author-plural` | `Instructors`                        | `Formateur·rice·s`                          |
@@ -436,16 +427,7 @@ language:
 | `atelier-chapter`                | `Chapter`                            | `Chapitre`                                  |
 | `atelier-part`                   | `Part`                               | `Partie`                                    |
 | `atelier-in-this-chapter`        | `In this chapter`                    | `Dans ce chapitre`                          |
-| `atelier-closing-contact`        | `Contact`                            | `Contact`                                   |
-| `atelier-closing-licence`        | `Licence`                            | `Licence`                                   |
-| `atelier-colophon`               | `Colophon`                           | `Colophon`                                  |
-| `atelier-colophon-typeset`       | `Typeset with Quarto and Typst.`     | `Composé avec Quarto et Typst.`             |
-| `atelier-colophon-fonts`         | `Fonts`                              | `Polices`                                   |
 | `atelier-author-orcid`           | `ORCID`                              | `ORCID`                                     |
-| `atelier-author-corresponding`   | `Corresponding author`               | `Auteur correspondant`                      |
-| `atelier-author-equal`           | `Equal contribution`                 | `Contribution égale`                        |
-| `atelier-author-deceased`        | `Deceased`                           | `Décédé`                                    |
-| `atelier-author-orcid-profile`   | `ORCID profile for {name}`           | `Profil ORCID de {name}`                    |
 | `atelier-duration`               | `Duration`                           | `Durée`                                     |
 | `atelier-answer-summary`         | `Show the answer`                    | `Afficher la réponse`                       |
 | `atelier-answer-title`           | `Answer`                             | `Réponse`                                   |
@@ -454,6 +436,35 @@ language:
 | `atelier-opens-in-new-tab`       | ` (opens in a new tab)`            | ` (s'ouvre dans un nouvel onglet)`        |
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
+
+The authors, the closing, the funding, the CRediT table, and the citation use common `kit-*` keys.
+Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, and German, and uses English for another language.
+To change one of these texts, set its key under `language`, as for an `atelier-*` key.
+
+| Key                        | English                                      | French                                                     |
+| -------------------------- | -------------------------------------------- | ---------------------------------------------------------- |
+| `kit-author-corresponding` | `Corresponding author`                       | `Auteur correspondant`                                     |
+| `kit-author-equal`         | `Equal contribution`                         | `Contribution égale`                                       |
+| `kit-author-deceased`      | `Deceased`                                   | `Décédé`                                                   |
+| `kit-author-orcid-profile` | `ORCID profile for {name}`                   | `Profil ORCID de {name}`                                   |
+| `kit-credit-title`         | `Author contributions (CRediT)`              | `Contributions des auteurs (CRediT)`                       |
+| `kit-credit-role`          | `Role`                                       | `Rôle`                                                     |
+| `kit-credit-lead`          | `Lead`                                       | `Principal`                                                |
+| `kit-credit-equal`         | `Equal`                                      | `Égal`                                                     |
+| `kit-credit-supporting`    | `Supporting`                                 | `Appui`                                                    |
+| `kit-credit-contributed`   | `Contributed`                                | `A contribué`                                              |
+| `kit-funding-title`        | `Funding`                                    | `Financement`                                              |
+| `kit-funding-recipient`    | `awarded to {names}`                         | `attribué à {names}`                                       |
+| `kit-citation-title`       | `Citation`                                   | `Citation`                                                 |
+| `kit-citation-cite-as`     | `For attribution, please cite this work as:` | `Pour attribution, veuillez citer ce travail comme suit :` |
+| `kit-closing-thanks`       | `Thank you`                                  | `Merci`                                                    |
+| `kit-closing-contact`      | `Contact`                                    | `Contact`                                                  |
+| `kit-closing-licence`      | `Licence`                                    | `Licence`                                                  |
+| `kit-closing-colophon`     | `Colophon`                                   | `Colophon`                                                 |
+| `kit-closing-typeset`      | `Typeset with Quarto and Typst.`             | `Composé avec Quarto et Typst.`                            |
+| `kit-closing-fonts`        | `Fonts`                                      | `Polices`                                                  |
+
+: The common `language` keys that Atelier uses, and their text in English and in French. {.striped .hover tbl-colwidths="[30,35,35]"}
 
 These Quarto keys also change text in the chrome of Atelier: `toggle-dark-mode`, `toggle-navigation`, `search-label`, `navigation-site-label`, `toc-title-website`, and `announcement-dismiss-label`.
 Quarto translates them.
