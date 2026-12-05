@@ -1004,11 +1004,16 @@ footer.footer .nav-footer {
 
 // The page focus ring is held against the page. The footer and the floating
 // sidebar card are painted with the chrome colour, so their ring takes the
-// accent of that surface, as the navbar does.
+// accent of that surface, as the navbar does. The title banner takes the
+// accent of its ground.
 footer.footer {
   :is(a, button):focus-visible {
     outline-color: var(--atelier-navbar-accent);
   }
+}
+
+#title-block-header.kit-title-banner :is(a, button):focus-visible {
+  outline-color: var(--kit-on-ground-accent);
 }
 
 body.floating .sidebar.sidebar-navigation :is(a, button):focus-visible {

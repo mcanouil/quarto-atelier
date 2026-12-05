@@ -1456,9 +1456,16 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     }
 
     footer.footer,
-    footer.footer .nav-footer {
+    footer.footer .nav-footer,
+    #title-block-header.kit-title-banner {
       background: #fff !important;
       color: $atelier-print-ink !important;
+    }
+
+    #title-block-header.kit-title-banner {
+      --kit-on-ground-text: #{$atelier-print-ink} !important;
+      --kit-on-ground-title: #{$atelier-print-ink} !important;
+      --kit-on-ground-accent: #{$atelier-print-link} !important;
     }
   }
 }

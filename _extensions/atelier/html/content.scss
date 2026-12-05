@@ -267,6 +267,53 @@ html .callout > .callout-header a {
   --atelier-muted: var(--kit-on-ground-text);
 }
 
+// The crumbs and the code tools of a banner take the text colour of the
+// banner. Quarto mutes the last crumb with a rule on `li:last-of-type a`.
+#title-block-header.kit-title-banner {
+  .quarto-title-breadcrumbs {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+
+    .breadcrumb {
+      margin: 0;
+    }
+
+    .breadcrumb-item,
+    .breadcrumb-item::before,
+    .breadcrumb-item a {
+      color: currentcolor;
+      opacity: 1;
+    }
+
+    .breadcrumb-item a:hover {
+      color: currentcolor;
+      text-decoration-thickness: 2px;
+    }
+
+    .breadcrumb-item:last-child {
+      font-weight: 650;
+    }
+
+    .breadcrumb li:last-of-type a {
+      color: currentcolor;
+      font-weight: inherit;
+    }
+  }
+
+  .code-tools-button,
+  .code-tools-button:hover {
+    color: currentcolor;
+  }
+}
+
+// Quarto removes the margins under the banner on sidebar pages below 992 px
+// only. A docked sidebar has the chrome surface, so at wider widths these
+// margins show as an empty strip between the banner and the sidebar.
+// Remove when: never, because Atelier paints the sidebar.
+body.nav-sidebar #title-block-header.kit-title-banner {
+  margin-block-end: 0;
+}
+
 // Quarto fades a category badge with opacity 0.6, which puts its text below AA
 // (4.34:1 in light mode). Keep the text at full strength and draw the border
 // from the control border token.
