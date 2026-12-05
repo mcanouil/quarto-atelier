@@ -1,0 +1,40 @@
+---
+title: Contrast lift
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+brand:
+  color:
+    link: "#cccccc"
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: quarto
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand colour that fails contrast on the quarto preset is lifted and logged, the render goes on, and the lifted colour reaches the HTML tokens and the Typst tokens.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the colour #cccccc of "link" has 1\.29:1 on "tint" in the light scheme, under 4\.5:1; it is lifted to #666666\.'
+        count: 1
+      ensureFileRegexMatches:
+        - [':root \{[^}]*--kit-link: #666666;', ':root:has\(> body\.quarto-dark\) \{[^}]*--kit-link: #cccccc;']
+        - [':root \{[^}]*--kit-link: #cccccc;']
+    atelier-typst:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the colour #cccccc of "link" has 1\.29:1 on "tint" in the light scheme, under 4\.5:1; it is lifted to #666666\.'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['\n  link: rgb\("#666666"\),\n', 'kit-scheme = "light"', 'kit-preset = "quarto"']
+        - ['\n  link: rgb\("#cccccc"\),\n']
+---
+
+A paragraph with a link to [the Quarto website](https://quarto.org).

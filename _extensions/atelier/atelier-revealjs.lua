@@ -19,6 +19,7 @@
 --- slide number and the logo.
 
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
+local kit = dofile(quarto.utils.resolve_path('common/lua/loader.lua')).common('palette')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
@@ -124,13 +125,15 @@ local function sorted_keys(entries)
 end
 
 --- The declarations of the tokens of one scheme, with the properties that
---- the theme paints from.
+--- the theme paints from. A token of `palette.KIT_NAMES` takes its `--kit-*`
+--- token, which `atelier-palette.lua` writes on the same selectors.
 --- @param tokens table<string, table>
 --- @return string[]
 local function token_declarations(tokens)
   local lines = {}
   for _, name in ipairs(sorted_keys(tokens)) do
-    lines[#lines + 1] = '  --atelier-' .. name .. ': ' .. palette.css(tokens[name]) .. ';'
+    local value = palette.KIT_NAMES[name] and ('var(--kit-' .. palette.KIT_NAMES[name] .. ')') or palette.css(tokens[name])
+    lines[#lines + 1] = '  --atelier-' .. name .. ': ' .. value .. ';'
   end
   for _, property in ipairs(sorted_keys(THEME_PROPERTIES)) do
     lines[#lines + 1] = '  ' .. property .. ': var(--atelier-' .. THEME_PROPERTIES[property] .. ');'
@@ -143,13 +146,13 @@ end
 --- colour goes on every span, and the class rules outrank it.
 --- @param styles table The token styles of a highlighting theme
 --- @param scope string The selector of the code
---- @param bgs table[] The backgrounds of the code, of one tone
+--- @param bgs string[] The backgrounds of the code, of one tone, as hex colours
 --- @param normal string|nil The Normal colour, which replaces the one of the map
 --- @return string[]
 local function highlighting_rules(styles, scope, bgs, normal)
   local rules = {}
   for _, class in ipairs(sorted_keys(styles)) do
-    local held = palette.held_style(styles[class], bgs)
+    local held = kit.held_style(styles[class], bgs)
     if held ~= nil then
       local declarations
       if class == '' then
@@ -182,13 +185,18 @@ local function scheme_highlighting(scope, scheme, tokens)
   local rules = highlighting_rules(
     palette.highlighting(preset, painted),
     scope .. ' pre',
-    { tokens.surface, tokens['surface-strong'], tokens.bg, tokens['accent-soft'] },
+    {
+      palette.hex(tokens.surface, tokens.bg),
+      palette.hex(tokens['surface-strong'], tokens.bg),
+      palette.hex(tokens.bg, tokens.bg),
+      palette.hex(tokens['accent-soft'], tokens.bg),
+    },
     nil
   )
   for _, rule in ipairs(highlighting_rules(
     palette.highlighting(preset, 'dark'),
     scope .. ' pre.atelier-terminal',
-    { tokens['terminal-bg'], tokens['terminal-highlight'] },
+    { palette.hex(tokens['terminal-bg'], tokens.bg), palette.hex(tokens['terminal-highlight'], tokens.bg) },
     palette.hex(tokens['terminal-fg'], tokens['terminal-bg'])
   )) do
     rules[#rules + 1] = rule
