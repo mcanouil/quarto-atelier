@@ -108,7 +108,7 @@ A duration has one of these four forms:
 
 The spaces are optional, so `1h30min` is also correct.
 If the duration of a page has a different form, Atelier logs a warning and ignores the duration.
-The `duration` attribute of a block can have a different form, and the block shows its text as it is.
+If the `duration` attribute of a block has a different form, Atelier logs a warning, and the block shows the text as it is.
 
 The duration of a module is the sum of the durations of its pages.
 The total time of the workshop is the sum of the durations of all its pages.
@@ -214,6 +214,7 @@ The summary text comes from the `title` attribute.
 If there is no `title`, it comes from the `name` attribute or from a heading at the start of the div.
 The summary shows "Answer" and the number of the exercise before it, for example "Answer 1 · Hint".
 An answer with no `title` shows only "Answer 1".
+If an exercise has more than one answer, each answer adds its position to the number: "Answer 1.1", "Answer 1.2".
 
 In a PDF, `extensions.atelier.answers` places the answers: `end`, `inline`, or `hide`.
 See [Answers in a PDF](formats.qmd#answers-in-a-pdf).

@@ -36,9 +36,10 @@
 - feat: The Typst title block, cover, contents, dividers and closing page now come from the shared page parts, with the same look.
 - fix: A Typst callout now finds its type through the shared callout marker, so tagged callouts keep their type.
 - style: The `dots` motif of the `terminal` preset now uses the shared geometry, so its dots move slightly in Typst and in the HTML and deck masks.
-- feat: The exercises of a page are now numbered, and each answer shows the number of its exercise, as in "Exercise 1 · Add a page" and "Answer 1 · Hint".
+- feat: The exercises of a page are now numbered, and each answer shows the number of its exercise, as in "Exercise 1 · Add a page" and "Answer 1 · Hint". When an exercise has more than one answer, each answer adds its position, as in "Answer 1.1" and "Answer 1.2".
 - feat: A citation of an answer, such as `@ans-hint` or `@sol-hint`, now links to the answer in HTML, Reveal.js and Typst.
 - fix: An `.answer` div with a `sol-` identifier now stays an answer, where Quarto used to turn it into a solution.
+- feat: A block `duration` that is not a duration now shows as written, with a warning, where Atelier used to leave it out.
 
 ## 0.16.2 (2026-12-01)
 
