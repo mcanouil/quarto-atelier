@@ -714,9 +714,12 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 // an empty float of the shape of the motif, which `revealjs/motif-guard.html`
 // moves to the top right corner of the window. The slide clips the part of
 // the float below its content, so Reveal.js centres the content, not the
-// float.
+// float. The float takes no transition: the reduced motion rule of
+// `common/scss/a11y.scss` gives every property a transition of 0.01ms, and
+// the guard then reads the size of the float before its change.
 .reveal .slides section.kit-section.kit-motif::before {
   content: "";
+  transition: none !important;
   float: right;
   width: calc(var(--slide-width, 1280px) * var(--kit-motif-size));
   height: calc(var(--slide-width, 1280px) * var(--kit-motif-size) + var(--atelier-motif-cut, 0px));
