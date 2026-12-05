@@ -11,7 +11,10 @@
 #   `--kit-*` token once. An HTML page has the `kit-labels` element and the
 #   scripts of `common/html/a11y-document.html`, `code-blocks.html` and
 #   `toc-card.html` once each, and one title block from
-#   `common/html/title-block.html`; a deck has none of them.
+#   `common/html/title-block.html`; a deck has none of them. A deck links
+#   `common/revealjs/deck.js` once, its compiled theme holds the rules of
+#   `common/scss/deck.scss` once, and it has one title slide from
+#   `common/revealjs/title-slide.html`; an HTML page has none of them.
 # - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
 #   appears twice in the kept `.typ` file, and each `common/typst/*.typ`
 #   partial is there once, through its first top-level `kit-*` definition.
@@ -36,6 +39,11 @@ report() {
 		printf '%s\n' "$2" | sed 's/^/# duplicate: /'
 		failures=$((failures + 1))
 	fi
+}
+
+# occurrences <file> <string>: how many times the file holds the string.
+occurrences() {
+	{ grep -oF -- "$2" "$1" || true; } | wc -l | tr -d ' '
 }
 
 # require <description> <count>
@@ -77,7 +85,7 @@ atelier-html | atelier-revealjs)
 		for (i = 1; i <= NF; i++) if ($i ~ /^--kit-.*:$/) { if (seen[$i]++) print selector ": " $i }
 	}' <<<"${rules}")"
 	for id in kit-labels kit-a11y-document kit-code-blocks kit-toc-card; do
-		found="$({ grep -oF "<script id=\"${id}\"" "${output}" || true; } | wc -l | tr -d ' ')"
+		found="$(occurrences "${output}" "<script id=\"${id}\"")"
 		if [[ "${format}" == atelier-html ]]; then
 			require "${format}: ${id} script" "${found}"
 			report "${format}: ${id} script once" "$(awk '$1 > 1' <<<"${found}")"
@@ -85,12 +93,32 @@ atelier-html | atelier-revealjs)
 			report "${format}: no ${id} script" "$(awk '$1 > 0' <<<"${found}")"
 		fi
 	done
-	found="$({ grep -oF 'class="quarto-title-block kit-title-block' "${output}" || true; } | wc -l | tr -d ' ')"
+	found="$(occurrences "${output}" 'class="quarto-title-block kit-title-block')"
 	if [[ "${format}" == atelier-html ]]; then
 		require "${format}: kit title block" "${found}"
 		report "${format}: kit title block once" "$(awk '$1 > 1' <<<"${found}")"
 	else
 		report "${format}: no kit title block" "$(awk '$1 > 0' <<<"${found}")"
+	fi
+	script="$(occurrences "${output}" 'kit-deck-1.0.0/deck.js')"
+	slide="$(occurrences "${output}" 'class="quarto-title-block kit-title-slide')"
+	if [[ "${format}" == atelier-revealjs ]]; then
+		require "${format}: kit-deck script" "${script}"
+		report "${format}: kit-deck script once" "$(awk '$1 > 1' <<<"${script}")"
+		require "${format}: kit title slide" "${slide}"
+		report "${format}: kit title slide once" "$(awk '$1 > 1' <<<"${slide}")"
+		href="$({ grep -oE 'href="[^"]*revealjs/dist/theme/quarto-[^"]*\.css"' "${output}" || true; } | head -n 1 | sed -E 's/^href="//; s/"$//')"
+		theme="$(dirname "${output}")/${href}"
+		[[ -n "${href}" && -f "${theme}" ]] || {
+			printf 'Bail out! compiled deck theme not found from %s\n' "${output}"
+			exit 1
+		}
+		rules="$(occurrences "${theme}" '.reveal .slide-background.kit-ground{')"
+		require "${format}: common deck rules" "${rules}"
+		report "${format}: common deck rules once" "$(awk '$1 > 1' <<<"${rules}")"
+	else
+		report "${format}: no kit-deck script" "$(awk '$1 > 0' <<<"${script}")"
+		report "${format}: no kit title slide" "$(awk '$1 > 0' <<<"${slide}")"
 	fi
 	;;
 atelier-typst)

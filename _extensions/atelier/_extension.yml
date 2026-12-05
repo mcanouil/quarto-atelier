@@ -262,9 +262,10 @@ contributes:
       theme:
         - common/scss/mixins.scss
         - common/scss/a11y.scss
+        - common/scss/deck.scss
         - revealjs/deck.scss
       template-partials:
-        - revealjs/title-slide.html
+        - common/revealjs/title-slide.html
       revealjs-plugins:
         - a11y
         - codefrag
