@@ -1,0 +1,28 @@
+---
+title: Three formats
+author: Test Author
+date: 2026-01-01
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An atelier website page that also lists atelier-typst and atelier-revealjs loads each stylesheet, script and Typst definition once per format.
+        check: bash _checks/once-per-format.sh
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<nav id="quarto-sidebar"|<nav class="navbar', 'A paragraph with']
+    atelier-typst:
+      ensureTypstFileRegexMatches:
+        - ['A paragraph with']
+    atelier-revealjs:
+      ensureFileRegexMatches:
+        - ['<section', 'A paragraph with']
+---
+
+## Section
+
+A paragraph with *emphasis* and a [link](https://quarto.org).
+
+```python
+print("hello")
+```
