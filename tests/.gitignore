@@ -9,3 +9,4 @@
 *.typ
 _site/
 .quarto/
+**/_extensions/local/
