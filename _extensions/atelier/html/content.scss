@@ -205,28 +205,6 @@ html .callout > .callout-header a {
   }
 }
 
-// With a link in the title, the script for the collapsible callout moves the
-// toggle to the chevron, and Quarto's rules keyed on the header's aria-expanded
-// miss it. Repeat them for the chevron.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/4934
-// Remove when: the minimum Quarto version includes the fix.
-html .callout > .callout-header > .callout-btn-toggle[aria-expanded] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-  cursor: pointer;
-
-  &[aria-expanded="false"] .callout-toggle::before {
-    transform: rotate(-90deg);
-  }
-
-  &[aria-expanded="true"] .callout-toggle::before {
-    transform: none;
-  }
-}
-
 // Quarto keys its rules on the id of the header, so each selector repeats it to
 // win.
 $_atelier-title-block: "#title-block-header.quarto-title-block.default";
@@ -1127,7 +1105,7 @@ table.quarto-listing-table th a.sort {
 // Upstream: none filed (WCAG 1.4.11)
 // Remove when: Quarto draws the sort arrow from the current colour.
 table.quarto-listing-table th a.sort:is(.asc, .desc)::after {
-  @include atelier-icon-mask($colour: var(--atelier-muted), $forced: CanvasText);
+  @include kit-icon-mask($colour: var(--atelier-muted), $forced: CanvasText);
 }
 
 table.quarto-listing-table th a.sort.asc::after {
@@ -1207,19 +1185,6 @@ html table.quarto-listing-table a {
       color: var(--atelier-muted);
     }
   }
-}
-
-// The back link of a footnote is a 15px glyph, below the 24px target size. It
-// keeps its underline, so that colour is not the only mark of a link.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15064
-// Remove when: the minimum Quarto version includes the fix.
-.footnote-back {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  min-height: 24px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 // Quarto fades the appendix to opacity 0.9, which pulls the back-links and the

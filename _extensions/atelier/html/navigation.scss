@@ -821,7 +821,7 @@ $atelier-icon-code: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/s
 .code-tools-button:hover > .bi::before,
 .quarto-title-banner .code-tools-button > .bi::before,
 .quarto-title-banner .code-tools-button:hover > .bi::before {
-  @include atelier-icon-mask($atelier-icon-code);
+  @include kit-icon-mask($atelier-icon-code);
 }
 
 #quarto-search-results .aa-Panel,
@@ -1047,7 +1047,7 @@ $atelier-icon-reader: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000
 
 .navbar .quarto-reader-toggle:is(.reader, :not(.reader)) .bi::before,
 .sidebar-navigation .quarto-reader-toggle:is(.reader, :not(.reader)) .bi::before {
-  @include atelier-icon-mask($atelier-icon-reader, contain, $forced: LinkText);
+  @include kit-icon-mask($atelier-icon-reader, contain, $forced: LinkText);
 }
 
 .navbar .quarto-reader-toggle.reader {
@@ -1103,16 +1103,6 @@ $atelier-icon-reader: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000
 // Remove when: the minimum Quarto version includes the fix.
 #quarto-embed-header h6 {
   color: inherit;
-}
-
-// Quarto hides the image made for the other colour scheme but keeps its
-// lightbox link, which leaves an empty tab stop of 0 by 0 pixels. Hide the
-// link together with its image.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15170
-// Remove when: the minimum Quarto version includes the fix.
-body.quarto-light a.lightbox:has(> img.dark-content),
-body.quarto-dark a.lightbox:has(> img.light-content) {
-  display: none !important;
 }
 
 // Glightbox paints the backdrop at 0.7 black from a rule of the same weight, so the

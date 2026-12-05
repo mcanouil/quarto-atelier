@@ -1,0 +1,33 @@
+---
+title: Figure alt text
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A figure with no alt text warns once with the extension name, and fig-alt keeps its text in the PDF.
+        warnings: exhaustive
+        errors: strict
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] Figure "fig-plain" has no alt text\. Add fig-alt\.'
+        count: 1
+    atelier-typst:
+      # Typst stops a PDF/UA-1 render on an image with no alt text, after the warning.
+      shouldError: true
+      printsMessage:
+        - level: WARN
+          regex: '\[atelier\] Figure "fig-plain" has no alt text\. Add fig-alt\.'
+          count: 1
+        - level: ERROR
+          regex: 'PDF/UA-1 error: missing alt text'
+---
+
+![A captioned figure.](figure.svg){#fig-plain}
+
+![](figure.svg){fig-align="center" fig-alt="A centred figure."}

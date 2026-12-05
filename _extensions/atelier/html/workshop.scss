@@ -574,7 +574,7 @@ $_atelier-icon-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/20
     height: 18px;
     margin-top: -9px;
     pointer-events: none;
-    @include atelier-icon-mask(
+    @include kit-icon-mask(
       $_atelier-icon-check,
       14px,
       var(--atelier-on-accent),

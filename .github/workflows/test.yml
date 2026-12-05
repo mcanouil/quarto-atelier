@@ -28,5 +28,5 @@ jobs:
       # channel until Quarto 1.12 is released.
       quarto-channels: '["pre-release"]'
       # The Typst format sets `pdf-standard: ua-1`, so Quarto checks each PDF
-      # with veraPDF.
+      # with veraPDF. The checks of `tests/_checks/a11y-pdfua.sh` run it too.
       quarto-tools: verapdf
