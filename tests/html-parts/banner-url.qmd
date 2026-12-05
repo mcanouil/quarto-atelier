@@ -1,0 +1,22 @@
+---
+title: Title block with a remote image banner
+format: atelier-html
+title-block-banner: https://example.com/banner.jpg
+title-block-banner-color: body
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A banner image at a web address covers the title block, and a banner text colour that is no colour is left out with a warning.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['#title-block-header\.kit-title-block\.kit-title-banner \{ background-image: url\("https://example\.com/banner\.jpg"\); background-size: cover; background-position: center; \}']
+        - ['background-color: https', 'color: body']
+      printsMessage:
+        level: WARN
+        regex: 'title-block-banner-color "body" is not a colour'
+---
+
+A paragraph.

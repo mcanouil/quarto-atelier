@@ -28,10 +28,7 @@ local LABELS = {
   'announcement-success',
   'announcement-notice',
   'announcement-region',
-  'toc-reading-time',
   'toc-updated',
-  'toc-copy-link',
-  'toc-link-copied',
   'table-scroll',
   'previous',
   'next',
@@ -40,7 +37,6 @@ local LABELS = {
   'page-metadata',
   'home',
   'logo-link',
-  'code-window',
   'version',
   'opens-in-new-tab',
 }
@@ -197,40 +193,6 @@ local function publish_options(doc)
   return nil
 end
 
---- Read the line spec of a block as Code Window reads it.
---- `code-window-lines` comes first. `code-line-numbers` is used when it holds
---- a line spec and not `true` or `false`.
---- @param block table The code block
---- @return string|nil The line spec, or nil when the block has none
-local function read_line_spec(block)
-  local spec = block.attributes['code-window-lines']
-  if spec ~= nil and spec ~= '' then
-    return spec
-  end
-  spec = block.attributes['code-line-numbers']
-  if spec == nil or spec == '' or spec == 'true' or spec == 'false' then
-    return nil
-  end
-  return spec
-end
-
---- Copy the line spec of a block to `atelier-highlight`.
---- Quarto documents line highlighting for Reveal.js only, so in HTML it keeps
---- just the `number-lines` class. The code-blocks script marks the lines.
---- @param block table The code block
---- @return table|nil The block with the attribute, or nil when it has no line spec
-local function copy_line_spec(block)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') then
-    return nil
-  end
-  local spec = read_line_spec(block)
-  if spec == nil then
-    return nil
-  end
-  block.attributes['atelier-highlight'] = spec
-  return block
-end
-
 --- The width-to-height ratio from which a hero image counts as wide and goes
 --- below the text. A social card is about 1.9, a 16:9 screenshot about 1.78.
 --- @type number
@@ -307,5 +269,5 @@ local function mark_hero_images(div)
 end
 
 return {
-  { Pandoc = publish_options, CodeBlock = copy_line_spec, Div = mark_hero_images },
+  { Pandoc = publish_options, Div = mark_hero_images },
 }

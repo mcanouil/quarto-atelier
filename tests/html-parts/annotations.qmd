@@ -1,0 +1,21 @@
+---
+title: Code annotations
+format: atelier-html
+engine: markdown
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Annotation markers take the accent fill with the on-accent text, and the gutter takes the code surface.
+        check: bash _checks/html-parts-css.sh
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="code-annotation-anchor"']
+        - []
+---
+
+```python
+x = 1 # <1>
+```
+
+1. Set x.

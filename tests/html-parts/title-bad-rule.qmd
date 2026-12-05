@@ -1,0 +1,21 @@
+---
+title: Title block with a rule that is not valid
+format: atelier-html
+extensions:
+  atelier:
+    title-block:
+      rule: dotted
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A rule that is not valid stops the render with the list of values.
+        errors: strict
+    atelier-html:
+      shouldError: true
+      printsMessage:
+        level: ERROR
+        regex: '\[atelier\] extensions\.atelier\.title-block\.rule "dotted" is not valid; use plain, gilded or none'
+---
+
+A paragraph.

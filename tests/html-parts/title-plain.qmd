@@ -1,0 +1,19 @@
+---
+title: Title block with the plain rule
+format: atelier-html
+extensions:
+  atelier:
+    title-block:
+      rule: plain
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The plain rule is a setting; with no date or DOI the title block has no empty meta element and no kicker.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="kit-title-rule kit-title-rule-plain"']
+        - ['kit-title-rule-gilded', 'class="quarto-title-meta', 'class="kit-kicker"']
+---
+
+A paragraph.

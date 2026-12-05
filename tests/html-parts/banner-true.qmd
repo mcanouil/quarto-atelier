@@ -1,0 +1,16 @@
+---
+title: Title block with the preset banner
+format: atelier-html
+title-block-banner: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A banner set to true keeps the ground gradient of the preset, with no banner style of its own.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="quarto-title-block kit-title-block kit-title-banner']
+        - ['#title-block-header\.kit-title-block\.kit-title-banner \{']
+---
+
+A paragraph.
