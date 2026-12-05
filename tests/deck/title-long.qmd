@@ -1,0 +1,23 @@
+---
+title: A talk title long enough to wrap over several lines of the title slide
+format: atelier-revealjs
+extensions:
+  atelier:
+    mode: workshop
+    duration: 1h 30min
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A long title takes the class that shrinks it, and a workshop deck shows its duration on the title slide.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="title-slide" class="[^"]*kit-title-slide[^"]* kit-long[ "]'
+          - '<p class="kit-duration"><span class="kit-duration-label">[^<]+</span> 1(&nbsp;| )h(&nbsp;| )30(&nbsp;| )min</p>'
+        - - 'class="kit-title-rights"'
+---
+
+## Content
+
+A paragraph.

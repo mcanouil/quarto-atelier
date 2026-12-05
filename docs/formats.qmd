@@ -175,19 +175,21 @@ Quarto's own `.solution` blocks stay in place, and a reference such as `@sol-a` 
 The deck is 1280 by 720 pixels.
 It shows the slide number as "n/total" and a progress bar.
 
-- The title slide shows the title, the subtitle, the authors, and the date.
+- The title slide shows the title, the subtitle, the authors, the date, and the `copyright` and the `license`, at the bottom left.
+  A long title gets a smaller size.
 - Each level-1 heading makes a section slide, painted with the chrome colours of the site.
   With `slide-level: 1`, a level-1 heading makes a content slide instead.
 - A slide with the class `.dark` uses the dark colours.
-- The menu button, the chalkboard buttons, and the footer share one row at the bottom of each slide.
-- The footer shows the title of the document on the left and your `footer` text in the centre.
-  The `copyright` and the `license` show in the same row, and every item sits on one centre line.
-  The slide number is at the right end of that row, also when the deck has a logo.
-- With a logo, the title slide shows it above the title, and the other slides show it in that row.
+- The menu button and the chalkboard buttons sit at the bottom left of each slide, and the footer comes after them, on the same centre line.
+- The footer has three slots.
+  The left slot shows the title of the document, and the centre slot your `footer` text.
+  The right slot shows the `copyright` and the `license`, then the slide number, then the logo.
+  If a slot cuts its text, the full text shows when you hold the pointer over the slot.
+- With a logo, the title slide shows it above the title, and the other slides show it in the footer.
   A dark slide shows the dark image of the logo.
-- The title slide shows only your `footer` text in that row, with no slide number.
+- The title slide has no footer, no slide number, and no progress bar.
   A section slide shows no slide number.
-- A PDF export (`?print-pdf`) shows the same row on each page, with the footer of the slide on that page.
+- A PDF export (`?print-pdf`) shows the footer on each page, with the footer of the slide on that page.
   The slide number shows only the number of the page, not "n/total".
 
 ::: {layout-ncol=2}

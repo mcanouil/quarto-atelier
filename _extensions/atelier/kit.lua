@@ -89,20 +89,6 @@ function M.closing(meta, settings)
   return loader.common('closing').model(meta, merged, M.ctx)
 end
 
---- Answer the visible text of the marks of an author, in display order:
---- corresponding, equal contribution, deceased.
---- @param author KitAuthor
---- @return string[]
-function M.author_marks(author)
-  local marks = {}
-  for _, mark in ipairs(loader.common('authors').MARKS) do
-    if author.marks[mark] then
-      marks[#marks + 1] = M.ctx.label('kit-author-' .. mark)
-    end
-  end
-  return marks
-end
-
 --- Answer the photo file of an author relative to the folder of the
 --- document, as an HTML page and a Typst document read it, or nil when the
 --- author has no photo that can be shown.
