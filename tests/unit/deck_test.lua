@@ -181,11 +181,31 @@ cases['deck-title-slide-flat-full'] = function()
   equal(data.long, false, 'short title')
   equal(#data.people[1].affiliations, 2, 'every affiliation')
   equal(pandoc.utils.stringify(data.people[1].affiliations[1].name), 'One', 'affiliation name')
-  equal(pandoc.utils.stringify(data.people[1].affiliations[1].url), 'https://one.example', 'affiliation link')
+  equal(pandoc.write(pandoc.Pandoc({ pandoc.Plain(data.people[1].affiliations[1].url) }), 'html'), 'https://one.example', 'affiliation link')
   equal(data.people[1].affiliations[2].url, nil, 'no link')
-  equal(pandoc.utils.stringify(data.people[1]['orcid-label']), 'ORCID profile for Ana', 'ORCID label')
+  equal(pandoc.write(pandoc.Pandoc({ pandoc.Plain(data.people[1]['orcid-label']) }), 'html'), 'ORCID profile for Ana', 'ORCID label')
   equal(#data.people[1].marks, 2, 'marks')
   equal(meta['title-slide-attributes']['data-state'], 'own kit-bare', 'author state kept, no dark state')
+end
+
+cases['deck-title-slide-attributes-escaped'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local meta = { title = pandoc.MetaInlines(pandoc.Inlines('Short')) }
+  deck.title_slide(meta, {
+    people = { {
+      name = 'Ana "Nan"', photo = 'a.png', photo_alt = 'x" onerror="alert(1)', orcid = '0000-0002-0000-0000',
+      url = 'https://a.example/?q="x"', email = 'a@b.c',
+      affiliations = { { name = 'One', url = 'https://one.example/"' } },
+    } },
+  }, ctx)
+  local person = meta['kit-title-slide'].people[1]
+  local function html_of(value)
+    return pandoc.write(pandoc.Pandoc({ pandoc.Plain(value) }), 'html')
+  end
+  equal(html_of(person['photo-alt']), 'x&quot; onerror=&quot;alert(1)', 'photo alt escaped')
+  equal(html_of(person.url), 'https://a.example/?q=&quot;x&quot;', 'author link escaped')
+  equal(html_of(person.affiliations[1].url), 'https://one.example/&quot;', 'affiliation link escaped')
+  equal(html_of(person['orcid-label']), 'ORCID profile for Ana &quot;Nan&quot;', 'ORCID label escaped')
 end
 
 cases['deck-title-slide-bad-background'] = function()

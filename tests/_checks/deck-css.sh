@@ -17,7 +17,7 @@ if [ "${format}" != "revealjs" ]; then
 	skip_format "deck-css"
 fi
 
-theme="$(find "${output%.html}_files/libs/revealjs/dist/theme" -name 'quarto-*.css' | head -n 1)"
+theme="$(find "${output%.html}_files/libs/revealjs/dist/theme" -name 'quarto-*.css' 2>/dev/null | head -n 1 || true)"
 if [ -z "${theme}" ]; then
 	printf 'Bail out! no compiled theme next to %s\n' "${output}"
 	exit 1

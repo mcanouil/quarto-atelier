@@ -107,7 +107,7 @@ atelier-html | atelier-revealjs)
 		report "${format}: kit-deck script once" "$(awk '$1 > 1' <<<"${script}")"
 		require "${format}: kit title slide" "${slide}"
 		report "${format}: kit title slide once" "$(awk '$1 > 1' <<<"${slide}")"
-		href="$(grep -oE 'href="[^"]*revealjs/dist/theme/quarto-[^"]*\.css"' "${output}" | head -n 1 | sed -E 's/^href="//; s/"$//')"
+		href="$({ grep -oE 'href="[^"]*revealjs/dist/theme/quarto-[^"]*\.css"' "${output}" || true; } | head -n 1 | sed -E 's/^href="//; s/"$//')"
 		theme="$(dirname "${output}")/${href}"
 		[[ -n "${href}" && -f "${theme}" ]] || {
 			printf 'Bail out! compiled deck theme not found from %s\n' "${output}"

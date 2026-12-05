@@ -370,6 +370,19 @@ local function meta_inlines(value)
   return pandoc.MetaInlines(inlines)
 end
 
+--- Answer a text that the title slide partial puts in an HTML attribute, as
+--- raw HTML with `&`, `<`, `>` and the quotes escaped. Pandoc escapes a
+--- metadata string for the text of an element, which leaves `"` as it is,
+--- so a quote would end the attribute.
+--- @param text string
+--- @return pandoc.MetaInlines
+local function attribute_meta(text)
+  local escaped = text:gsub('[&<>"\']', {
+    ['&'] = '&amp;', ['<'] = '&lt;', ['>'] = '&gt;', ['"'] = '&quot;', ["'"] = '&#39;',
+  })
+  return pandoc.MetaInlines({ pandoc.RawInline('html', escaped) })
+end
+
 --- @type string[] Author marks, in order, with the label of each.
 local MARKS = { 'corresponding', 'equal', 'deceased' }
 
@@ -392,8 +405,8 @@ local function author_meta(author, index, full, ctx)
     item.degrees = pandoc.MetaString(text_of(author.degrees))
   end
   if text_of(author.photo) then
-    item.photo = pandoc.MetaString(author.photo)
-    item['photo-alt'] = pandoc.MetaString(text_of(author.photo_alt) or '')
+    item.photo = attribute_meta(author.photo)
+    item['photo-alt'] = attribute_meta(text_of(author.photo_alt) or '')
   end
   local affiliations = {}
   for position, affiliation in ipairs(author.affiliations or {}) do
@@ -403,7 +416,7 @@ local function author_meta(author, index, full, ctx)
     if text_of(affiliation.name) then
       affiliations[#affiliations + 1] = {
         name = pandoc.MetaString(text_of(affiliation.name)),
-        url = text_of(affiliation.url) and pandoc.MetaString(text_of(affiliation.url)) or nil,
+        url = text_of(affiliation.url) and attribute_meta(text_of(affiliation.url)) or nil,
       }
     end
   end
@@ -414,14 +427,14 @@ local function author_meta(author, index, full, ctx)
     return item
   end
   if text_of(author.url) then
-    item.url = pandoc.MetaString(text_of(author.url))
+    item.url = attribute_meta(text_of(author.url))
   end
   if text_of(author.email) then
-    item.email = pandoc.MetaString(text_of(author.email))
+    item.email = attribute_meta(text_of(author.email))
   end
   if text_of(author.orcid) then
-    item.orcid = pandoc.MetaString(text_of(author.orcid))
-    item['orcid-label'] = pandoc.MetaString((ctx.label('kit-author-orcid-profile'):gsub('{name}', function()
+    item.orcid = attribute_meta(text_of(author.orcid))
+    item['orcid-label'] = attribute_meta((ctx.label('kit-author-orcid-profile'):gsub('{name}', function()
       return author.name
     end)))
   end
