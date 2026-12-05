@@ -24,20 +24,20 @@ if [ -z "${css}" ]; then
 fi
 
 expect "annotation-marker-accent" "markers on var(--kit-accent) with var(--kit-on-accent)" \
-	grep -qF 'background-color:var(--kit-accent);color:var(--kit-on-accent)' "${css}"
+	has "${css}" 'background-color:var(--kit-accent);color:var(--kit-on-accent)'
 expect "annotation-gutter-code-bg" "the gutter backing on var(--kit-code-bg)" \
-	grep -qF '.code-annotation-gutter-bg{background-color:var(--kit-code-bg)}' "${css}"
+	has "${css}" '.code-annotation-gutter-bg{background-color:var(--kit-code-bg)}'
 expect "copy-icon-mask" "the copy icon drawn as a mask" \
 	grep -qE '\.code-copy-button>\.bi::before\{[^}]*mask:' "${css}"
 expect "mermaid-subgraph-paper" "the Mermaid subgraph fill mixed from var(--kit-paper)" \
-	grep -qF ':root:root{--mermaid-fg-color--lightest: color-mix(in srgb, var(--kit-paper) 92%, var(--kit-ink))}' "${css}"
+	has "${css}" ':root:root{--mermaid-fg-color--lightest: color-mix(in srgb, var(--kit-paper) 92%, var(--kit-ink))}'
 expect "print-dark-page-ink" "dark pages reset to white paper in print" \
-	grep -qF '@media print{html body.quarto-dark{--kit-paper: #fff;' "${css}"
+	has "${css}" '@media print{html body.quarto-dark{--kit-paper: #fff;'
 expect "phone-width-break" "long strings break instead of widening the page" \
-	grep -qF 'body{overflow-wrap:break-word}' "${css}"
+	has "${css}" 'body{overflow-wrap:break-word}'
 expect "phone-width-media" "media no wider than the main column" \
-	grep -qF 'main :is(img,svg,video,canvas,iframe,embed,object){max-width:100%}' "${css}"
+	has "${css}" 'main :is(img,svg,video,canvas,iframe,embed,object){max-width:100%}'
 expect "title-block-link-underline" "title block links underlined, the ORCID badge left out" \
-	grep -qF '#title-block-header.kit-title-block a:not(.kit-orcid,[class*=orcid]){text-decoration:underline}' "${css}"
+	has "${css}" '#title-block-header.kit-title-block a:not(.kit-orcid,[class*=orcid]){text-decoration:underline}'
 
 tap_done

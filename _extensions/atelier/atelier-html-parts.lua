@@ -31,8 +31,8 @@ local ctx = atelier.ctx
 local authors = atelier.loader.common('authors')
 local logo = atelier.loader.common('logo')
 local common_motifs = atelier.loader.common('motifs')
+local data_uri = atelier.loader.common('data-uri')
 local str = atelier.loader.vendor('string')
-local colour = atelier.loader.vendor('colour')
 
 --- @type table<string, boolean> Values of the `rule` option.
 local RULES = { plain = true, gilded = true, none = true }
@@ -43,28 +43,17 @@ local function is_page()
   return quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs')
 end
 
---- Answer the plain text of a metadata value, or nil.
---- @param value any
---- @return string|nil
-local function text_of(value)
-  if value == nil then
-    return nil
-  end
-  local text = pandoc.utils.stringify(value)
-  return text ~= '' and text or nil
-end
-
 --- Answer the settings of the title block from `extensions.atelier.title-block`.
 --- @param meta pandoc.Meta
 --- @return { kicker: string|nil, rule: string }
 local function title_settings(meta)
   local options = meta.extensions and meta.extensions.atelier or {}
   local title = options['title-block'] or {}
-  local rule = text_of(title.rule) or 'gilded'
+  local rule = str.to_string(title.rule) or 'gilded'
   if not RULES[rule] then
     ctx.stop(string.format('extensions.atelier.title-block.rule "%s" is not valid; use plain, gilded or none.', rule))
   end
-  return { kicker = text_of(title.kicker), rule = rule }
+  return { kicker = str.to_string(title.kicker), rule = rule }
 end
 
 --- Answer the corner motif of the page: the motif of the preset of each
@@ -114,36 +103,23 @@ local function authors_html(meta)
     end
     author.photo = path
   end
-  local heading = meta.labels and meta.labels.authors and pandoc.utils.stringify(meta.labels.authors) or ''
+  local heading = str.to_string(meta.labels and meta.labels.authors) or ''
   return '<div class="kit-meta-group" role="group" aria-labelledby="kit-meta-authors">'
     .. '<div class="quarto-title-meta-heading" id="kit-meta-authors">' .. str.escape_html(heading) .. '</div>'
     .. authors.html(list, { photos = true, marks = true, grouped = true }, ctx) .. '</div>'
 end
 
---- Answer the hex form of a hex or named colour, or nil for any other value.
---- @param value string
---- @return string|nil
-local function hex_of(value)
-  if colour.is_named_colour(value) then
-    return colour.named_to_HTML(value)
-  end
-  local hex = colour.expand_hex_colour(value)
-  return hex:match('^#%x%x%x%x%x%x$') and hex or nil
-end
-
---- Answer the text colour that reads best on a hex or named banner colour,
---- or nil when the colour has another form.
+--- Answer the text colour, black or white, with the higher contrast on a
+--- banner colour, or nil when the value is not a colour.
 --- @param background string
 --- @return string|nil
 local function text_on(background)
-  local hex = hex_of(background)
-  if hex == nil then
+  local fill = palette.parse(background)
+  if fill == nil then
     return nil
   end
-  if colour.contrast_ratio(hex, '#000000') >= colour.contrast_ratio(hex, '#ffffff') then
-    return '#000000'
-  end
-  return '#ffffff'
+  local black, white = palette.parse('#000000'), palette.parse('#ffffff')
+  return palette.ratio(fill, black) >= palette.ratio(fill, white) and '#000000' or '#ffffff'
 end
 
 --- Answer a CSS value of the banner options, and stop on a value that could
@@ -167,15 +143,14 @@ local function add_banner_style(meta)
   if banner == nil or pandoc.utils.type(banner) == 'boolean' then
     return
   end
-  local value = text_of(banner)
+  local value = str.to_string(banner)
   if value == nil or value == 'true' or value == 'false' then
     return
   end
   value = css_value('title-block-banner', value)
   local rules = {}
-  local text = text_of(meta['title-block-banner-color'])
-  local input_dir = pandoc.path.directory(quarto.doc.input_file or '')
-  local file = io.open(pandoc.path.join({ input_dir, value }), 'r')
+  local text = str.to_string(meta['title-block-banner-color'])
+  local file = io.open(data_uri.from_document(value), 'r')
   if file ~= nil then
     file:close()
     quarto.doc.add_resource(value)
