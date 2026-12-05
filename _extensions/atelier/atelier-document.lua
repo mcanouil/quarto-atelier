@@ -21,7 +21,6 @@ local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.l
 local ctx = atelier.ctx
 local loader = atelier.loader
 local check = loader.vendor('schema-check')
-local meta_mod = loader.vendor('metadata')
 local authors = loader.common('authors')
 local closing = loader.common('closing')
 local end_matter = loader.common('end-matter')
@@ -48,24 +47,7 @@ local function text_of(value)
   return pandoc.utils.stringify(value)
 end
 
---- @type boolean|nil Whether the project is a Quarto book, read once.
-local project_in_book = nil
-
---- Answer whether the page is a chapter of a Quarto book. A filter does not
---- get `book` in the document metadata, so it also comes from the project
---- metadata.
---- @param meta table The document metadata
---- @return boolean
-local function in_book(meta)
-  if meta.book ~= nil then
-    return true
-  end
-  if project_in_book == nil then
-    local project = meta_mod.get_project_metadata()
-    project_in_book = project ~= nil and project.book ~= nil
-  end
-  return project_in_book
-end
+local in_book = atelier.in_book
 
 --- Answer which of the copyright and the licence Quarto shows in its HTML
 --- appendix, as Copyright and Reuse. Quarto shows no appendix in a book or

@@ -53,6 +53,9 @@ local WHITE = { r = 255, g = 255, b = 255, a = 1 }
 --- @type number Contrast of the muted and accent text of the chrome, as `$_atelier-chrome-text-ratio` of `html/chrome.scss`.
 local CHROME_TEXT_RATIO = 4.6
 
+--- @type number Contrast of the accent ink on its soft fill, as `$_atelier-accent-ink-ratio` of `html/chrome.scss`.
+local ACCENT_INK_RATIO = 4.6
+
 --- Build a colour from a hex string such as `#1b242e`, `#fff` or `#1b242e80`.
 --- @param hex string
 --- @return Colour|nil
@@ -538,6 +541,7 @@ function M.resolve(inputs)
     ctx.stop('atelier-preset must be default, quarto, or terminal, but was ' .. tostring(preset) .. '.')
   end
 
+  local brand_primary = v.get('primary') ~= nil
   if inputs.kit ~= nil and preset ~= 'default' then
     apply_kit(v, preset, inputs.kit)
   end
@@ -584,8 +588,12 @@ function M.resolve(inputs)
   local accent_source = v.colour('atelier-chrome-accent')
     or (pinned and pinned.accent)
     or page_accent
+  local accent_ground = t['navbar-surface']
+  if preset == 'quarto' and brand_primary then
+    accent_ground = t['navbar-bg']
+  end
   t['navbar-accent'] = v.colour('atelier-chrome-accent')
-    or contrast_on_tint(accent_source, t['navbar-surface'], soft_alpha, CHROME_TEXT_RATIO)
+    or contrast_on_tint(accent_source, accent_ground, soft_alpha, CHROME_TEXT_RATIO)
   t['navbar-muted'] = v.colour('atelier-chrome-muted')
     or atelier_theme_contrast(M.mix(t['navbar-fg'], t['navbar-bg'], 0.65), t['navbar-surface'], CHROME_TEXT_RATIO)
   t['navbar-accent-soft'] = with_alpha(t['navbar-accent'], soft_alpha)
@@ -621,7 +629,7 @@ function M.resolve(inputs)
   t['border'] = mix_rendered(page_fg, page_bg, 0.14)
   t['control-border'] = contrast(M.mix(page_fg, page_bg, 0.55), page_bg, 3)
   t['accent-soft'] = mix_rendered(page_accent, page_bg, 0.13)
-  t['accent-ink'] = contrast(M.mix(page_accent, page_fg, 0.72), t['accent-soft'], 4.5)
+  t['accent-ink'] = contrast(M.mix(page_accent, page_fg, 0.72), t['accent-soft'], ACCENT_INK_RATIO)
   t['accent-mark'] = contrast(page_accent, page_bg, 3)
   local landing_surface = M.mix(page_bg, page_fg, 0.95)
   local text_surfaces = { page_bg, t['surface'], landing_surface }
@@ -747,9 +755,13 @@ local function brand_variables(scheme)
       values[sass_name] = colours[name]
     end
   end
-  local headings = processed and processed.typography and processed.typography.headings
-  if type(headings) == 'table' and headings.color ~= nil then
-    values['headings-color'] = colours[headings.color] or headings.color
+  local typography = processed and processed.typography or {}
+  local typography_colours = { headings = 'headings-color', link = 'link-color' }
+  for role, sass_name in pairs(typography_colours) do
+    local entry = typography[role]
+    if type(entry) == 'table' and entry.color ~= nil then
+      values[sass_name] = colours[entry.color] or entry.color
+    end
   end
   return values
 end

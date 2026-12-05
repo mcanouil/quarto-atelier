@@ -221,6 +221,18 @@ $border-color: null;
   --veil-accent: var(--atelier-accent-mark);
 }
 
+// Bootstrap bakes the link colour into `--bs-link-color-rgb` when Sass
+// compiles, so a body link would miss the lifted `--kit-link` token. These two
+// rules keep the specificity of the Bootstrap `a` rule, so every class rule
+// still wins.
+a {
+  color: var(--atelier-link);
+}
+
+a:where(:hover) {
+  color: var(--atelier-link-hover);
+}
+
 // Quarto inks breadcrumb links with the raw link colour, which a pale or deep
 // primary leaves under 4.5:1 on the page. The resting ink is the muted text and
 // the hover ink is the link hover token. The breadcrumb in the secondary
@@ -1456,9 +1468,16 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     }
 
     footer.footer,
-    footer.footer .nav-footer {
+    footer.footer .nav-footer,
+    #title-block-header.kit-title-banner {
       background: #fff !important;
       color: $atelier-print-ink !important;
+    }
+
+    #title-block-header.kit-title-banner {
+      --kit-on-ground-text: #{$atelier-print-ink} !important;
+      --kit-on-ground-title: #{$atelier-print-ink} !important;
+      --kit-on-ground-accent: #{$atelier-print-link} !important;
     }
   }
 }

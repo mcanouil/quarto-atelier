@@ -286,6 +286,9 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   box-sizing: border-box;
   max-width: none;
   min-width: 0;
+}
+
+.reveal .footer.kit-footer :is(.atelier-slot-text, .atelier-slot-rights) {
   pointer-events: auto;
 }
 
@@ -431,6 +434,13 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   }
 }
 
+// The reduced motion rule of `common/scss/a11y.scss` gives every property a
+// transition of 0.01ms, so the slide number would keep the visibility of the
+// slide before for a moment, hidden to a screen reader but in the tab order.
+.reveal :is(.slide-number, .slide-number *, .slide-chalkboard-buttons) {
+  transition: none !important;
+}
+
 @include kit-slide-state("kit-dark") {
   :is(.footer.kit-footer, .slide-number) {
     color: var(--atelier-muted);
@@ -453,13 +463,14 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 
 // THE TITLE SLIDE
 // The layout comes from `common/scss/deck.scss`; the colours stay those of
-// Atelier.
+// Atelier, at full opacity, so the muted text keeps its contrast.
 .reveal .slides section.kit-title-slide {
   --kit-title-rule: var(--atelier-accent-mark);
 }
 
 .reveal .slides section.kit-title-slide :is(.subtitle, .date, .date-modified, .kit-duration, .kit-meta-heading, .kit-author-degrees, .kit-author-marks, .kit-author-email, .affiliation, .kit-title-rights) {
   color: var(--atelier-muted);
+  opacity: 1;
 }
 
 .reveal .slides section.kit-title-slide p.author {
@@ -710,9 +721,12 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 // an empty float of the shape of the motif, which `revealjs/motif-guard.html`
 // moves to the top right corner of the window. The slide clips the part of
 // the float below its content, so Reveal.js centres the content, not the
-// float.
+// float. The float takes no transition: the reduced motion rule of
+// `common/scss/a11y.scss` gives every property a transition of 0.01ms, and
+// the guard then reads the size of the float before its change.
 .reveal .slides section.kit-section.kit-motif::before {
   content: "";
+  transition: none !important;
   float: right;
   width: calc(var(--slide-width, 1280px) * var(--kit-motif-size));
   height: calc(var(--slide-width, 1280px) * var(--kit-motif-size) + var(--atelier-motif-cut, 0px));

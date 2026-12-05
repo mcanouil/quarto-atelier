@@ -1,0 +1,20 @@
+---
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In an atelier HTML book with chapter-contents on, the title block of each chapter and appendix page lists its sections under "In this chapter", to chapter-toc-depth; a page with no section and the unnumbered preface list none.
+        check: bash _checks/book-chapter-header.sh
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<header id="title-block-header"[^>]*kit-title-block']
+        - ['class="kit-chapter-contents"']
+---
+
+# Preface {.unnumbered}
+
+A preface with no numbered section.
+
+## About this book
+
+A section of the preface.

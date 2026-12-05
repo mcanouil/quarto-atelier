@@ -13,7 +13,7 @@
 local kit = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = kit.ctx
 local workshop = kit.loader.common('workshop')
-local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
+local meta_mod = kit.loader.vendor('metadata')
 
 local M = {}
 

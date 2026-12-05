@@ -1,0 +1,13 @@
+# First chapter
+
+## Section A {#sec-a}
+
+A paragraph.
+
+### Deep {#sec-deep}
+
+A paragraph.
+
+## Section B {#sec-b}
+
+A paragraph.

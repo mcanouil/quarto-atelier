@@ -9,7 +9,10 @@ glue writes: `kicker`, `motif`, `logo`, `authors`, `photos`, `doi`, `rule`
 (`plain` or `gilded`; the glue leaves it out for `none`), `contents`,
 `fields` (extra meta groups with `id`, `label` and `value`), `has-meta`,
 `region` and `class`.
+With no `kit-title-block` metadata, as on a page with
+`title-block-style: none`, it writes the plain title block of Pandoc.
 -->
+$if(kit-title-block)$
 <header id="title-block-header" class="quarto-title-block kit-title-block$if(title-block-banner)$ kit-title-banner$endif$$if(kit-title-block.photos)$ kit-title-photos$endif$$if(kit-title-block.class)$ $kit-title-block.class$$endif$ page-columns page-full"$if(kit-title-block.region)$ role="none"$endif$>
 $if(kit-title-block.motif)$
 <div class="kit-title-motif" aria-hidden="true">$kit-title-block.motif$</div>
@@ -102,3 +105,24 @@ $endfor$
 $endif$
 </div>
 </header>
+$else$
+<header id="title-block-header">
+$if(title)$<h1 class="title">$title$</h1>$endif$
+$if(subtitle)$
+<p class="subtitle">$subtitle$</p>
+$endif$
+$for(author)$
+<p class="author">$author$</p>
+$endfor$
+
+$if(date)$
+<p class="date">$date$</p>
+$endif$
+$if(abstract)$
+<div class="abstract">
+<div class="abstract-title">$abstract-title$</div>
+$abstract$
+</div>
+$endif$
+</header>
+$endif$

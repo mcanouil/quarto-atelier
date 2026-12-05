@@ -110,24 +110,27 @@ local function faces(fonts_dir)
 end
 
 --- Answer the preload entries of the regular and bold faces of each family
---- of each scheme, and of the monospace family when the page has code. Each
---- entry is a `stylesheets` item of `quarto.doc.add_html_dependency`, whose
---- `attribs` turn the link into a font preload.
+--- of each scheme, and of the monospace family when the page has code. With
+--- `options.monospace_regular`, a page with no code also preloads the regular
+--- monospace face. Each entry is a `stylesheets` item of
+--- `quarto.doc.add_html_dependency`, whose `attribs` turn the link into a font
+--- preload.
 --- @param fonts_dir string Fonts folder of the extension, with a trailing separator, that holds `fonts.css`
 --- @param families table<string, { base: string|nil, monospace: string|nil }> Families by scheme; leave out a family that the brand sets
 --- @param has_code boolean Whether the page has a code block
 --- @param ctx KitContext
+--- @param options { monospace_regular: boolean|nil }|nil
 --- @return { name: string, path: string, attribs: table<string, string> }[]
-function M.preload(fonts_dir, families, has_code, ctx)
+function M.preload(fonts_dir, families, has_code, ctx, options)
   local known = faces(fonts_dir)
   if known == nil then
     ctx.warn('no fonts.css in ' .. fonts_dir .. '; the fonts are not preloaded.')
     return {}
   end
   local entries, seen, warned = {}, {}, {}
-  local function add(family)
+  local function add(family, weights)
     local found = false
-    for _, weight in ipairs({ 400, 700 }) do
+    for _, weight in ipairs(weights) do
       for _, face in ipairs(known) do
         if face.family == family and covers(face.weight, weight) then
           found = true
@@ -151,12 +154,18 @@ function M.preload(fonts_dir, families, has_code, ctx)
   for _, scheme in ipairs({ 'light', 'dark' }) do
     local set = families[scheme] or {}
     for _, family in ipairs(names(set.base)) do
-      add(family)
+      add(family, { 400, 700 })
       break
     end
+    local monospace_weights = nil
     if has_code then
+      monospace_weights = { 400, 700 }
+    elseif options ~= nil and options.monospace_regular then
+      monospace_weights = { 400 }
+    end
+    if monospace_weights ~= nil then
       for _, family in ipairs(names(set.monospace)) do
-        add(family)
+        add(family, monospace_weights)
         break
       end
     end

@@ -22,9 +22,14 @@ local ctx = atelier.ctx
 --- @type string
 local HTML_DARK = ':root:has(> body.quarto-dark)'
 
---- The selectors of a deck, as `atelier-revealjs.lua` scopes the Atelier tokens.
+--- The selectors of a deck, as `atelier-revealjs.lua` scopes the Atelier
+--- tokens. The frame around a dark slide takes the dark tokens too, so the
+--- Atelier tokens that read a `kit` token get the dark value there.
 --- @type { light: string, dark: string }
-local DECK = { light = ':root:root', dark = '.reveal .slides section.dark' }
+local DECK = {
+  light = atelier.DECK_SCOPES.light,
+  dark = atelier.DECK_SCOPES.dark_all,
+}
 
 --- Add the tokens as the `kit-tokens` dependency.
 --- @param css string
