@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Check hook: the compiled theme of a deck holds the rules of
 # common/scss/deck.scss that a PDF export, a reduced motion request and the
-# title slide state depend on, and the deck script is linked.
+# title slide state depend on.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -39,9 +39,7 @@ expect "deck-footer-print" "the fixed footer hidden in print" \
 	has "${theme}" 'html.print-pdf .reveal>.footer{display:none}'
 expect "deck-menu-mask" "the menu icon drawn as a mask" \
 	grep -qE '\.reveal \.slide-menu-button \.fas\.fa-bars::before\{[^}]*mask:' "${theme}"
-expect "deck-script" "the deck script linked once" \
-	test "$(count "${output}" 'kit-deck-1.0.0/deck.js')" -eq 1
-expect "deck-no-measuring" "no script that measures the footer" \
+expect "deck-no-measuring" "the old slide number width measure gone" \
 	lacks "${output}" '--atelier-number-width'
 expect "deck-logo-slide-number" "the slide number kept at the bottom of a deck with a logo" \
 	has "${theme}" '.reveal.has-logo .slide-number.slide-number{top:auto;'

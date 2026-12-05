@@ -41,6 +41,11 @@ report() {
 	fi
 }
 
+# occurrences <file> <string>: how many times the file holds the string.
+occurrences() {
+	{ grep -oF -- "$2" "$1" || true; } | wc -l | tr -d ' '
+}
+
 # require <description> <count>
 require() {
 	if (($2 > 0)); then
@@ -80,7 +85,7 @@ atelier-html | atelier-revealjs)
 		for (i = 1; i <= NF; i++) if ($i ~ /^--kit-.*:$/) { if (seen[$i]++) print selector ": " $i }
 	}' <<<"${rules}")"
 	for id in kit-labels kit-a11y-document kit-code-blocks kit-toc-card; do
-		found="$({ grep -oF "<script id=\"${id}\"" "${output}" || true; } | wc -l | tr -d ' ')"
+		found="$(occurrences "${output}" "<script id=\"${id}\"")"
 		if [[ "${format}" == atelier-html ]]; then
 			require "${format}: ${id} script" "${found}"
 			report "${format}: ${id} script once" "$(awk '$1 > 1' <<<"${found}")"
@@ -88,15 +93,15 @@ atelier-html | atelier-revealjs)
 			report "${format}: no ${id} script" "$(awk '$1 > 0' <<<"${found}")"
 		fi
 	done
-	found="$({ grep -oF 'class="quarto-title-block kit-title-block' "${output}" || true; } | wc -l | tr -d ' ')"
+	found="$(occurrences "${output}" 'class="quarto-title-block kit-title-block')"
 	if [[ "${format}" == atelier-html ]]; then
 		require "${format}: kit title block" "${found}"
 		report "${format}: kit title block once" "$(awk '$1 > 1' <<<"${found}")"
 	else
 		report "${format}: no kit title block" "$(awk '$1 > 0' <<<"${found}")"
 	fi
-	script="$({ grep -oF 'kit-deck-1.0.0/deck.js' "${output}" || true; } | wc -l | tr -d ' ')"
-	slide="$({ grep -oF 'class="quarto-title-block kit-title-slide' "${output}" || true; } | wc -l | tr -d ' ')"
+	script="$(occurrences "${output}" 'kit-deck-1.0.0/deck.js')"
+	slide="$(occurrences "${output}" 'class="quarto-title-block kit-title-slide')"
 	if [[ "${format}" == atelier-revealjs ]]; then
 		require "${format}: kit-deck script" "${script}"
 		report "${format}: kit-deck script once" "$(awk '$1 > 1' <<<"${script}")"
@@ -108,7 +113,7 @@ atelier-html | atelier-revealjs)
 			printf 'Bail out! compiled deck theme not found from %s\n' "${output}"
 			exit 1
 		}
-		rules="$({ grep -oF '.reveal .slide-background.kit-ground{' "${theme}" || true; } | wc -l | tr -d ' ')"
+		rules="$(occurrences "${theme}" '.reveal .slide-background.kit-ground{')"
 		require "${format}: common deck rules" "${rules}"
 		report "${format}: common deck rules once" "$(awk '$1 > 1' <<<"${rules}")"
 	else

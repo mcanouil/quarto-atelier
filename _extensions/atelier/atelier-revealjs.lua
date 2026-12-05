@@ -250,11 +250,8 @@ local function motif_rules(scheme, tokens, dark)
     sized .. ' {',
     '  --kit-motif-size: ' .. string.format('%g', motifs.RATIO.title) .. ';',
     '}',
-    sized .. section .. ' {',
+    sized .. section .. ', ' .. slide .. ' {',
     '  --kit-motif-size: ' .. string.format('%g', motifs.RATIO.large) .. ';',
-    '}',
-    slide .. ' {',
-    '  --atelier-motif-size: ' .. string.format('%g', motifs.RATIO.large) .. ';',
     '}',
   }
   local surfaces = {
@@ -505,8 +502,8 @@ local function mark_slide(header)
     return nil
   end
   local dark = header.classes:includes(deck_base.DARK_CLASS)
+  deck_base.merge_state(header.attr)
   if deck_base.is_section(header, SLIDE_LEVEL) then
-    deck_base.merge_state(header.attr)
     if header.attributes['background-color'] == nil then
       header.attributes['background-color'] = dark and deck.dark_section_bg or deck.section_bg
     end
@@ -514,12 +511,10 @@ local function mark_slide(header)
     if not dark and deck.section_dark then
       header.classes:insert(deck_base.DARK_BACKGROUND_CLASS)
     end
-    return deck_base.section_slide(header, 0, { background = 'flat', dark = dark, number = { show = false } })
+    return deck_base.section_slide(header, 0, { background = 'flat', number = { show = false } })
   end
   if dark then
     deck_base.dark_slide(header.attr, { paper = deck.dark_bg })
-  else
-    deck_base.merge_state(header.attr)
   end
   return header
 end
@@ -552,11 +547,10 @@ local function fill_footer(div)
   end
   local own = pandoc.utils.blocks_to_inlines(div.content)
   local content = deck_base.footer(deck.furniture, deck.logo_html, { resolve = resolve_slot, own = own, number = deck.number })
-  for index, span in ipairs(content) do
+  for _, span in ipairs(content) do
     local text = pandoc.utils.stringify(span.content)
     if text ~= '' and span.classes:find_if(function(class) return TOOLTIP_SLOTS[class] end) then
       span.attributes.title = text
-      content[index] = span
     end
   end
   div.content = pandoc.Blocks({ pandoc.Div(pandoc.Plain(content), { class = 'atelier-footer-row' }) })

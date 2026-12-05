@@ -324,11 +324,6 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   white-space: nowrap;
 }
 
-.reveal .footer.kit-footer .kit-slot-right > .slide-number {
-  flex: none;
-  order: 2;
-}
-
 .reveal .footer.kit-footer .kit-footer-logo {
   display: flex;
   flex: none;
@@ -363,13 +358,16 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 }
 
 // THE SLIDE NUMBER
-// In the right slot, the number takes the size of Quarto's slide number
-// and proportional figures in place of the tabular figures of
-// `common/scss/deck.scss`, as the text of the footer, and its link is a flex box, so the parts of "3/13" have no space between
-// them; its text is trimmed as the text of the footer is. Reveal.js sets
-// `display` inline on the slide number.
+// In the right slot, between the rights and the logo, the number takes the
+// size of Quarto's slide number and proportional figures in place of the
+// tabular figures of `common/scss/deck.scss`, as the text of the footer, and
+// its link is a flex box, so the parts of "3/13" have no space between them;
+// its text is trimmed as the text of the footer is. Reveal.js sets `display`
+// inline on the slide number.
 // Remove when: never.
 .reveal .footer.kit-footer .kit-slot-right > .slide-number {
+  flex: none;
+  order: 2;
   position: static;
   height: auto;
   margin: 0;
@@ -470,10 +468,6 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 
 .reveal .slides section.kit-title-slide .kit-orcid-disc {
   fill: var(--atelier-accent-text);
-}
-
-.reveal .slides section.kit-title-slide .kit-orcid-glyph {
-  fill: var(--atelier-bg);
 }
 
 // THE SECTION SLIDES
@@ -701,8 +695,8 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 .reveal .slides section.kit-section.kit-motif::before {
   content: "";
   float: right;
-  width: calc(var(--slide-width, 1280px) * var(--atelier-motif-size));
-  height: calc(var(--slide-width, 1280px) * var(--atelier-motif-size) + var(--atelier-motif-cut, 0px));
+  width: calc(var(--slide-width, 1280px) * var(--kit-motif-size));
+  height: calc(var(--slide-width, 1280px) * var(--kit-motif-size) + var(--atelier-motif-cut, 0px));
   margin-top: calc(-1 * var(--atelier-slide-top, 0px));
   margin-right: calc(-1 * var(--atelier-slide-right, 0px));
   pointer-events: none;

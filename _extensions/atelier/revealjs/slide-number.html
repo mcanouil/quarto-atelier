@@ -24,12 +24,16 @@
 			return footer && footer.style.display !== "none" ? footer : null;
 		};
 
+		let endMin = "";
 		const measure = (reveal, slot) => {
 			if (!slot) return;
 			const fixed = [...slot.children].filter((el) => !el.classList.contains("atelier-slot-rights") && shown(el));
 			const edge = reveal.getBoundingClientRect().right;
 			const start = fixed.length ? Math.min(...fixed.map((el) => el.getBoundingClientRect().left)) : edge;
-			document.documentElement.style.setProperty("--atelier-end-min", `${edge - start}px`);
+			const value = `${edge - start}px`;
+			if (value === endMin) return;
+			endMin = value;
+			document.documentElement.style.setProperty("--atelier-end-min", value);
 		};
 
 		const place = (number) => {
