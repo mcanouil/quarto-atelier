@@ -17,6 +17,7 @@ _quarto:
         - - '#kit-task-list\(settings: \(:\)\)\['
           - '#kit-task\(true, "Done"\)'
           - '#kit-task\(false, "Not done"\)'
+          - '#kit-task\(true, "Done", \.\.\(:\)\) Later done task'
           - 'math\.equation\(block: false, alt: "E = mc\^2"'
           - 'math\.equation\(alt: "\\\\sum_\{n=1\}\^3 n = 6", block: true'
           - 'math\.equation\(block: false, alt: "area of a circle"'
@@ -28,6 +29,11 @@ _quarto:
 - [x] Done task
 - [ ] Open task
   - [ ] Nested open task
+
+A list whose first item is plain keeps its bullets, and its later task gets its box:
+
+- Plain item
+- [x] Later done task
 
 A plain list stays as it is:
 

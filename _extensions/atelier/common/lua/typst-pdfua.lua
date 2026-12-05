@@ -64,24 +64,38 @@ local function settings_code(settings, ctx)
   return '(' .. table.concat(parts, ', ') .. ')'
 end
 
---- Rewrite one bullet list when its first item is a task.
+--- Rewrite one bullet list that has a task. Pandoc reads the mark of each
+--- item on its own, so any item can be a task. A list of tasks only goes in a
+--- `kit-task-list` call, which hides the bullets; in a list that also has a
+--- plain item, each task gets its box and the settings, and the bullets stay.
 --- @param list pandoc.BulletList
 --- @param alts table<boolean, string> Alternative text of each state, as Typst strings
 --- @param code string Typst dictionary of the settings
---- @return pandoc.Blocks|nil
+--- @return pandoc.Blocks|pandoc.BulletList|nil
 local function rewrite_list(list, alts, code)
-  if M.task_state(list.content[1] or {}) == nil then
+  local tasks = 0
+  for _, item in ipairs(list.content) do
+    if M.task_state(item) ~= nil then
+      tasks = tasks + 1
+    end
+  end
+  if tasks == 0 then
     return nil
   end
+  local all = tasks == #list.content
+  local extra = all and '' or (', ..' .. code)
   for _, item in ipairs(list.content) do
     local done = M.task_state(item)
     if done ~= nil then
       local inlines = item[1].content
-      inlines[1] = pandoc.RawInline('typst', '#kit-task(' .. tostring(done) .. ', ' .. alts[done] .. ')')
+      inlines[1] = pandoc.RawInline('typst', '#kit-task(' .. tostring(done) .. ', ' .. alts[done] .. extra .. ')')
       if inlines[2] ~= nil and inlines[2].t == 'Space' then
         inlines[2] = pandoc.RawInline('typst', ' ')
       end
     end
+  end
+  if not all then
+    return list
   end
   return pandoc.Blocks({
     pandoc.RawBlock('typst', '#kit-task-list(settings: ' .. code .. ')['),
@@ -91,9 +105,9 @@ local function rewrite_list(list, alts, code)
 end
 
 --- Rewrite the task lists of a list of blocks, at any depth.
---- A bullet list whose first item starts with `☐` or `☒` goes in a
---- `kit-task-list` call, and each mark becomes a `kit-task` box with the
---- `kit-task-done` or `kit-task-open` label as alternative text.
+--- Each `☐` or `☒` mark at the start of a bullet item becomes a `kit-task`
+--- box with the `kit-task-done` or `kit-task-open` label as alternative
+--- text, and a list of tasks only goes in a `kit-task-list` call.
 --- @param blocks pandoc.Blocks|pandoc.Block[]
 --- @param settings table|nil Settings: `size` and `radius`, each a Typst length such as `0.8em` or `2pt`
 --- @param ctx KitContext

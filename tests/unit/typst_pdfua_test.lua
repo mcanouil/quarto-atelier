@@ -49,6 +49,18 @@ cases['typst-pdfua-task-lists-plain-list-kept'] = function()
   equal(text:find('kit-task', 1, true), nil, 'plain list unchanged')
 end
 
+cases['typst-pdfua-task-lists-mixed'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local list = pandoc.BulletList({
+    { pandoc.Plain({ pandoc.Str('plain') }) },
+    task_item('\u{2612}', 'a'),
+  })
+  local text = typst_of(typst_pdfua.task_lists({ list }, { size = '1em' }, ctx))
+  contains(text, '#kit-task(true, "Done", ..(size: 1em)) a', 'task box of a later item, with the settings')
+  equal(text:find('\u{2612}', 1, true), nil, 'no ballot glyph left')
+  equal(text:find('kit-task-list', 1, true), nil, 'a list with a plain item keeps its bullets')
+end
+
 cases['typst-pdfua-task-lists-settings'] = function()
   local ctx = helpers.ctx(LABELS)
   local list = pandoc.BulletList({ task_item('\u{2610}', 'a') })
