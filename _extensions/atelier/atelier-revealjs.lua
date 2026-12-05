@@ -190,7 +190,7 @@ local function scheme_highlighting(scope, scheme, tokens)
   )
   for _, rule in ipairs(highlighting_rules(
     palette.highlighting(preset, 'dark'),
-    scope .. ' pre.atelier-terminal',
+    scope .. ' pre.kit-terminal',
     { palette.hex(tokens['terminal-bg'], tokens.bg), palette.hex(tokens['terminal-highlight'], tokens.bg) },
     palette.hex(tokens['terminal-fg'], tokens['terminal-bg'])
   )) do
@@ -365,7 +365,7 @@ local function deck_style(scheme, tokens, dark, state, buttons)
   end
   lines[#lines + 1] = '}'
   for _, name in ipairs(sorted_keys(icons.PATHS)) do
-    lines[#lines + 1] = '.reveal .slides .atelier-block-head .bi-' .. name .. ' { mask-image: ' .. icons.mask(name) .. '; }'
+    lines[#lines + 1] = '.reveal .slides .kit-ws-head .bi-' .. name .. ' { mask-image: ' .. icons.mask(name) .. '; }'
   end
   for _, rule in ipairs(scheme_highlighting('.reveal .slides', scheme, tokens)) do
     lines[#lines + 1] = rule

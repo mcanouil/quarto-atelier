@@ -1,78 +1,244 @@
---- Atelier - Workshop Options Filter
+--- Atelier - Workshop Filter
 --- @module "atelier-workshop"
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Publish the workshop mode, page duration, and blocks of a page.
+--- @brief Publish the workshop mode and duration, and write the workshop and terminal blocks.
 --- @description Reads the page model with `workshop/core.lua` in every
---- format, then gives the page and its blocks to the writer of the format:
---- `workshop/html.lua` for HTML, `workshop/revealjs.lua` for Reveal.js, and
---- `workshop/typst.lua` for Typst. In the other formats, the blocks stay as
---- they are.
+--- format, and gives it to the writer of the format: `workshop/html.lua` for
+--- HTML, `workshop/revealjs.lua` for Reveal.js, and `workshop/typst.lua` for
+--- Typst. The common `workshop.lua` writes the workshop blocks (objectives,
+--- prerequisites, checkpoints, exercises and answers) in the Atelier look:
+--- the Bootstrap icon of each kind in HTML and Reveal.js, and the
+--- `atelier-ws-theme` of `typst/workshop-theme.typ` in Typst. The common
+--- `terminal.lua` reads each `.terminal` code block; in HTML and Reveal.js
+--- it writes the block and the style of its prompts, and this filter mutes
+--- the output lines; in Typst the block goes into the code window of
+--- `atelier-terminal`. In the other formats, the blocks stay as they are.
+---
+--- Options under `extensions.atelier`:
+--- - `answers`: `end` (default), `inline` or `hide`, where a Typst handout places the answers.
 
+local kit = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local ctx = kit.ctx
+local workshop = kit.loader.common('workshop')
+local terminal = kit.loader.common('terminal')
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local html = require(quarto.utils.resolve_path('workshop/html.lua'):gsub('%.lua$', ''))
 local typst = require(quarto.utils.resolve_path('workshop/typst.lua'):gsub('%.lua$', ''))
 local revealjs = require(quarto.utils.resolve_path('workshop/revealjs.lua'):gsub('%.lua$', ''))
 
---- The page model that the block handlers read.
---- `publish_workshop` fills it in the first filter pass.
---- @type table|nil
-local model = nil
+--- @type string Name of the Typst theme of the workshop blocks.
+local TYPST_THEME = 'atelier-ws-theme'
 
---- The writer of the format, or nil when the format has none.
---- @type table|nil
-local writer = nil
+--- @type table<string, table> Writer of the page data of each format.
+local WRITERS = { html = html, revealjs = revealjs, typst = typst }
 
---- Choose the writer of the format.
+--- Answer the output format of the workshop blocks.
 --- In Quarto, `is_format('html')` is true for Reveal.js too.
---- @return table|nil The writer, or nil when the format has none
-local function format_writer()
+--- @return 'html'|'revealjs'|'typst'|nil
+local function output_format()
   if quarto.doc.is_format('revealjs') then
-    return revealjs
+    return 'revealjs'
   elseif quarto.doc.is_format('html') then
-    return html
+    return 'html'
   elseif quarto.doc.is_format('typst') then
-    return typst
+    return 'typst'
   end
   return nil
 end
 
---- Read the page model, then let the writer publish the page.
+--- @type table|nil The page model that the later passes read.
+local model = nil
+
+--- @type integer Number of terminal blocks so far.
+local terminals = 0
+
+--- Read the page model, then let the writer of the format publish the page.
 --- @param meta table The document metadata
 --- @return table|nil The changed metadata, or nil
-local function publish_workshop(meta)
+local function publish(meta)
   model = core.page(meta)
-  writer = format_writer()
-  if writer == nil then
+  local format = output_format()
+  if format == nil then
     return nil
   end
-  return writer.publish(meta, model)
+  return WRITERS[format].publish(meta, model)
+end
+
+--- Turn a Quarto solution of an `.answer` div, which Quarto makes of a div
+--- with a `sol-` identifier, back into an answer.
+--- @param proof table Quarto `Proof` node
+--- @return pandoc.Div|nil
+local function proof_filter(proof)
+  return workshop.from_proof(proof, { all = false })
+end
+
+--- Answer the style of the output lines of a terminal block: the muted ink
+--- on the line, and in the deck on its tokens too, as each format had it.
+--- Pandoc gives each line of a highlighted block the id `<block id>-<n>`.
+--- @param identifier string Identifier of the code block
+--- @param lines KitTerminalLine[]
+--- @param tokens boolean True to mute the tokens of the line too
+--- @return string CSS, empty when no line is output
+local function output_css(identifier, lines, tokens)
+  local selectors = {}
+  for number, line in ipairs(lines) do
+    if line.kind == 'output' then
+      local id = '#' .. terminal.css_identifier(identifier) .. '-' .. number
+      selectors[#selectors + 1] = id
+      if tokens then
+        selectors[#selectors + 1] = id .. ' span'
+      end
+    end
+  end
+  if #selectors == 0 then
+    return ''
+  end
+  return table.concat(selectors, ',\n') .. ' { color: var(--atelier-terminal-muted); }'
+end
+
+--- Answer a terminal block for Typst: the block without its prompts, in the
+--- code window of `atelier-terminal`, which draws the prompt before each
+--- prompt line and mutes the output lines. The call shadows `Skylighting` for
+--- the block only, because Quarto gives its highlighter no line number.
+--- @param block pandoc.CodeBlock
+--- @param lines KitTerminalLine[]
+--- @return pandoc.Blocks
+local function typst_terminal(block, lines)
+  local prompts, continuations = {}, {}
+  for number, line in ipairs(lines) do
+    if line.prompt ~= nil then
+      prompts[#prompts + 1] = number
+    elseif line.kind == 'command' then
+      continuations[#continuations + 1] = number
+    end
+  end
+  local function array(numbers)
+    return '(' .. table.concat(numbers, ', ') .. (#numbers == 1 and ',' or '') .. ')'
+  end
+  block.text = terminal.text(lines)
+  return pandoc.Blocks({
+    pandoc.RawBlock('typst', '#{ let Skylighting = atelier-terminal-skylighting(Skylighting); atelier-terminal('
+      .. array(prompts) .. ', ' .. array(continuations) .. ')['),
+    block,
+    pandoc.RawBlock('typst', ']}'),
+  })
+end
+
+--- Write a `.terminal` code block for the format. The block gets the
+--- `kit-terminal` label as its code window title, unless it has a
+--- `filename` or its own `code-window-auto-label`.
+--- @param block pandoc.CodeBlock
+--- @return pandoc.Block|pandoc.Blocks|nil
+local function code_block(block)
+  local format = output_format()
+  if format == nil then
+    return nil
+  end
+  local lines = terminal.parse(block, ctx)
+  if lines == nil then
+    return nil
+  end
+  local label = ctx.label('kit-terminal')
+  if format == 'typst' then
+    if (block.attributes['code-window-auto-label'] or '') == '' then
+      block.attributes['code-window-auto-label'] = label
+    end
+    return typst_terminal(block, lines)
+  end
+  terminals = terminals + 1
+  local result = terminal[format](lines, { block = block, index = terminals, label = label })
+  local css = result.css
+  local muted = output_css(result.block.identifier, lines, format == 'revealjs')
+  if muted ~= '' then
+    css = css ~= '' and (css .. '\n' .. muted) or muted
+  end
+  if css ~= '' then
+    quarto.doc.include_text('in-header', '<style>\n' .. css .. '\n</style>')
+  end
+  return result.block
+end
+
+--- Answer the title of an answer from a heading at its start, when it has no
+--- `title` or `name`: the heading leaves the body and becomes the `title`.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil
+local function answer_title(div)
+  if workshop.block_kind(div.classes) ~= 'answer' then
+    return nil
+  end
+  local first = div.content[1]
+  if (div.attributes.title or '') ~= '' or (div.attributes.name or '') ~= '' or first == nil or first.t ~= 'Header' then
+    return nil
+  end
+  div.attributes.title = pandoc.utils.stringify(first)
+  div.content:remove(1)
+  return div
+end
+
+--- Mark the level-1 headings of the workshop blocks as nested, because each
+--- Typst block is a content block of its parent.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil
+local function nest_headings(div)
+  if workshop.block_kind(div.classes) == nil then
+    return nil
+  end
+  div.content = typst.mark_nested(div.content)
+  return div
+end
+
+--- Write the workshop blocks and the answers, and, in Typst, the end matter.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc|nil
+local function document(doc)
+  local format = output_format()
+  if format == nil then
+    return nil
+  end
+  local options = model.options
+  local mode = workshop.answers_mode({ answers = options.answers and pandoc.utils.stringify(options.answers) }, format, ctx)
+  local duration = nil
+  if model.mode == core.MODE_WORKSHOP and model.duration ~= nil then
+    duration = workshop.format_duration(model.duration, ctx)
+  end
+  local writer = workshop.writer(format, {
+    icons = format ~= 'typst' and core.ICONS or nil,
+    theme = format == 'typst' and TYPST_THEME or nil,
+    duration = duration,
+    mode = mode,
+  }, ctx)
+  local blocks = doc.blocks:walk({ Div = answer_title })
+  if format == 'typst' then
+    blocks = blocks:walk({ Div = nest_headings })
+  end
+  blocks = workshop.number_exercises(blocks)
+  blocks = workshop.resolve_answer_refs(blocks, { mode = mode }, ctx)
+  doc.blocks = writer.blocks(blocks)
+  local answers = writer.finish()
+  if #answers > 0 then
+    answers:insert(2, pandoc.RawBlock('typst', '#kit-chapter-end()'))
+    doc.blocks:extend(answers)
+  end
+  if writer.group_used then
+    workshop.veil_group(doc.meta, 'answers', ctx.label('kit-ws-answers'))
+  end
+  if format == 'typst' then
+    doc = typst.finish(doc, model)
+  end
+  return doc
 end
 
 --- Filter tables run one after the other: pandoc finishes the `Meta` pass
---- before the `Div` pass starts, so the model is complete when the block
---- handlers read it. One table gives no such order between element types.
---- The `Proof` pass runs before the `Div` pass, while the slot of a Quarto
---- solution is still a div, so an answer with a `sol-` id stays Quarto's.
+--- before the other passes start, so the model is complete when they read
+--- it. The `Proof` pass runs while the slot of a Quarto solution is still a
+--- div, and the code blocks are written before the `Pandoc` pass.
 return {
-  { Meta = publish_workshop },
+  { Meta = ctx.guard(publish) },
+  { Proof = ctx.guard(proof_filter) },
   {
-    Proof = function(proof)
-      return core.release_answer_id(proof)
-    end,
-  },
-  {
-    Div = function(div)
-      return writer and writer.div(div, model)
-    end,
-    CodeBlock = function(block)
-      return writer and writer.code_block(block, model)
-    end,
-  },
-  {
-    Pandoc = function(doc)
-      return writer and writer.finish and writer.finish(doc, model)
-    end,
+    CodeBlock = ctx.guard(code_block),
+    Pandoc = ctx.guard(document),
   },
 }

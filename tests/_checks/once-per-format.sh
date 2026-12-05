@@ -14,7 +14,8 @@
 #   `common/html/title-block.html`; a deck has none of them. A deck links
 #   `common/revealjs/deck.js` once, its compiled theme holds the rules of
 #   `common/scss/deck.scss` once, and it has one title slide from
-#   `common/revealjs/title-slide.html`; an HTML page has none of them.
+#   `common/revealjs/title-slide.html`; an HTML page has none of them. Each
+#   compiled theme holds the rules of `common/scss/workshop.scss` once.
 # - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
 #   appears twice in the kept `.typ` file, and each `common/typst/*.typ`
 #   partial is there once, through its first top-level `kit-*` definition.
@@ -116,9 +117,20 @@ atelier-html | atelier-revealjs)
 		rules="$(occurrences "${theme}" '.reveal .slide-background.kit-ground{')"
 		require "${format}: common deck rules" "${rules}"
 		report "${format}: common deck rules once" "$(awk '$1 > 1' <<<"${rules}")"
+		rules="$({ grep -oF '@keyframes kit-ws-reveal' "${theme}" || true; } | wc -l | tr -d ' ')"
+		require "${format}: common workshop rules" "${rules}"
+		report "${format}: common workshop rules once" "$(awk '$1 > 1' <<<"${rules}")"
 	else
 		report "${format}: no kit-deck script" "$(awk '$1 > 0' <<<"${script}")"
 		report "${format}: no kit title slide" "$(awk '$1 > 0' <<<"${slide}")"
+		sheets="$(grep -oE 'href="[^"]*bootstrap/bootstrap[^"]*\.css"' "${output}" | grep -vF 'bootstrap-icons' | sed -E 's/^href="//; s/"$//' || true)"
+		require "${format}: compiled themes" "$(grep -c . <<<"${sheets}" || true)"
+		while IFS= read -r sheet; do
+			[[ -n "${sheet}" ]] || continue
+			found="$({ grep -oF '@keyframes kit-ws-reveal' "$(dirname "${output}")/${sheet}" || true; } | wc -l | tr -d ' ')"
+			require "${format}: common workshop rules in $(basename "${sheet}")" "${found}"
+			report "${format}: common workshop rules once in $(basename "${sheet}")" "$(awk '$1 > 1' <<<"${found}")"
+		done <<<"${sheets}"
 	fi
 	;;
 atelier-typst)
