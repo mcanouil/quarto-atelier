@@ -66,6 +66,17 @@ cases['fonts-preload-mono-with-code'] = function()
   equal(names(entries), 'Serif-Regular.woff2,Serif-Bold.woff2,mono-var.woff2', 'one variable file, once')
 end
 
+cases['fonts-preload-mono-regular-without-code'] = function()
+  local css = CSS .. '@font-face { font-family: "Mono Static"; font-style: normal; font-weight: 700; src: url("./MonoStatic-Bold.woff2") format("woff2"); }\n'
+    .. '@font-face { font-family: "Mono Static"; font-style: normal; font-weight: 400; src: url("./MonoStatic-Regular.woff2") format("woff2"); }\n'
+  local dir = fonts_dir(css)
+  local families = { light = { base = 'Serif Text', monospace = 'Mono Static' } }
+  equal(names(fonts.preload(dir, families, false, helpers.ctx(), { monospace_regular = true })),
+    'Serif-Regular.woff2,Serif-Bold.woff2,MonoStatic-Regular.woff2', 'regular monospace face only')
+  equal(names(fonts.preload(dir, families, true, helpers.ctx(), { monospace_regular = true })),
+    'Serif-Regular.woff2,Serif-Bold.woff2,MonoStatic-Regular.woff2,MonoStatic-Bold.woff2', 'both faces with code')
+end
+
 cases['fonts-preload-unknown-family-warns'] = function()
   local ctx, warnings = helpers.ctx()
   local entries = fonts.preload(fonts_dir(CSS), { light = { base = 'Brand Font' }, dark = { base = 'Brand Font' } }, false, ctx)

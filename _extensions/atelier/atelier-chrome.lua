@@ -128,9 +128,11 @@ end
 --- announcement text can wrap at another place, which changes the height of
 --- the header, and the glyphs of a code line move inside the line. Every page
 --- has monospace text, in the version pill and the workshop badges, so the
---- monospace faces are preloaded on every page.
+--- regular monospace face is preloaded on every page, and the bold face on a
+--- page with code, where the highlighting themes use it for some tokens.
+--- @param has_code boolean Whether the page has a code block
 --- @return table<integer, table> The `stylesheets` entries of the preloads
-local function preload_stylesheets()
+local function preload_stylesheets(has_code)
   local families = {}
   for _, scheme in ipairs({ 'light', 'dark' }) do
     local preset_fonts = palette.PRESET_FONTS[palette.preset(palette.painted_scheme(scheme))] or {}
@@ -139,7 +141,20 @@ local function preload_stylesheets()
       monospace = not palette.brand_sets_font(scheme, 'monospace', true) and preset_fonts.monospace or nil,
     }
   end
-  return fonts.preload(quarto.utils.resolve_path('fonts') .. '/', families, true, ctx)
+  return fonts.preload(quarto.utils.resolve_path('fonts') .. '/', families, has_code, ctx, { monospace_regular = true })
+end
+
+--- Whether a document has a code block.
+--- @param doc table The document
+--- @return boolean
+local function has_code_block(doc)
+  local found = false
+  doc.blocks:walk({
+    CodeBlock = function()
+      found = true
+    end,
+  })
+  return found
 end
 
 --- Add the font stylesheet and the font files that the presets use.
@@ -168,7 +183,7 @@ local function publish_options(doc)
     return nil
   end
   -- Every page ships the font files of all presets, because a project can also set the preset in its own Sass, which Lua cannot read. The browser downloads a face only when a stylesheet names it or a preload link asks for it.
-  add_fonts(preload_stylesheets())
+  add_fonts(preload_stylesheets(has_code_block(doc)))
   local options = { labels = resolve_labels(), version = read_version(meta), title = logo.site_title() }
   -- With a light and a dark logo, Quarto drops `logo-alt` and writes `alt=""`
   -- on both images. The options carry each logo with its `logo-alt` for
