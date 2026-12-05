@@ -1,0 +1,36 @@
+---
+title: Preset secondary
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+brand:
+  color:
+    secondary: "#5b2a86"
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: quarto
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand secondary colour gives the muted text on the quarto preset, as it does with no preset, and is lifted where it fails contrast.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[atelier\] the colour #5b2a86 of "muted" has 1\.75:1 on "paper" in the dark scheme, under 4\.5:1; it is lifted to #9677b2\.'
+        count: 1
+      ensureFileRegexMatches:
+        - [':root \{[^}]*--kit-muted: #5b2a86;']
+        - [':root \{[^}]*--kit-muted: #55626f;']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['\n  muted: rgb\("#5b2a86"\),\n']
+        - []
+---
+
+A paragraph with *muted* text nearby.

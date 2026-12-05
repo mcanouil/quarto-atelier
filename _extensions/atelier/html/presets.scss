@@ -85,7 +85,9 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
     $body-color: #dbe6f0 !default !global;
     $primary: #47709a !default !global;
     $link-color: if($_atelier-brand-primary, $primary, #74aadb) !default;
-    $atelier-text-muted: #9fb0c2 !default;
+    @if not atelier-meta.variable-exists(secondary) {
+      $atelier-text-muted: #9fb0c2 !default;
+    }
     $atelier-chrome-bg: #365f84 !default;
     $atelier-chrome-fg: #ffffff !default;
     @if not atelier-meta.variable-exists("brand-blue") {
@@ -108,7 +110,9 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
     $body-color: #1f2a36 !default !global;
     $primary: #47709a !default !global;
     $link-color: if($_atelier-brand-primary, $primary, #406993) !default;
-    $atelier-text-muted: #55626f !default;
+    @if not atelier-meta.variable-exists(secondary) {
+      $atelier-text-muted: #55626f !default;
+    }
     $atelier-chrome-bg: #365f84 !default;
     $atelier-chrome-fg: #ffffff !default;
     @if not atelier-meta.variable-exists("brand-blue") {
@@ -146,7 +150,9 @@ $_atelier-brand-primary: atelier-meta.variable-exists(primary) and $primary != n
   $body-color: #d8dee9 !default !global;
   $primary: #3fa34d !default !global;
   $link-color: if($_atelier-brand-primary, $primary, #6cb6ff) !default;
-  $atelier-text-muted: #a3acb9 !default;
+  @if not atelier-meta.variable-exists(secondary) {
+    $atelier-text-muted: #a3acb9 !default;
+  }
   $atelier-code-ink: $body-color !default;
   $atelier-chrome-bg: #101216 !default;
   $atelier-chrome-fg: #ffffff !default;

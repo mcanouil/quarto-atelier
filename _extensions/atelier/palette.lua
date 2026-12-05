@@ -809,6 +809,7 @@ local function preset_kit(preset, scheme, vars)
   for token, name in pairs(M.PRESET_VARIABLES) do
     overrides[token] = brand_hex(v, name, white)
   end
+  overrides.muted = overrides.muted or brand_hex(v, 'secondary', white)
   for _, hue in ipairs(CALLOUT_HUES) do
     overrides[hue.callout] = brand_hex(v, 'brand-' .. hue.name, white) or overrides[hue.callout]
   end
