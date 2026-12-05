@@ -1,0 +1,348 @@
+version: 1
+root: ../..
+build: ../_build/gallery
+output: ../assets/gallery
+base-path: /quarto-atelier
+fonts:
+  - ../../_extensions/atelier/fonts
+inputs:
+  - .
+  - ../_demos
+  - ../../_extensions/atelier
+  - ../../templates
+  - ../_scripts/build-demos.sh
+  - ../_scripts/sync-extension.sh
+  - ../_scripts/render-gallery.sh
+  - ../_scripts/capture-gallery.sh
+shots:
+  - name: workshop-sidebar-light
+    source: demos/workshop-sidebar/workshop/first-site/index.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: workshop-sidebar-dark
+    source: demos/workshop-sidebar/workshop/first-site/index.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: workshop-navbar-light
+    source: demos/workshop-navbar/workshop/first-site/index.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: workshop-navbar-dark
+    source: demos/workshop-navbar/workshop/first-site/index.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: docs-navbar-light
+    source: demos/docs-navbar/get-started.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: docs-navbar-dark
+    source: demos/docs-navbar/get-started.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: docs-sidebar-light
+    source: demos/docs-sidebar/get-started.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: docs-sidebar-dark
+    source: demos/docs-sidebar/get-started.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: preset-default-light
+    source: demos/preset-default/get-started.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: preset-default-dark
+    source: demos/preset-default/get-started.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: preset-quarto-light
+    source: demos/preset-quarto/get-started.html
+    kind: html
+    target: "page"
+    scheme: light
+  - name: preset-quarto-dark
+    source: demos/preset-quarto/get-started.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: preset-terminal-dark
+    source: demos/preset-terminal/get-started.html
+    kind: html
+    target: "page"
+    scheme: dark
+  - name: formats-typst-compact
+    source: samples/report-compact.typ
+    kind: typst
+    target: "1"
+  - name: formats-slide-title
+    source: samples/slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+  - name: formats-typst-cover
+    source: samples/report-full.typ
+    kind: typst
+    target: "1"
+  - name: formats-typst-toc-page
+    source: samples/report-full.typ
+    kind: typst
+    target: "2"
+  - name: formats-typst-part
+    source: samples/report-full.typ
+    kind: typst
+    target: "3"
+  - name: formats-typst-chapter-divider
+    source: samples/report-full.typ
+    kind: typst
+    target: "4"
+  - name: formats-typst-chapter-contents
+    source: samples/report-full.typ
+    kind: typst
+    target: "5"
+  - name: formats-typst-closing
+    source: samples/report-full.typ
+    kind: typst
+    target: "10"
+  - name: formats-solutions-end
+    source: samples/answers-end.typ
+    kind: typst
+    target: "1"
+  - name: formats-solutions-end-solution
+    source: samples/answers-end.typ
+    kind: typst
+    target: "2"
+  - name: formats-solutions-inline
+    source: samples/answers-inline.typ
+    kind: typst
+    target: "1"
+  - name: formats-solutions-hide
+    source: samples/answers-hide.typ
+    kind: typst
+    target: "1"
+  - name: formats-slide-section
+    source: samples/slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: light
+  - name: formats-slide-content
+    source: samples/slides.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: light
+  - name: formats-slide-dark
+    source: samples/slides.html
+    kind: revealjs
+    target: "#/1/2"
+    scheme: light
+  - name: formats-deck-dark
+    source: samples/slides-dark.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: dark
+  - name: workshop-objectives-html
+    source: samples/blocks.html
+    kind: html
+    target: ".atelier-objectives"
+    scheme: light
+  # A trim of 87 px is 20 mm at 110 ppi: the header and the footer of atelier-typst sit in the outer
+  # 17.5 mm of the 25 mm `margin.y`. Page 1 has no header.
+  - name: workshop-objectives-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "2"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-objectives-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: light
+  - name: workshop-exercise-html
+    source: samples/blocks.html
+    kind: html
+    target: ".atelier-exercise"
+    scheme: light
+  - name: workshop-exercise-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "3"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-exercise-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/2"
+    scheme: light
+  - name: workshop-solution-html
+    source: samples/blocks.html
+    kind: html
+    target: "details.atelier-answer"
+    scheme: light
+  - name: workshop-solution-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "8"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-solution-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/3"
+    scheme: light
+  - name: workshop-terminal-html
+    source: samples/blocks.html
+    kind: html
+    target: ".code-with-filename:has(.atelier-terminal)"
+    scheme: light
+  - name: workshop-terminal-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "5"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-terminal-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/4"
+    scheme: light
+  - name: workshop-prerequisites-html
+    source: samples/blocks.html
+    kind: html
+    target: ".atelier-prerequisites"
+    scheme: light
+  - name: workshop-prerequisites-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "6"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-prerequisites-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/5"
+    scheme: light
+  - name: workshop-checkpoint-html
+    source: samples/blocks.html
+    kind: html
+    target: ".atelier-checkpoint"
+    scheme: light
+  - name: workshop-checkpoint-typst
+    source: samples/blocks.typ
+    kind: typst
+    target: "7"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-checkpoint-revealjs
+    source: samples/blocks-slides.html
+    kind: revealjs
+    target: "#/6"
+    scheme: light
+  - name: workshop-speakers-html
+    source: samples/extras.html
+    kind: html
+    target: "#title-block-header"
+    scheme: light
+  - name: workshop-speakers-typst
+    source: samples/extras.typ
+    kind: typst
+    target: "1"
+    trim: {margin: 24, footer: 87}
+  - name: workshop-speakers-revealjs
+    source: samples/extras-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+  - name: workshop-closing-html
+    source: samples/extras.html
+    kind: html
+    target: "section.atelier-closing"
+    scheme: light
+  - name: workshop-closing-typst
+    source: samples/extras.typ
+    kind: typst
+    target: "3"
+    trim: {margin: 24, header: 87, footer: 87}
+  - name: workshop-closing-revealjs
+    source: samples/extras-slides.html
+    kind: revealjs
+    target: "#/2"
+    scheme: light
+  - name: workshop-credit-html
+    source: samples/extras.html
+    kind: html
+    target: "section.atelier-credit"
+    scheme: light
+  - name: preset-default-typst-light
+    source: samples/preset-default.typ
+    kind: typst
+    target: "1"
+  - name: preset-default-title-light
+    source: samples/preset-default-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+  - name: preset-default-section-light
+    source: samples/preset-default-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: light
+  - name: preset-default-typst-dark
+    source: samples/preset-default-dark.typ
+    kind: typst
+    target: "1"
+  - name: preset-default-title-dark
+    source: samples/preset-default-dark-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: dark
+  - name: preset-default-section-dark
+    source: samples/preset-default-dark-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: dark
+  - name: preset-quarto-typst-light
+    source: samples/preset-quarto.typ
+    kind: typst
+    target: "1"
+  - name: preset-quarto-title-light
+    source: samples/preset-quarto-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+  - name: preset-quarto-section-light
+    source: samples/preset-quarto-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: light
+  - name: preset-quarto-typst-dark
+    source: samples/preset-quarto-dark.typ
+    kind: typst
+    target: "1"
+  - name: preset-quarto-title-dark
+    source: samples/preset-quarto-dark-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: dark
+  - name: preset-quarto-section-dark
+    source: samples/preset-quarto-dark-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: dark
+  - name: preset-terminal-typst-dark
+    source: samples/preset-terminal.typ
+    kind: typst
+    target: "1"
+  - name: preset-terminal-title-dark
+    source: samples/preset-terminal-slides.html
+    kind: revealjs
+    target: "#/0"
+    scheme: dark
+  - name: preset-terminal-section-dark
+    source: samples/preset-terminal-slides.html
+    kind: revealjs
+    target: "#/1"
+    scheme: dark
