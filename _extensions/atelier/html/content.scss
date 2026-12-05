@@ -317,6 +317,42 @@ html .code-copy-button {
   --kit-accent-text: var(--atelier-accent-ink);
 }
 
+// The line band of `common/scss/code.scss` in the Atelier look: the accent
+// tint that `html/highlighting.scss` holds the syntax colours against, and the
+// code accent mark.
+html pre.sourceCode code > span.kit-line-highlight,
+html #code-annotation-line-highlight,
+html #code-annotation-line-highlight-gutter {
+  background-color: var(--atelier-accent-soft);
+}
+
+html pre.sourceCode code > span.kit-line-highlight,
+html #code-annotation-line-highlight {
+  box-shadow: inset 3px 0 0 var(--atelier-code-accent-mark);
+}
+
+html pre.numberSource code > span.kit-line-highlight {
+  background-image: linear-gradient(var(--atelier-code-accent-mark), var(--atelier-code-accent-mark));
+  box-shadow: none;
+}
+
+// The annotation markers take the accent fill and its readable text.
+dl.code-annotation-container-grid dt,
+html code.sourceCode .code-annotation-anchor,
+html code.sourceCode .code-annotation-anchor.code-annotation-active,
+dl.code-annotation-container-grid dt[data-target-cell].code-annotation-active {
+  background-color: var(--atelier-accent-fill);
+  color: var(--atelier-on-accent);
+}
+
+// The list marker is a click target outside a line of text, so it takes the
+// 24 px minimum (WCAG 2.5.8); the anchor inside the code stays inline.
+dl.code-annotation-container-grid dt {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+}
+
 // For annotated code, Quarto sets the size and the top inset of its own
 // frameless button. Outside a code window the button keeps the inset of the
 // other blocks, and the block keeps room for it.
