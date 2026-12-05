@@ -20,7 +20,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-SHASHIN_REVISION="d7f0bfe814c18b58f9b22c18cd3c1ee4d0b87c31"
+SHASHIN_REVISION="0.1.0"
 
 if ! command -v uvx >/dev/null; then
 	printf '[gallery] failed: uvx is missing. Install uv from https://docs.astral.sh/uv/ and run again.\n' >&2
