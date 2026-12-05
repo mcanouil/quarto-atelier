@@ -15,17 +15,11 @@
 --- Every page gets the block geometry of `palette.geometry` as custom
 --- properties, which `html/workshop.scss` reads.
 
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
 local M = {}
-
---- Encode the data as JSON.
---- @param data table The data
---- @return string The JSON text, safe inside a script element
-local function encode(data)
-  return (quarto.json.encode(data):gsub('</', '<\\/'))
-end
 
 --- The block geometry of a preset, as CSS declarations.
 --- @param preset string The preset
@@ -83,7 +77,7 @@ function M.publish(meta, model)
   end
   quarto.doc.include_text(
     'in-header',
-    '<script type="application/json" id="atelier-workshop">' .. encode(data) .. '</script>'
+    atelier.json_script('atelier-workshop', data)
   )
   return changed
 end

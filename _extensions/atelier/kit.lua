@@ -119,6 +119,16 @@ function M.labels()
   return all
 end
 
+--- Write the data as a JSON script element. Every `<` is escaped, so the
+--- text cannot open a comment or a tag inside the script.
+--- @param id string The element id
+--- @param data table The data
+--- @return string
+function M.json_script(id, data)
+  local json = quarto.json.encode(data):gsub('<', '\\u003c')
+  return '<script id="' .. id .. '" type="application/json">' .. json .. '</script>'
+end
+
 --- Answer the closing model of a page from `extensions.atelier.closing`:
 --- `true`, or a map with `title`, `text` or `file`, `links`, `copyright` and
 --- `licence`.

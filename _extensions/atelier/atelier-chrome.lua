@@ -11,11 +11,12 @@
 --- can put a wide image below the text and let a landscape image fill its
 --- column.
 
-local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local logo = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local loader = dofile(quarto.utils.resolve_path('common/lua/loader.lua'))
 local fonts = loader.common('fonts')
+local meta_mod = loader.vendor('metadata')
 local ctx = loader.common('context').new({ name = 'atelier' })
 
 --- Keys of the labels, without the `atelier-` prefix, in output order.
@@ -189,12 +190,7 @@ local function publish_options(doc)
   if #logos > 0 then
     options.logos = logos
   end
-  -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
-  local json = quarto.json.encode(options):gsub('<', '\\u003c')
-  quarto.doc.include_text(
-    'in-header',
-    '<script type="application/json" id="atelier-options">' .. json .. '</script>'
-  )
+  quarto.doc.include_text('in-header', atelier.json_script('atelier-options', options))
   return nil
 end
 
