@@ -1,0 +1,22 @@
+---
+format: atelier-revealjs
+brand:
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: terminal
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A terminal deck with no title renders, with no cursor.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - []
+        - ['class="atelier-cursor"']
+---
+
+## A slide
+
+A paragraph.

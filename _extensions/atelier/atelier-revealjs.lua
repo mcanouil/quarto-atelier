@@ -433,11 +433,15 @@ local function rights_text(meta)
   return inlines
 end
 
---- Add the terminal cursor after the title of the title slide. The footer
+--- Add the terminal cursor after the title of the title slide, when the
+--- deck has a title. The footer
 --- resolves the title from `deck.meta`, which keeps the title of the author,
 --- and the page title keeps the plain text.
 --- @param meta table
 local function add_cursor(meta)
+  if meta.title == nil then
+    return
+  end
   if meta.pagetitle == nil then
     meta.pagetitle = pandoc.MetaString(pandoc.utils.stringify(meta.title))
   end
