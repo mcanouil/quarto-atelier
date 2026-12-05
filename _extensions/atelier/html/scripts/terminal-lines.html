@@ -1,0 +1,47 @@
+<!--
+@license MIT
+@copyright 2026 Mickaël Canouil
+@author Mickaël Canouil
+-->
+<script id="atelier-terminal-lines" type="text/javascript">
+	(function () {
+		// `workshop/html.lua` writes the prompt and the continuation lines of a
+		// `.terminal` block as line specs. A line is the span with the id of the
+		// block, a dash, and the line number.
+		function parseSpec(spec) {
+			var numbers = [];
+			spec.split(",").forEach(function (part) {
+				var match = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part);
+				if (!match) {
+					console.warn("Atelier: ignoring '" + part.trim() + "' in the line spec '" + spec + "'.");
+					return;
+				}
+				var first = parseInt(match[1], 10);
+				var last = match[2] ? parseInt(match[2], 10) : first;
+				for (var line = first; line <= last; line++) {
+					numbers.push(line);
+				}
+			});
+			return numbers;
+		}
+
+		function markLines(attribute, className) {
+			document.querySelectorAll("[" + attribute + "]").forEach(function (block) {
+				var prefix = block.id;
+				if (!prefix) {
+					return;
+				}
+				parseSpec(block.getAttribute(attribute)).forEach(function (line) {
+					var span = document.getElementById(prefix + "-" + line);
+					if (span) {
+						span.classList.add(className);
+					}
+				});
+			});
+		}
+
+		markLines("data-atelier-prompt", "atelier-prompt-line");
+
+		markLines("data-atelier-continuation", "atelier-command-line");
+	})();
+</script>

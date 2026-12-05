@@ -7,11 +7,9 @@
 --- @description Checks the options under `extensions.atelier` against
 --- `_schema.yml` at each render, with the vendored `schema-check.lua`, and
 --- warns about an unknown key or a wrong type.
---- In HTML and Reveal.js, writes the authors of `common/lua/authors.lua` as the
---- `atelier-authors` metadata, which `html/title-metadata.html` and
---- `revealjs/title-slide.html` read. A standalone HTML document also gets
---- its logo above the title, as `atelier-title-logo`; in a website, the
---- navbar or the sidebar carries the logo.
+--- In Reveal.js, writes the authors of `common/lua/authors.lua` as the
+--- `atelier-authors` metadata, which `revealjs/title-slide.html` reads.
+--- `atelier-html-parts.lua` writes the HTML title block.
 --- After the blocks, an HTML page gets its closing and its end matter
 --- (funding, then the CRediT table), and a deck gets the end matter slides
 --- and the closing slide last. `workshop/typst.lua` writes the Typst closing
@@ -26,7 +24,6 @@ local loader = atelier.loader
 local check = loader.vendor('schema-check')
 local meta_mod = loader.vendor('metadata')
 local authors = loader.common('authors')
-local logo = loader.common('logo')
 local closing = loader.common('closing')
 local end_matter = loader.common('end-matter')
 
@@ -86,29 +83,11 @@ local function escaped(text)
   return pandoc.MetaInlines(inlines)
 end
 
---- Answer the `src` of the photo of an author: the file, relative to the
---- page, which Quarto copies to the site, or a data URI in a deck, which
---- shows its slides from one file.
---- @param author KitAuthor
---- @param kind 'html'|'revealjs'
---- @return string|nil
-local function photo_src(author, kind)
-  if kind == 'revealjs' then
-    return author.photo
-  end
-  local path = atelier.photo_path(author)
-  if path ~= nil then
-    quarto.doc.add_resource(path)
-  end
-  return path
-end
-
 --- Write the authors as metadata for a template partial: one map for each
 --- author, with no key for an absent field, so `$if(...)$` works.
 --- @param list KitAuthor[]
---- @param kind 'html'|'revealjs'
 --- @return pandoc.List
-local function authors_meta(list, kind)
+local function authors_meta(list)
   local items = pandoc.List({})
   for index, author in ipairs(list) do
     local item = {
@@ -119,9 +98,8 @@ local function authors_meta(list, kind)
       email = author.email and escaped(author.email) or nil,
       note = author.note and pandoc.MetaString(author.note) or nil,
     }
-    local photo = photo_src(author, kind)
-    if photo ~= nil then
-      item.photo = escaped(photo)
+    if author.photo ~= nil then
+      item.photo = escaped(author.photo)
       item['photo-alt'] = escaped(author.photo_alt or '')
     end
     if author.orcid then
@@ -149,38 +127,16 @@ local function authors_meta(list, kind)
   return items
 end
 
---- Write the logo of a standalone HTML document above its title. A document
---- with no title, or with `title-block-style: none`, has no title block, so
---- it gets no logo.
---- @param meta pandoc.Meta
-local function title_logo(meta)
-  local no_title_block = meta.title == nil or text_of(meta['title-block-style']) == 'none'
-  if no_title_block or site.in_website() then
-    return
-  end
-  local resolved = logo.resolve(meta, nil, ctx)
-  if resolved == nil then
-    return
-  end
-  meta['atelier-title-logo'] = pandoc.MetaInlines({
-    pandoc.RawInline('html', logo.images_html(resolved, { light = 'light-content', dark = 'dark-content' })),
-  })
-end
-
---- Write the authors and the title logo of an HTML page or a deck.
+--- Write the authors of a deck.
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta|nil
 local function write_meta(meta)
-  local kind = format()
-  if kind ~= 'html' and kind ~= 'revealjs' then
+  if format() ~= 'revealjs' then
     return nil
   end
   local list = authors.collect(meta, ctx)
   if #list > 0 then
-    meta['atelier-authors'] = authors_meta(list, kind)
-  end
-  if kind == 'html' then
-    title_logo(meta)
+    meta['atelier-authors'] = authors_meta(list)
   end
   return meta
 end

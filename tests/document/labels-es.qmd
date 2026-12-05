@@ -8,17 +8,23 @@ language:
 format:
   atelier-typst:
     keep-typ: true
+  atelier-html: default
 _quarto:
   tests:
     run:
       extension-test:
-        description: In a language that Quarto translates and the common labels lack, the Typst abstract and keywords labels are the Quarto labels, and a language value still replaces a common label.
+        description: In a language that Quarto translates and the common labels lack, the abstract and keywords labels of the Typst and HTML title blocks are the Quarto labels, and a language value still replaces a common label.
         warnings: exhaustive
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
         - ['"kit-abstract": "Resumen"', '"kit-keywords": "Palabras clave"', '"kit-doi": "Identificador"']
         - ['"kit-abstract": "Abstract"', '"kit-keywords": "Keywords"']
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<div class="block-title kit-block-title">Resumen</div>', 'id="kit-meta-keywords">Palabras clave</div>']
+        - ['>Abstract</div>', '>Keywords</div>']
 ---
 
 Un párrafo.

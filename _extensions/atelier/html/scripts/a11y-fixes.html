@@ -434,7 +434,7 @@
 		// tools, Quarto draws the toggle with an absolute position at the top
 		// right, where the announcement bar covers it, and on a narrow page it
 		// sits on the motif of the title block. When the page has a title block,
-		// move the toggle into the row that html/title-block.html writes at the
+		// move the toggle into the row that atelier-html-parts.lua writes at the
 		// start of the title, after the logo, and remove the empty container.
 		// `common/html/a11y-document.html` moves the container of a page with no
 		// title block. The toggle position in theme.scss also depends on this move.
@@ -444,7 +444,7 @@
 		// Not SCSS: moving an element is a DOM change, which CSS cannot make.
 		const toggleButton = document.querySelector(".top-right.quarto-color-scheme-toggle");
 		const floatingToggle = toggleButton?.closest(".quarto-color-scheme-toggle-container");
-		const titleRow = document.querySelector("#title-block-header .quarto-title > .atelier-title-tools");
+		const titleRow = document.querySelector("#title-block-header .atelier-title-tools");
 		if (floatingToggle && titleRow) {
 			titleRow.append(toggleButton);
 			floatingToggle.remove();

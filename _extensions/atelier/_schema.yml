@@ -103,3 +103,16 @@ options:
     type: boolean
     default: false
     description: "`atelier-typst`: the closing on a page of its own, at the end."
+  title-block:
+    type: object
+    additionalProperties: false
+    description: "`atelier-html`: the look of the title block."
+    properties:
+      kicker:
+        type: string
+        description: "Short text above the title."
+      rule:
+        type: string
+        enum: [gilded, plain, none]
+        default: gilded
+        description: "Rule under the title: `gilded` (a gradient of the accent), `plain` (the accent) or `none`."

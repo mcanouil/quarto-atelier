@@ -9,19 +9,18 @@
 --- workshop mode, the page duration, the sidebar that lists
 --- the page, and the durations of every page in that sidebar. A workshop
 --- page also gets the
---- `atelier-workshop` class on `<html>` and the motif of its preset, and a
+--- `atelier-workshop` class on `<html>`, and a
 --- workshop page that no listed
 --- sidebar holds also gets `atelier-workshop-unlisted`.
 --- Every page gets the block geometry of `palette.geometry` as custom
 --- properties, which `html/workshop.scss` reads.
 --- The blocks of `workshop/core.lua` become the head line and body of each
 --- block, objective checkboxes, a `<details>` answer, and a terminal code
---- block for the code-blocks script.
+--- block for the terminal-lines script.
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
-local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 
 local M = {}
 
@@ -67,12 +66,6 @@ end
 function M.publish(meta, model)
   objectives = {}
   publish_geometry()
-  local light, dark = motifs.name(palette.preset('light')), motifs.name(palette.preset('dark'))
-  local style = ':root { --atelier-motif: ' .. motifs.mask(light) .. '; }'
-  if dark ~= light then
-    style = style .. ' body.quarto-dark { --atelier-motif: ' .. motifs.mask(dark) .. '; }'
-  end
-  quarto.doc.include_text('in-header', '<style>' .. style .. '</style>')
   local data = {
     mode = model.mode,
     offset = quarto.project.offset or '',
@@ -277,7 +270,7 @@ end
 
 --- Draw a `.terminal` code block as a terminal, in both modes.
 --- The prompt lines join `atelier-prompt` and the continuation lines join
---- `atelier-continuation`, both line specs. The code-blocks script marks those
+--- `atelier-continuation`, both line specs. The terminal-lines script marks those
 --- lines, and the style draws the `$` prompt before a prompt line, and gives a
 --- continuation line the command colour with no prompt. The prompt is not in
 --- the text, so screen readers and the copy button skip it.

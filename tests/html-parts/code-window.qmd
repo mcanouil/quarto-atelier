@@ -1,0 +1,24 @@
+---
+title: Code window
+format: atelier-html
+engine: markdown
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A code window shows its language once, a window of code with no language shows no default label, and highlighted lines are marked.
+        check: bash _checks/html-parts-dom.sh code-window
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<script id="kit-code-blocks"', 'data-kit-highlight="2"']
+        - ['<script id="atelier-code-blocks"', 'data-atelier-highlight']
+---
+
+```{.python filename="analysis.py" code-line-numbers="2"}
+x = 1
+y = 2
+```
+
+```{filename="notes.txt"}
+plain text
+```

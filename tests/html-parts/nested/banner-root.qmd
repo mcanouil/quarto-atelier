@@ -1,0 +1,16 @@
+---
+title: Title block with a project-root banner in a subfolder
+format: atelier-html
+title-block-banner: /html-parts/banner-image.svg
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A banner path that starts with a slash gives a link relative to a page in a subfolder.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['background-image: url\("\.\./banner-image\.svg"\)']
+        - ['background-image: url\("/']
+---
+
+A paragraph.

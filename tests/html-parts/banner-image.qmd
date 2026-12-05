@@ -1,0 +1,17 @@
+---
+title: Title block with an image banner
+format: atelier-html
+title-block-banner: banner-image.svg
+title-block-banner-color: "#1a1a1a"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A banner image covers the title block, and the banner colour option sets the text colour.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['class="quarto-title-block kit-title-block kit-title-banner', '#title-block-header\.kit-title-block\.kit-title-banner \{ background-image: url\("banner-image\.svg"\); background-size: cover; background-position: center; color: #1a1a1a;']
+        - ['background-color: banner-image\.svg']
+---
+
+A paragraph.

@@ -1,0 +1,24 @@
+---
+title: Contents card
+format:
+  atelier-html:
+    toc: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The contents card shows the reading time and the copy link, with labels from the language files.
+        check: bash _checks/html-parts-dom.sh toc-card
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<script id="kit-toc-card"', '<script id="kit-labels" type="application/json">', '"kit-toc-copy-link":"Copy link"']
+        - ['<script id="atelier-toc-card"']
+---
+
+## First section
+
+Some words to count.
+
+## Second section
+
+More words.

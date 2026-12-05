@@ -80,6 +80,7 @@ contributes:
         - atelier-workshop.lua
         - atelier-document.lua
         - atelier-a11y.lua
+        - atelier-html-parts.lua
         - social-metadata.lua
         - bundled/iconify.lua
         - path: bundled/code-window.lua
@@ -109,17 +110,8 @@ contributes:
         - bundled/portable-links.lua
     html:
       respect-user-color-scheme: true
-      # Quarto accepts a user partial only when its name is in the list of the
-      # page, and a page with `title-block-style: none` has no
-      # `title-metadata.html`, so the render fails. `html/toc.html` is a copy
-      # of the Quarto partial with that name, always in the list, so such a
-      # page renders. Keep it identical to the Quarto file.
-      # Upstream: https://github.com/quarto-dev/quarto-cli/issues/15430
-      # Remove when: the minimum Quarto version includes the fix.
       template-partials:
-        - html/title-block.html
-        - html/title-metadata.html
-        - html/toc.html
+        - common/html/title-block.html
       # Quarto builds the canonical link from `website.site-url`, giving a
       # directory index the URL of its directory. Set `canonical-url: false`
       # on a page served from more than one URL, such as `404.qmd`.
@@ -134,6 +126,10 @@ contributes:
         light:
           - common/scss/mixins.scss
           - common/scss/a11y.scss
+          - common/scss/code.scss
+          - common/scss/content.scss
+          - common/scss/print.scss
+          - common/scss/title-block.scss
           - html/chrome.scss
           - html/presets.scss
           - brand
@@ -149,6 +145,10 @@ contributes:
         dark:
           - common/scss/mixins.scss
           - common/scss/a11y.scss
+          - common/scss/code.scss
+          - common/scss/content.scss
+          - common/scss/print.scss
+          - common/scss/title-block.scss
           - html/chrome.scss
           - html/dark.scss
           - html/presets.scss
@@ -209,8 +209,7 @@ contributes:
         - file: html/scripts/reading-bar.html
         - file: html/scripts/course.html
         - file: html/scripts/announcement.html
-        - file: html/scripts/toc-card.html
-        - file: html/scripts/code-blocks.html
+        - file: html/scripts/terminal-lines.html
         - file: html/scripts/listings.html
         - file: html/scripts/table-scroll.html
     typst:

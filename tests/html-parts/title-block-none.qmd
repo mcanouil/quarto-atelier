@@ -1,0 +1,17 @@
+---
+title: Page with no title block
+title-block-style: none
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A page with title-block-style none renders with the common title block partial as its only HTML partial.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['A paragraph\.']
+        - []
+---
+
+A paragraph.

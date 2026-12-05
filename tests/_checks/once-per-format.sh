@@ -9,7 +9,9 @@
 #   and no inline `<script>` or `<style>` block appears twice. The
 #   `kit-tokens` style appears once, and each of its rules declares each
 #   `--kit-*` token once. An HTML page has the `kit-labels` element and the
-#   script of `common/html/a11y-document.html` once each; a deck has neither.
+#   scripts of `common/html/a11y-document.html`, `code-blocks.html` and
+#   `toc-card.html` once each, and one title block from
+#   `common/html/title-block.html`; a deck has none of them.
 # - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
 #   appears twice in the kept `.typ` file, and each `common/typst/*.typ`
 #   partial is there once, through its first top-level `kit-*` definition.
@@ -74,7 +76,7 @@ atelier-html | atelier-revealjs)
 		delete seen
 		for (i = 1; i <= NF; i++) if ($i ~ /^--kit-.*:$/) { if (seen[$i]++) print selector ": " $i }
 	}' <<<"${rules}")"
-	for id in kit-labels kit-a11y-document; do
+	for id in kit-labels kit-a11y-document kit-code-blocks kit-toc-card; do
 		found="$({ grep -oF "<script id=\"${id}\"" "${output}" || true; } | wc -l | tr -d ' ')"
 		if [[ "${format}" == atelier-html ]]; then
 			require "${format}: ${id} script" "${found}"
@@ -83,6 +85,13 @@ atelier-html | atelier-revealjs)
 			report "${format}: no ${id} script" "$(awk '$1 > 0' <<<"${found}")"
 		fi
 	done
+	found="$({ grep -oF 'class="quarto-title-block kit-title-block' "${output}" || true; } | wc -l | tr -d ' ')"
+	if [[ "${format}" == atelier-html ]]; then
+		require "${format}: kit title block" "${found}"
+		report "${format}: kit title block once" "$(awk '$1 > 1' <<<"${found}")"
+	else
+		report "${format}: no kit title block" "$(awk '$1 > 0' <<<"${found}")"
+	fi
 	;;
 atelier-typst)
 	typ="${input}/index.typ"
