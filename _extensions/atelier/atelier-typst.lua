@@ -42,14 +42,14 @@ local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
 --- @type table<integer, string>
 local LABELS = { 'duration', 'answer-page', 'answers-title' }
 
---- The common report switch of each report switch under
+--- The Typst report switch of each report switch under
 --- `extensions.atelier`, each `false` by default.
 --- @type table<integer, { [1]: string, [2]: string }>
 local SWITCHES = {
   { 'cover', 'cover' },
   { 'toc-page', 'contents' },
   { 'chapter-dividers', 'dividers' },
-  { 'chapter-contents', 'chapter_contents' },
+  { 'chapter-contents', 'chapter-contents' },
   { 'closing-page', 'closing' },
 }
 
@@ -106,27 +106,20 @@ local function typst_colour(colour, bg)
 end
 
 --- The five switches, as a Typst dictionary of booleans under the common
---- names, with `chapter-contents` for `chapter_contents`. A value that is not
---- a boolean logs a warning and counts as `false`.
+--- names. A value that is not a boolean logs a warning and counts as `false`.
 --- @param options table The `extensions.atelier` options
 --- @return string
 local function switches_code(options)
-  local layout = {}
+  local switches = {}
   for _, names in ipairs(SWITCHES) do
     local name, common = names[1], names[2]
     local value = options[name]
-    if value == nil or type(value) == 'boolean' then
-      layout[common] = value == true
-    else
+    if value ~= nil and type(value) ~= 'boolean' then
       ctx.warn('extensions.atelier.' .. name .. ' must be true or false, but was "' .. str.stringify(value) ..
         '" in ' .. (quarto.doc.input_file or '') .. ', so it is off. Write `' .. name .. ': true` to turn it on.'
       )
-      layout[common] = false
     end
-  end
-  local switches = {}
-  for name, value in pairs(chapters.switches(layout, ctx)) do
-    switches[(name:gsub('_', '-'))] = value and 'true' or 'false'
+    switches[common] = value == true and 'true' or 'false'
   end
   return typst_dict(switches)
 end

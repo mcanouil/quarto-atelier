@@ -59,7 +59,7 @@ end
 --- @param name string A motif name of `M.name`
 --- @return string Such as `url("data:image/svg+xml,...")`
 function M.mask(name)
-  return data_url(common.svg(name, { paint = '#000' }))
+  return M.image(name, '#000')
 end
 
 --- Answer the CSS value that draws a motif as an image, with every shape in

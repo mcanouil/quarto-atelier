@@ -19,41 +19,45 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [ "${format}" = typst ] || skip_format typst-parts-pdf.sh
 need pdftotext
-need pdfinfo
+
+# The text of the PDF, read once. pdftotext ends each page with a form feed.
+text="$(pdf_text "${output}")"
+pages="$(printf '%s' "${text}" | awk -v RS='\f' 'END { print NR }')"
 
 # Answer the lines of a page that hold text.
 # $1 page number.
 page_lines() {
-	pdf_page_text "${output}" "$1" | grep -v '^[[:space:]]*$' || true
+	printf '%s' "${text}" | awk -v RS='\f' -v page="$1" 'NR == page' | grep -v '^[[:space:]]*$' || true
 }
 
 # Answer the first page whose text has a line that matches a pattern, or
 # nothing.
 # $1 extended regular expression.
 first_page_with() {
-	local page total
-	total="$(pdf_page_count "${output}")"
-	for ((page = 1; page <= total; page++)); do
-		if page_lines "${page}" | grep -qE -- "$1"; then
-			printf '%d\n' "${page}"
-			return
-		fi
-	done
+	printf '%s' "${text}" | awk -v RS='\f' -v pattern="$1" '{
+		n = split($0, lines, "\n")
+		for (i = 1; i <= n; i++) if (lines[i] ~ pattern) { print NR; exit }
+	}'
+}
+
+# Answer the first page with a line that holds a text and nothing else.
+# $1 text.
+first_page_with_line() {
+	first_page_with "^[[:space:]]*$1[[:space:]]*\$"
 }
 
 # Succeed when the header of a page ends with a text.
 # $1 page number. $2 text.
 header_ends_with() {
-	pdf_header "${output}" "$1" | grep -qE -- "[[:space:]]$2[[:space:]]*\$"
+	page_lines "$1" | head -n 1 | grep -qE -- "[[:space:]]$2[[:space:]]*\$"
 }
 
 # Succeed when no page header names a text.
 # $1 text.
 no_header_names() {
-	local page total
-	total="$(pdf_page_count "${output}")"
-	for ((page = 2; page <= total; page++)); do
-		if pdf_header "${output}" "${page}" | grep -qF -- "$1"; then
+	local page
+	for ((page = 2; page <= pages; page++)); do
+		if page_lines "${page}" | head -n 1 | grep -qF -- "$1"; then
 			return 1
 		fi
 	done
@@ -62,7 +66,7 @@ no_header_names() {
 # Succeed when the text of the whole PDF has a line that matches a pattern.
 # $1 extended regular expression.
 pdf_has() {
-	pdf_text "${output}" | grep -qE -- "$1"
+	printf '%s' "${text}" | grep -qE -- "$1"
 }
 
 # Succeed when the PDF text has no line that matches a pattern.
@@ -75,7 +79,7 @@ pdf_lacks() {
 # the nested heading.
 nested_contents_span() {
 	local page
-	page="$(first_page_with '^[[:space:]]*In this chapter[[:space:]]*$')"
+	page="$(first_page_with_line 'In this chapter')"
 	[ -n "${page}" ] && page_lines "${page}" | grep -qF 'Second section'
 }
 
@@ -83,7 +87,7 @@ nested_contents_span() {
 # next page shows Beta.
 running_beta() {
 	local page
-	page="$(first_page_with '^[[:space:]]*Beta[[:space:]]*$')"
+	page="$(first_page_with_line 'Beta')"
 	[ -n "${page}" ] &&
 		[ "$(page_lines "${page}" | grep -nE '^[[:space:]]*Beta[[:space:]]*$' | head -n 1 | cut -d: -f1)" -gt 3 ] &&
 		header_ends_with "${page}" Alpha &&
@@ -93,14 +97,14 @@ running_beta() {
 # Succeed when the page after the closing heading still shows Beta.
 running_closing() {
 	local page
-	page="$(first_page_with '^[[:space:]]*Closing[[:space:]]*$')"
+	page="$(first_page_with_line 'Closing')"
 	[ -n "${page}" ] && header_ends_with $((page + 1)) Beta
 }
 
 # Succeed when the page where Gamma starts at the top shows Gamma.
 running_gamma() {
 	local page
-	page="$(first_page_with '^[[:space:]]*Gamma[[:space:]]*$')"
+	page="$(first_page_with_line 'Gamma')"
 	[ -n "${page}" ] && header_ends_with "${page}" Gamma
 }
 
@@ -130,7 +134,7 @@ cover_abstract() {
 # rights line only.
 part_page() {
 	local page
-	page="$(first_page_with '^[[:space:]]*Part one[[:space:]]*$')"
+	page="$(first_page_with_line 'Part one')"
 	[ -n "${page}" ] && [ "$(page_lines "${page}" | wc -l)" -le 3 ] &&
 		! page_lines "${page}" | grep -qE '[0-9]+/[0-9]+'
 }
@@ -138,7 +142,7 @@ part_page() {
 # Succeed when the divider of Methods shows the chapter label and the rights.
 divider_label() {
 	local page
-	page="$(first_page_with '^[[:space:]]*Methods[[:space:]]*$')"
+	page="$(first_page_with_line 'Methods')"
 	[ -n "${page}" ] &&
 		page_lines "${page}" | grep -qE '^[[:space:]]*CHAPTER 1[[:space:]]*$' &&
 		page_lines "${page}" | grep -qF 'Copyright 2026 Atelier'
@@ -153,23 +157,21 @@ contents_depth() {
 
 # Succeed when one chapter only has a contents page.
 one_contents_page() {
-	[ "$(pdf_text "${output}" | grep -c 'In this chapter')" -eq 1 ]
+	[ "$(printf '%s' "${text}" | grep -c 'In this chapter')" -eq 1 ]
 }
 
 # Succeed when the last page is the closing page: no header and no page
 # number.
 closing_page() {
-	local last
-	last="$(pdf_page_count "${output}")"
-	page_lines "${last}" | grep -qF 'COLOPHON' &&
-		! page_lines "${last}" | grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+'
+	page_lines "${pages}" | grep -qF 'COLOPHON' &&
+		! page_lines "${pages}" | grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+'
 }
 
 # Succeed when a chapter heading is the first line of the body of its page.
 # $1 heading text.
 chapter_starts_page() {
 	local page
-	page="$(first_page_with "^[[:space:]]*$1[[:space:]]*\$")"
+	page="$(first_page_with_line "$1")"
 	[ -n "${page}" ] && [ "${page}" -gt 1 ] &&
 		[ "$(page_lines "${page}" | sed -n 2p | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')" = "$1" ]
 }

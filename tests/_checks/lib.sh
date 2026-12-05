@@ -7,8 +7,7 @@
 # a check failed. The working directory is the tests directory.
 #
 # Requires: `quarto install verapdf` for the PDF/UA-1 checks, python3 for the
-# alternative texts of a PDF, and pdftotext and pdfinfo from poppler for the
-# text of a PDF.
+# alternative texts of a PDF, and pdftotext from poppler for the text of a PDF.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -76,24 +75,6 @@ need() {
 # $1 PDF file.
 pdf_text() {
 	pdftotext -layout "$1" - || [ $? -eq 141 ]
-}
-
-# Answer the page count of a PDF.
-# $1 PDF file.
-pdf_page_count() {
-	pdfinfo "$1" | awk '/^Pages:/ { print $2 }'
-}
-
-# Answer the text of one page of a PDF, with the layout kept.
-# $1 PDF file. $2 page number.
-pdf_page_text() {
-	pdftotext -layout -f "$2" -l "$2" "$1" - || [ $? -eq 141 ]
-}
-
-# Answer the first line of a page of a PDF that holds text: the header.
-# $1 PDF file. $2 page number.
-pdf_header() {
-	pdf_page_text "$1" "$2" | grep -v '^[[:space:]]*$' | head -n 1
 }
 
 # Set verapdf_bin to the veraPDF command line: VERAPDF, then the copy that

@@ -64,7 +64,9 @@ $workshop.typ()$
     let inset = 0pt
     for _ in range(3) {
       let height = measure(width: room.width - inset, part).height
-      inset = kit-motif-inset(motif.shapes, size, top, top + height)
+      let next = kit-motif-inset(motif.shapes, size, top, top + height)
+      if next == inset { break }
+      inset = next
     }
     pad(right: inset, part)
   })
@@ -209,7 +211,6 @@ $workshop.typ()$
     let families = (fonts.base, fonts.headings, fonts.monospace)
       .filter(it => it != none)
       .map(it => it.first())
-      .dedup()
     let labels = (:)
     for key in ("contact", "licence", "colophon", "typeset", "fonts") {
       labels.insert(key, kit-label("kit-closing-" + key))
