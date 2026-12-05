@@ -68,8 +68,8 @@ This preset is close to the look of the Quarto website.
 It has a light and a dark colour scheme, and it sets the colours and three typefaces.
 
 - The page has a blue tint: `#eef4fa` in light and `#0f1b2a` in dark.
-- The primary colour is `#47709a` in light and `#74aadb` in dark.
-  In light, links use `#406993`, one step darker, so that they keep a margin above the contrast minimum on the tinted page.
+- The primary colour is `#47709a` in both schemes.
+  Links use `#406993` in light and `#74aadb` in dark, so that they keep a margin above the contrast minimum on the tinted page.
 - The chrome is the navbar, the sidebar, the footer, the table of contents card, and the workshop bar.
   It is a blue bar, `#365f84`, in both schemes, with white text and a white accent.
 - A brand primary colour also sets the accent of the chrome and the colour of the links.
