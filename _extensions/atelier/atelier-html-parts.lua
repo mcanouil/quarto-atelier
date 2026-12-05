@@ -148,7 +148,7 @@ local function banner_image(value)
   local link = value
   if value:sub(1, 1) == '/' and quarto.project.directory ~= nil then
     path = pandoc.path.join({ quarto.project.directory, value:sub(2) })
-    link = pandoc.path.make_relative(path, pandoc.path.directory(quarto.doc.input_file or path))
+    link = pandoc.path.make_relative(path, pandoc.path.directory(quarto.doc.input_file or path), true)
   end
   local file = io.open(path, 'r')
   if file == nil then
