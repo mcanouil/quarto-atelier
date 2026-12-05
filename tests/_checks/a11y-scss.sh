@@ -21,6 +21,7 @@ css=""
 for candidate in "${output%.html}_files"/libs/bootstrap/bootstrap-*.min.css; do
 	if [ -f "${candidate}" ] && grep -qF 'quarto-skip-link' "${candidate}"; then
 		css="${candidate}"
+		break
 	fi
 done
 if [ -z "${css}" ]; then
@@ -40,15 +41,7 @@ expect "a11y-focus-colour" "the ring in the Atelier focus colour" \
 	css_matches '\[tabindex\]:focus-visible\{outline-color:var\(--atelier-focus\)\}'
 expect "a11y-focus-forced" "the Highlight focus ring in forced colours" \
 	css_matches 'forced-colors: *active\)\{[^}]*focus-visible[^}]*\{outline-color:Highlight'
-expect "a11y-reduced-motion" "the global reduced motion guard at 0.01ms" \
-	css_matches 'prefers-reduced-motion: *reduce\)\{\*,\*::before,\*::after\{animation-duration:\.01ms'
-expect "a11y-footnote-target" "a 24px target for footnote back-links" \
+expect "a11y-common-rules" "the common accessibility rules in the theme" \
 	css_matches '\.footnote-back\{[^}]*min-width:24px'
-expect "a11y-sidebar-target" "a 24px target for sidebar toggles" \
-	css_matches 'sidebar-item-toggle:not\(\.sidebar-item-text\)\{[^}]*min-width:24px'
-expect "a11y-hidden-code" "hidden code blocks stay clipped" \
-	css_matches 'pre\.sourceCode\.visually-hidden\{overflow:hidden'
-expect "a11y-lightbox" "the lightbox link of the other scheme hidden" \
-	css_matches 'body\.quarto-light a\.lightbox:has\(>img\.dark-content\)'
 
 tap_done

@@ -47,9 +47,6 @@ M.ctx = loader.common('context').new({
       end
       return labels().get(key)
     end,
-    all = function()
-      return labels().all()
-    end,
   },
 })
 

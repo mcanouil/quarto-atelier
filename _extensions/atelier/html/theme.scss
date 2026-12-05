@@ -254,7 +254,7 @@ textarea:focus-visible,
   outline-color: var(--atelier-focus);
 }
 
-@media (forced-colors: active) {
+@include kit-forced-colours {
   :root {
     --atelier-focus: Highlight;
   }
@@ -1645,7 +1645,7 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include kit-reduced-motion {
   .embed-art:hover {
     transform: rotate(var(--atelier-embed-art-tilt, -1.25deg));
   }

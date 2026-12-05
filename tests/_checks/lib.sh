@@ -96,7 +96,7 @@ import zlib
 
 data = open(sys.argv[1], "rb").read()
 chunks = [data]
-for match in re.finditer(rb"stream\r?\n", data):
+for match in re.finditer(rb"(?<!end)stream\r?\n", data):
     end = data.find(b"endstream", match.end())
     try:
         chunks.append(zlib.decompress(data[match.end():end]))
