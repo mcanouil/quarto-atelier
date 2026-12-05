@@ -1,0 +1,27 @@
+---
+title: Terminal cover
+copyright: Copyright 2026 Atelier
+format:
+  atelier-typst:
+    keep-typ: true
+brand:
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: terminal
+extensions:
+  atelier:
+    cover: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With the terminal preset, the cover title has the prompt before it and the cursor after it, as the title block has.
+        check: bash _checks/typst-parts-pdf.sh cover-terminal
+    atelier-typst:
+      noErrors: true
+---
+
+## Body
+
+Text.

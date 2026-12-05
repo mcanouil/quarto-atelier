@@ -8,6 +8,7 @@
 - feat: The author, CRediT, funding, citation and closing labels now come from the shared `kit-*` language keys, in English, French and German. Rename `atelier-credit-*`, `atelier-funding-*`, `atelier-closing-*`, `atelier-colophon*` and the `atelier-author-*` keys other than `atelier-author-orcid` to their `kit-*` names in your `language` settings.
 - feat: The closing, funding and CRediT sections now have the `kit-closing`, `kit-funding` and `kit-credit` classes in place of their `atelier-*` classes. A deck shows the funding, the CRediT table and the citation each on a slide of its own, before the closing slide.
 - feat: The accessible names of footnote back-links and of the side column toggles now come from the shared `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys. Rename `atelier-footnote-back` in your `language` settings, and set `kit-toc-title` or `kit-navigation-toggle` in place of the Quarto keys `toc-title-website` and `toggle-navigation` for these toggles.
+- feat: The Typst chapter, part and chapter contents labels now come from the shared `kit-chapter`, `kit-part` and `kit-in-this-chapter` language keys. Rename `atelier-chapter`, `atelier-part` and `atelier-in-this-chapter` in your `language` settings, and drop `atelier-author-orcid`, which Atelier no longer reads.
 
 ### Other Changes
 
@@ -23,6 +24,12 @@
 - fix: A Typst task list now builds under PDF/UA-1. Each box is drawn with an alternative text that gives its state, in place of the ballot box glyph that the fonts lack.
 - fix: A Typst formula with no alt text now takes its TeX source as alternative text, so a document with maths passes PDF/UA-1.
 - fix: A Typst document with no title now stops before Typst runs, with a message that says to set `title`.
+- feat: Set how deep the Typst chapter contents go with `extensions.atelier.chapter-toc-depth`, which counts levels under the chapter and is 2 by default.
+- fix: The Typst running header now names the chapter that the page starts in, so a page where a chapter starts below the top still shows the chapter before it.
+- fix: With `chapter-contents` on and `dividers` off, each Typst chapter starts on a new page again.
+- feat: The Typst title block, cover, contents, dividers and closing page now come from the shared page parts, with the same look.
+- fix: A Typst callout now finds its type through the shared callout marker, so tagged callouts keep their type.
+- style: The `dots` motif of the `terminal` preset now uses the shared geometry, so its dots move slightly in Typst and in the HTML and deck masks.
 
 ## 0.16.2 (2026-12-01)
 

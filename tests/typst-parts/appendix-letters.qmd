@@ -1,0 +1,30 @@
+---
+title: Appendix letters
+toc: true
+number-sections: true
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The contents show the letter of an appendix in the number column, not the label of its heading.
+        check: bash _checks/typst-parts-pdf.sh appendix-letters
+    atelier-typst:
+      noErrors: true
+---
+
+# Methods
+
+Text.
+
+```{=typst}
+#counter(heading).update(0)
+#kit-part.update("appendix")
+#set heading(numbering: (..n) => "Appendix " + numbering("A.1", ..n))
+```
+
+# Extra tables
+
+Text of the appendix.

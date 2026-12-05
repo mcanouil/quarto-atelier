@@ -33,7 +33,7 @@ _quarto:
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['#atelier-closing-data\.update\(\(title: \[Thank you\]', '#link\("https://example\.org/slides"\)\[Slides\]', '#atelier-closing-section\(\)']
+        - ['#kit-closing-data\.update\(\(title: \[Thank you\]', '#link\("https://example\.org/slides"\)\[Slides\]', '#context kit-closing-section\(kit-closing-data\.get\(\)\)']
         - []
     atelier-revealjs:
       noErrors: true

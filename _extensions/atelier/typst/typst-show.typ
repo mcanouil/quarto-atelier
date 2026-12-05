@@ -22,6 +22,7 @@
     keywords: $if(atelier-keywords)$$atelier-keywords$$else$()$endif$,
     lang: "$if(lang)$$lang$$else$en$endif$",
     region: $if(region)$"$region$"$else$none$endif$,
+    paper: "$if(papersize)$$papersize$$else$a4$endif$",
     fontsize: $if(fontsize)$$fontsize$$elseif(brand.typography.base.size)$$brand.typography.base.size$$else$none$endif$,
     linestretch: $if(linestretch)$$linestretch$$else$none$endif$,
     toc: $if(toc)$true$else$false$endif$,

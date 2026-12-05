@@ -20,6 +20,8 @@ local ctx = atelier.ctx
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 local authors = atelier.loader.common('authors')
 local end_matter = atelier.loader.common('end-matter')
+local closing_mod = atelier.loader.common('closing')
+local chapters = atelier.loader.common('chapters')
 
 local M = {}
 
@@ -78,20 +80,16 @@ function M.publish(meta, model)
   return meta
 end
 
---- Class that marks a level-1 heading inside a workshop block or the
---- closing, for the chapter pass of `atelier-typst.lua`, which runs after
---- this writer has put the content in the list of its parent.
---- @type string
-local NESTED_CLASS = 'atelier-nested'
-
---- Mark the level-1 headings of blocks that go into a Typst content block.
+--- Mark the level-1 headings of blocks that go into a Typst content block,
+--- for the chapter pass of `atelier-typst.lua`, which runs after this writer
+--- has put the content in the list of its parent.
 --- @param blocks pandoc.Blocks
 --- @return pandoc.Blocks
 local function mark_nested(blocks)
   return pandoc.Blocks(blocks):walk({
     Header = function(header)
       if header.level == 1 then
-        header.classes:insert(NESTED_CLASS)
+        header.classes:insert(chapters.NESTED_CLASS)
         return header
       end
     end,
@@ -224,50 +222,6 @@ local function credit_call(matrix)
   )
 end
 
---- The Typst code that stores the closing in the state `atelier-closing-data`,
---- which the closing section or the closing page shows: the title, the
---- content, the links, the copyright and the licence, each as content or
---- `none`.
---- @param closing KitClosing The closing of `closing.model`
---- @return pandoc.Blocks
-local function closing_update(closing)
-  local raw = function(code) return pandoc.RawInline('typst', code) end
-  local optional = function(inlines, value)
-    if value == nil then
-      inlines:insert(raw('none'))
-      return
-    end
-    inlines:insert(raw('['))
-    inlines:extend(value)
-    inlines:insert(raw(']'))
-  end
-  local head = pandoc.Inlines({ raw('#atelier-closing-data.update((title: [') })
-  head:extend(closing.title)
-  head:insert(raw('], content: '))
-  local blocks = pandoc.Blocks({})
-  if closing.content == nil then
-    head:insert(raw('none'))
-    blocks:insert(pandoc.Plain(head))
-  else
-    head:insert(raw('['))
-    blocks:insert(pandoc.Plain(head))
-    blocks:extend(mark_nested(closing.content))
-  end
-  local tail = pandoc.Inlines({ raw((closing.content ~= nil and ']' or '') .. ', links: (') })
-  for _, link in ipairs(closing.links) do
-    tail:insert(raw('['))
-    tail:extend(link)
-    tail:insert(raw('], '))
-  end
-  tail:insert(raw('), copyright: '))
-  optional(tail, closing.copyright)
-  tail:insert(raw(', licence: '))
-  optional(tail, closing.licence)
-  tail:insert(raw('))'))
-  blocks:insert(pandoc.Plain(tail))
-  return blocks
-end
-
 --- The Typst code that stores the citation in the state
 --- `atelier-citation-data`, which the template shows after the bibliography:
 --- the heading, the "cite as" label and the entry.
@@ -328,7 +282,7 @@ function M.finish(doc, model)
   end
   if #page.collected > 0 then
     doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-ws-answers-heading()'))
-    doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-chapter-end()'))
+    doc.blocks:insert(pandoc.RawBlock('typst', '#kit-chapter-end()'))
     for _, entry in ipairs(page.collected) do
       doc.blocks:insert(pandoc.RawBlock(
         'typst',
@@ -338,8 +292,13 @@ function M.finish(doc, model)
     end
   end
   if closing ~= nil then
-    doc.blocks:extend(closing_update(closing))
-    doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-closing-section()'))
+    if closing.content ~= nil then
+      closing.content = mark_nested(closing.content)
+    end
+    doc.blocks:extend(closing_mod.typst(closing, ctx))
+    if model.options['closing-page'] ~= true then
+      doc.blocks:insert(pandoc.RawBlock('typst', '#context kit-closing-section(kit-closing-data.get())'))
+    end
   end
   if funding ~= nil then
     doc.blocks:insert(pandoc.RawBlock('typst', '#atelier-ws-funding(' .. typst_string(ctx.label('kit-funding-title')) .. ')['))
