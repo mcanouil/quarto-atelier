@@ -14,8 +14,7 @@
 --- strings.
 --- The filter also marks each callout with its type and appearance, ends
 --- the page of each top-level level-1 heading, marks each `.part` heading,
---- writes inline code with no language with the Atelier code colours, and
---- gives each image its `fig-alt` text as `alt`.
+--- and writes inline code with no language with the Atelier code colours.
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
@@ -382,7 +381,7 @@ end
 
 -- Quarto's Typst `callout()` call carries no type and no appearance, so each
 -- callout gets a marker as the first block of its body, which the `callout`
--- function of `typst/elements.typ` reads.
+-- function of `typst/styles.typ` reads.
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15414
 -- Remove when: the minimum Quarto version includes the fix.
 
@@ -484,31 +483,11 @@ local function inline_code(code)
   return pandoc.RawInline('typst', '#atelier-inline-code(' .. typst_string(code.text) .. ')')
 end
 
-
--- Quarto drops `fig-alt` in Typst for an image with `fig-align` and no
--- caption, so the PDF/UA-1 compile stops on an image with no alt text. This
--- copies `fig-alt` into `alt`, which Quarto keeps.
--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14187
--- Remove when: the minimum Quarto version includes the fix.
-
---- Give an image its `fig-alt` text as `alt` when it has no `alt` of its own.
---- @param image pandoc.Image
---- @return pandoc.Image|nil
-local function keep_figure_alt(image)
-  local alt = image.attributes['fig-alt']
-  if alt == nil or image.attributes['alt'] ~= nil then
-    return nil
-  end
-  image.attributes['alt'] = alt
-  return image
-end
-
 return {
   { Meta = ctx.guard(publish) },
   {
     Callout = mark_callout,
     Code = inline_code,
-    Image = keep_figure_alt,
   },
   { Pandoc = mark_chapters },
 }

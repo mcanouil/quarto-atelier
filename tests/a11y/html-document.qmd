@@ -1,0 +1,30 @@
+---
+title: Accessibility rules in HTML
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The HTML page has the labels element, the document script and the accessibility rules of the theme.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/a11y-scss.sh
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<script id="kit-labels" type="application/json">\{'
+          - '"kit-footnote-back":"Back to note \{n\} in the text"'
+          - '<script id="kit-a11y-document" type="text/javascript">'
+        - []
+---
+
+A note.[^1]
+
+::: {.callout-note collapse="true"}
+
+## Collapsed note
+
+Body.
+:::
+
+[^1]: The note.
