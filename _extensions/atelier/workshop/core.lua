@@ -11,7 +11,7 @@
 --- into its output. This module writes no output.
 
 local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
-local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/logging.lua'):gsub('%.lua$', ''))
+local ctx = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', '')).ctx
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 
 local M = {}
@@ -21,10 +21,6 @@ local M = {}
 local MODE_DOCUMENTATION = 'documentation'
 --- @type string
 M.MODE_WORKSHOP = 'workshop'
-
---- Name that prefixes each warning.
---- @type string
-local EXTENSION_NAME = 'atelier'
 
 --- Page file extensions whose front matter holds a duration, in lower case.
 --- @type table<string, boolean>
@@ -61,25 +57,12 @@ local LABELS = {
   'exercise-title',
   'prerequisites-title',
   'checkpoint-title',
-  'credit-title',
-  'credit-role',
-  'credit-lead',
-  'credit-equal',
-  'credit-supporting',
-  'credit-contributed',
-  'funding-title',
-  'funding-recipient',
-  'closing-thanks',
   'answer-summary',
   'terminal',
   'workshop-author-single',
   'workshop-author-plural',
   'workshop-published',
   'workshop-modified',
-  'author-corresponding',
-  'author-equal',
-  'author-deceased',
-  'author-orcid-profile',
 }
 
 --- Resolve every label from the `language` files and overrides.
@@ -151,9 +134,7 @@ end
 --- @param source string The file the duration comes from
 --- @return nil
 local function warn_duration(subject, text, source)
-  log.log_warning(
-    EXTENSION_NAME,
-    subject .. " '" .. text .. "' in " .. source ..
+  ctx.warn(subject .. " '" .. text .. "' in " .. source ..
     " is not a duration such as '25 min' or '1 h 30 min'. Ignoring it."
   )
 end
@@ -207,9 +188,7 @@ function M.read_mode(meta, source, quiet)
     return text
   end
   if not quiet then
-    log.log_warning(
-      EXTENSION_NAME,
-      'extensions.atelier.mode must be documentation or workshop, but was \'' .. text ..
+    ctx.warn('extensions.atelier.mode must be documentation or workshop, but was \'' .. text ..
       '\' in ' .. source .. '. Using documentation.'
     )
   end
@@ -265,690 +244,6 @@ function M.apply_title_labels(meta, labels)
     values.modified = pandoc.Inlines(labels['workshop-modified'])
   end
   meta.labels = values
-end
-
---- The media types of the photo files that an author can have, by extension.
---- @type table<string, string>
-local PHOTO_TYPES = {
-  svg = 'image/svg+xml',
-  png = 'image/png',
-  jpg = 'image/jpeg',
-  jpeg = 'image/jpeg',
-  gif = 'image/gif',
-  webp = 'image/webp',
-}
-
---- The plain text of a metadata value, or an empty string.
---- @param value any
---- @return string
-local function text_of(value)
-  if value == nil then
-    return ''
-  end
-  return pandoc.utils.stringify(value)
-end
-
---- Answer the name of an author as Quarto normalises it.
---- @param author table An entry of `by-author`
---- @return string
-function M.author_name(author)
-  if author.name == nil then
-    return ''
-  end
-  return text_of(author.name.literal or author.name)
-end
-
---- Resolve a path against the folder of the document, such as the photo of
---- an author or the file of the closing. An absolute path stays as it is.
---- @param path string The path, relative to the document
---- @return string
-local function document_file(path)
-  if path:sub(1, 1) ~= '/' and quarto.doc.input_file then
-    return pandoc.path.join({ pandoc.path.directory(quarto.doc.input_file), path })
-  end
-  return path
-end
-
---- Resolve the `photo` key of an author to a path relative to the folder of
---- the document. A value that starts with `/` is relative to the project
---- root, as other Quarto site paths are, so a project-level author list works
---- on nested pages; any other value is relative to the document.
---- @param value string The value of the `photo` key
---- @return string The path, relative to the folder of the document
-local function photo_path(value)
-  if value:sub(1, 1) ~= '/' or quarto.doc.input_file == nil then
-    return value
-  end
-  local root = quarto.project.directory or pandoc.path.directory(quarto.doc.input_file)
-  local file = pandoc.path.join({ root, value:sub(2) })
-  return pandoc.path.make_relative(file, pandoc.path.directory(quarto.doc.input_file), true)
-end
-
---- Check the photo file of an author. A file that does not exist, or that is
---- not an image type that a browser shows, logs a warning.
---- @param path string The path, relative to the document
---- @param value string The value of the `photo` key, for the warning
---- @param name string The name of the author, for the warning
---- @return boolean True when the photo can be shown
-local function photo_ok(path, value, name)
-  local subject = "The photo '" .. value .. "' of the author " .. name .. ' in ' ..
-    (quarto.doc.input_file or '')
-  if PHOTO_TYPES[(path:match('%.([^./\\]+)$') or ''):lower()] == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      subject .. ' is not an svg, png, jpg, gif or webp file, so the author has no photo. ' ..
-      'Set the author key photo to an image file.'
-    )
-    return false
-  end
-  local file = io.open(document_file(path), 'rb')
-  if file == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      subject .. ' does not exist, so the author has no photo. ' ..
-      'Correct the author key photo: a path relative to the document, or to the project root when it starts with /.'
-    )
-    return false
-  end
-  file:close()
-  return true
-end
-
---- Read the photo of an author as a data URI, so the page carries it.
---- @param path string The path of a photo that `M.authors` checked
---- @return string The data URI
-function M.photo_uri(path)
-  local file = assert(io.open(document_file(path), 'rb'))
-  local content = file:read('a')
-  file:close()
-  local media = PHOTO_TYPES[path:match('%.([^./\\]+)$'):lower()]
-  return 'data:' .. media .. ';base64,' .. quarto.base64.encode(content)
-end
-
---- The author attributes that show as text, in order, with their label keys.
---- @type { key: string, label: string }[]
-local AUTHOR_ATTRIBUTES = {
-  { key = 'corresponding', label = 'author-corresponding' },
-  { key = 'equal-contributor', label = 'author-equal' },
-  { key = 'deceased', label = 'author-deceased' },
-}
-
---- Tell whether a metadata value is true.
---- @param value any
---- @return boolean
-local function is_true(value)
-  return value == true or text_of(value) == 'true'
-end
-
---- @class Author
---- @field index integer The position of the author in `by-author`
---- @field name string
---- @field url string|nil
---- @field photo string|nil The checked path, relative to the folder of the document
---- @field photo_alt string The alt text of the photo, empty when it is decorative
---- @field degrees string[]
---- @field orcid string|nil
---- @field email string|nil
---- @field affiliations { name: string, url: string|nil }[]
---- @field attributes string[] The visible labels of the author attributes
---- @field note string|nil
-
---- Read one value of an author as text, or nil when it is empty.
---- @param value any
---- @return string|nil
-local function optional_text(value)
-  local text = text_of(value)
-  return text ~= '' and text or nil
-end
-
---- Read the authors of a page: each named author of Quarto's `by-author`,
---- in order, with the native keys `photo` and `photo-alt`. A photo with no
---- `photo-alt` is decorative, because the name is next to it.
---- @param meta table The document metadata
---- @param labels table<string, string> The resolved Atelier labels
---- @return Author[] The authors
-function M.authors(meta, labels)
-  local authors = {}
-  for index, author in ipairs(meta['by-author'] or {}) do
-    local name = M.author_name(author)
-    if name ~= '' then
-      local extra = author.metadata or {}
-      local entry = {
-        index = index,
-        name = name,
-        url = optional_text(author.url),
-        photo_alt = '',
-        degrees = {},
-        orcid = optional_text(author.orcid),
-        email = optional_text(author.email),
-        affiliations = {},
-        attributes = {},
-        note = author.note and optional_text(author.note.text or author.note) or nil,
-      }
-      local value = text_of(extra.photo)
-      if value ~= '' then
-        local path = photo_path(value)
-        if photo_ok(path, value, name) then
-          entry.photo = path
-          entry.photo_alt = text_of(extra['photo-alt'])
-        end
-      end
-      for _, degree in ipairs(author.degrees or {}) do
-        entry.degrees[#entry.degrees + 1] = text_of(degree)
-      end
-      for _, affiliation in ipairs(author.affiliations or {}) do
-        local affiliation_name = text_of(affiliation.name)
-        if affiliation_name ~= '' then
-          entry.affiliations[#entry.affiliations + 1] = {
-            name = affiliation_name,
-            url = optional_text(affiliation.url),
-          }
-        end
-      end
-      for _, attribute in ipairs(AUTHOR_ATTRIBUTES) do
-        if is_true((author.attributes or {})[attribute.key]) then
-          entry.attributes[#entry.attributes + 1] = labels[attribute.label]
-        end
-      end
-      authors[#authors + 1] = entry
-    end
-  end
-  return authors
-end
-
---- Text for a template that puts it in an attribute. Pandoc escapes `&` and
---- `<` in inlines but not `"`, so each `"` becomes a raw entity and the value
---- cannot end the attribute.
---- @param text string
---- @return pandoc.MetaInlines
-local function escaped(text)
-  local inlines = pandoc.List({})
-  local first = true
-  for piece in (text .. '"'):gmatch('(.-)"') do
-    if not first then
-      inlines:insert(pandoc.RawInline('html', '&quot;'))
-    end
-    first = false
-    if piece ~= '' then
-      inlines:insert(pandoc.Str(piece))
-    end
-  end
-  return pandoc.MetaInlines(inlines)
-end
-
---- Write the authors as metadata for a template partial: one map for each
---- author, with no key for an absent field, so `$if(...)$` works.
---- @param authors Author[] The authors of `M.authors`
---- @param labels table<string, string> The resolved Atelier labels
---- @param photo_src fun(path: string): string Answers the `src` of a checked photo
---- @return pandoc.List The metadata list
-function M.authors_meta(authors, labels, photo_src)
-  local list = pandoc.List({})
-  for _, author in ipairs(authors) do
-    local item = {
-      index = pandoc.MetaString(tostring(author.index)),
-      name = pandoc.MetaString(author.name),
-      url = author.url and escaped(author.url) or nil,
-      degrees = #author.degrees > 0 and pandoc.MetaString(table.concat(author.degrees, ', ')) or nil,
-      email = author.email and escaped(author.email) or nil,
-      note = author.note and pandoc.MetaString(author.note) or nil,
-    }
-    if author.photo then
-      item.photo = escaped(photo_src(author.photo))
-      item['photo-alt'] = escaped(author.photo_alt)
-    end
-    if author.orcid then
-      item.orcid = escaped(author.orcid)
-      item['orcid-label'] = escaped((labels['author-orcid-profile']:gsub('{name}', function()
-        return author.name
-      end)))
-    end
-    if #author.affiliations > 0 then
-      local affiliations = pandoc.List({})
-      for _, affiliation in ipairs(author.affiliations) do
-        affiliations:insert({
-          name = pandoc.MetaString(affiliation.name),
-          url = affiliation.url and escaped(affiliation.url) or nil,
-        })
-      end
-      item.affiliations = affiliations
-    end
-    if #author.attributes > 0 then
-      item.attributes = pandoc.List(author.attributes):map(pandoc.MetaString)
-    end
-    list:insert(item)
-  end
-  return list
-end
-
---- The degrees of contribution that have a label of their own.
---- @type table<string, boolean>
-local DEGREES = { lead = true, equal = true, supporting = true }
-
---- Read the contribution roles of the authors, from the `role` field of
---- Quarto's `author` list, which Quarto maps to the CRediT terms. The rows
---- are the roles in order of first use, and each cell holds the label of the
---- degree of contribution of one author: lead, equal, supporting, else
---- contributed, or an empty string when the author has not that role.
---- @param meta table The document metadata
---- @param model table The page model
---- @return { authors: string[], rows: { role: string, cells: string[] }[] }|nil The table, or nil when no author has a role
-function M.credit(meta, model)
-  local authors, people = {}, {}
-  for _, author in ipairs(meta['by-author'] or {}) do
-    local name = M.author_name(author)
-    if name ~= '' then
-      authors[#authors + 1] = name
-      people[#people + 1] = author
-    end
-  end
-  local rows, by_role = {}, {}
-  for column, author in ipairs(people) do
-    for _, role in ipairs(author.roles or {}) do
-      local term = text_of(role['vocab-term'] or role.role)
-      if term ~= '' then
-        local row = by_role[term]
-        if row == nil then
-          row = { role = term:sub(1, 1):upper() .. term:sub(2), cells = {} }
-          for other = 1, #people do
-            row.cells[other] = ''
-          end
-          by_role[term] = row
-          rows[#rows + 1] = row
-        end
-        local degree = text_of(role['degree-of-contribution']):lower()
-        row.cells[column] = model.labels['credit-' .. (DEGREES[degree] and degree or 'contributed')]
-      end
-    end
-  end
-  if #rows == 0 then
-    return nil
-  end
-  return { authors = authors, rows = rows }
-end
-
---- Build the CRediT table as a pandoc table: a header row with the role
---- label and the author names, then one row for each role, whose first cell
---- is a row header.
---- @param credit table The table of `M.credit`
---- @param labels table<string, string> The resolved labels
---- @return pandoc.Table
-function M.credit_table(credit, labels)
-  local function cell(text, scope)
-    local attr = scope and pandoc.Attr('', {}, { scope = scope }) or pandoc.Attr()
-    return pandoc.Cell(pandoc.Blocks({ pandoc.Plain(pandoc.Inlines(text)) }), pandoc.AlignDefault, 1, 1, attr)
-  end
-  local head = { cell(labels['credit-role'], 'col') }
-  local specs = { { pandoc.AlignLeft, pandoc.ColWidthDefault } }
-  for _, name in ipairs(credit.authors) do
-    head[#head + 1] = cell(name, 'col')
-    specs[#specs + 1] = { pandoc.AlignCenter, pandoc.ColWidthDefault }
-  end
-  local body = {}
-  for _, row in ipairs(credit.rows) do
-    local cells = { cell(row.role, 'row') }
-    for _, text in ipairs(row.cells) do
-      cells[#cells + 1] = cell(text)
-    end
-    body[#body + 1] = pandoc.Row(cells)
-  end
-  return pandoc.Table(
-    { long = {}, short = {} },
-    specs,
-    pandoc.TableHead({ pandoc.Row(head) }),
-    { { attr = pandoc.Attr(), body = body, head = {}, row_head_columns = 1 } },
-    pandoc.TableFoot()
-  )
-end
-
---- Turn a metadata value into inlines.
---- @param value any A string, inlines or blocks
---- @return pandoc.Inlines
-local function to_inlines(value)
-  local kind = pandoc.utils.type(value)
-  if kind == 'Inlines' then
-    return value
-  elseif kind == 'Blocks' then
-    return pandoc.utils.blocks_to_inlines(value)
-  end
-  return pandoc.Inlines(text_of(value))
-end
-
---- Stop the build with an error about a key of `extensions.atelier.closing`.
---- Quarto replaces the global `error` with a function that only logs, so the
---- build stops with `os.exit`.
---- @param message string The message
-local function closing_error(message)
-  log.log_error(EXTENSION_NAME, 'extensions.atelier.closing: ' .. message)
-  os.exit(1)
-end
-
---- Read an on and off switch of the closing: `true` when it is not set.
---- @param options table The closing options
---- @param key string The key
---- @param source string The Quarto key that gives the text
---- @return boolean
-local function closing_switch(options, key, source)
-  local value = options[key]
-  if value == nil then
-    return true
-  end
-  if type(value) ~= 'boolean' then
-    closing_error('`' .. key .. '` accepts only true or false. The text comes from the Quarto `' .. source .. '`.')
-  end
-  return value
-end
-
---- Answer a metadata value as inlines, or nil when it is empty.
---- @param value any The value
---- @return pandoc.Inlines|nil
-local function inlines_or_nil(value)
-  return text_of(value) ~= '' and to_inlines(value) or nil
-end
-
---- Answer the copyright of the document: the `copyright` string, its
---- `statement`, or "© year holder".
---- @param value any The Quarto `copyright`
---- @return pandoc.Inlines|nil
-function M.copyright_text(value)
-  if pandoc.utils.type(value) ~= 'table' then
-    return inlines_or_nil(value)
-  end
-  if value.statement ~= nil then
-    return inlines_or_nil(value.statement)
-  end
-  if value.holder == nil then
-    return nil
-  end
-  local inlines = pandoc.Inlines({ pandoc.Str('©'), pandoc.Space() })
-  if text_of(value.year) ~= '' then
-    inlines:extend(to_inlines(value.year))
-    inlines:insert(pandoc.Space())
-  end
-  inlines:extend(to_inlines(value.holder))
-  return inlines
-end
-
---- Answer the licence of the document: the `license` string, its `text`, or
---- its `type`, as `typst/typst-show.typ` reads it for the PDF frame.
---- @param value any The Quarto `license`
---- @return pandoc.Inlines|nil
-function M.licence_text(value)
-  if pandoc.utils.type(value) == 'table' then
-    value = value.text or value.type
-  end
-  return inlines_or_nil(value)
-end
-
---- Answer the content of the closing: the Markdown of `text`, or of the file
---- at `file`, relative to the folder of the document.
---- @param options table The closing options
---- @return pandoc.Blocks|nil
-local function closing_content(options)
-  if options.text ~= nil and options.file ~= nil then
-    closing_error('`text` and `file` are both set. Set one of them.')
-  end
-  if options.text ~= nil then
-    -- Pandoc reads a metadata string as Markdown already.
-    local kind = pandoc.utils.type(options.text)
-    if kind == 'Blocks' then
-      return options.text
-    elseif kind == 'Inlines' then
-      return pandoc.Blocks({ pandoc.Para(options.text) })
-    end
-    return pandoc.read(text_of(options.text), 'markdown').blocks
-  end
-  if options.file == nil then
-    return nil
-  end
-  local path = document_file(text_of(options.file))
-  local handle = io.open(path, 'r')
-  if handle == nil then
-    closing_error('the file of `file` does not exist: ' .. path .. '.')
-  end
-  local markdown = handle:read('a')
-  handle:close()
-  return pandoc.read(markdown, 'markdown').blocks
-end
-
---- Read the closing of a workshop page from `extensions.atelier.closing`:
---- `true`, or a map with `title`, `text` or `file`, `links`, `copyright` and
---- `licence`. The title is the closing label by default. The copyright and
---- the licence are the Quarto `copyright` and `license`, and each of
---- `copyright: false` and `licence: false` hides its line. A part that the
---- format shows elsewhere, `true` in `shown`, is left out whatever its switch.
---- @param meta table The document metadata
---- @param model table The page model
---- @param shown { copyright: boolean, licence: boolean }|nil The parts that the format shows elsewhere
---- @return { title: pandoc.Inlines, content: pandoc.Blocks|nil, links: pandoc.Inlines[], copyright: pandoc.Inlines|nil, licence: pandoc.Inlines|nil }|nil The closing, or nil when unset
-function M.closing(meta, model, shown)
-  local value = model.options.closing
-  if value == nil or value == false then
-    return nil
-  end
-  if value ~= true and pandoc.utils.type(value) ~= 'table' then
-    closing_error('accepts true, false, or a table of options, but the value is `' .. pandoc.utils.stringify(value) .. '`.')
-  end
-  local options = type(value) == 'table' and value or {}
-  local closing = {
-    title = options.title and to_inlines(options.title) or pandoc.Inlines(model.labels['closing-thanks']),
-    content = closing_content(options),
-    links = {},
-  }
-  for _, link in ipairs(options.links or {}) do
-    closing.links[#closing.links + 1] = to_inlines(link)
-  end
-  shown = shown or {}
-  if closing_switch(options, 'copyright', 'copyright') and not shown.copyright then
-    closing.copyright = M.copyright_text(meta.copyright)
-  end
-  if closing_switch(options, 'licence', 'license') and not shown.licence then
-    closing.licence = M.licence_text(meta.license)
-  end
-  return closing
-end
-
-local project_in_book = nil
-
---- Answer whether the page is a chapter of a Quarto book. A filter does not
---- get `book` in the document metadata, so it also comes from the project
---- metadata.
---- @param meta table The document metadata
---- @return boolean
-function M.in_book(meta)
-  if meta.book ~= nil then
-    return true
-  end
-  if project_in_book == nil then
-    local project = meta_mod.get_project_metadata()
-    project_in_book = project ~= nil and project.book ~= nil
-  end
-  return project_in_book
-end
-
---- Answer which of the copyright and the licence Quarto shows in its HTML
---- appendix, as Copyright and Reuse. Quarto shows no appendix in a book or
---- with `appendix-style` `none` or `false`. It shows the copyright only as a
---- string or a `statement`, and the licence only as a string, a list or a
---- `text`.
---- @param meta table The document metadata
---- @return { copyright: boolean, licence: boolean }
-function M.appendix_rights(meta)
-  local none = { copyright = false, licence = false }
-  local style = meta['appendix-style']
-  if style == false or text_of(style) == 'none' or text_of(style) == 'false' or M.in_book(meta) then
-    return none
-  end
-  local function shown(value, key)
-    if pandoc.utils.type(value) == 'table' then
-      value = value[key]
-    end
-    return text_of(value) ~= ''
-  end
-  return {
-    copyright = shown(meta.copyright, 'statement'),
-    licence = shown(meta.license, 'text'),
-  }
-end
-
---- Build the parts of the closing after its heading: the content, the links
---- as a list, the copyright and the licence, each in a div of its own class.
---- @param closing table The closing of `M.closing`
---- @return pandoc.Blocks
-function M.closing_parts(closing)
-  local blocks = pandoc.Blocks({})
-  if closing.content ~= nil then
-    blocks:insert(pandoc.Div(closing.content, pandoc.Attr('', { 'atelier-closing-content' })))
-  end
-  if #closing.links > 0 then
-    local items = {}
-    for _, link in ipairs(closing.links) do
-      items[#items + 1] = { pandoc.Plain(link) }
-    end
-    blocks:insert(pandoc.Div({ pandoc.BulletList(items) }, pandoc.Attr('', { 'atelier-closing-links' })))
-  end
-  for _, part in ipairs({ 'copyright', 'licence' }) do
-    if closing[part] ~= nil then
-      blocks:insert(pandoc.Div({ pandoc.Para(closing[part]) }, pandoc.Attr('', { 'atelier-closing-' .. part })))
-    end
-  end
-  return blocks
-end
-
---- Write a list of links as a `ul` with `role="list"`. The style hides the
---- bullets, and some browsers then drop the list semantics, so the role keeps
---- them. Each item stays pandoc inlines, so Quarto still resolves the links.
---- @param list pandoc.BulletList The list
---- @return pandoc.Blocks
-local function link_list(list)
-  local blocks = pandoc.Blocks({ pandoc.RawBlock('html', '<ul role="list">') })
-  for _, item in ipairs(list.content) do
-    local inlines = pandoc.Inlines({ pandoc.RawInline('html', '<li>') })
-    inlines:extend(pandoc.utils.blocks_to_inlines(item))
-    inlines:insert(pandoc.RawInline('html', '</li>'))
-    blocks:insert(pandoc.Plain(inlines))
-  end
-  blocks:insert(pandoc.RawBlock('html', '</ul>'))
-  return blocks
-end
-
---- Build the parts of the closing for HTML output (the page and the deck),
---- with the links as a list that keeps its semantics.
---- @param closing table The closing of `M.closing`
---- @return pandoc.Blocks
-function M.closing_parts_html(closing)
-  local parts = M.closing_parts(closing)
-  for _, part in ipairs(parts) do
-    if part.classes:includes('atelier-closing-links') then
-      part.content = link_list(part.content[1])
-    end
-  end
-  return parts
-end
-
---- @class Award
---- @field source pandoc.Inlines|nil The sources, joined with ', '
---- @field id string|nil The award id
---- @field recipients pandoc.Inlines|nil The names or institutions, joined with ', '
-
---- @class Funding
---- @field statements pandoc.Inlines[] One for each funding group with a statement
---- @field awards Award[]
-
---- Answer the text of one source or recipient as Quarto normalises it:
---- `{ text }`, `{ name }` or `{ institution }`.
---- @param entry table The entry
---- @return string
-local function funder_text(entry)
-  if entry.name ~= nil then
-    return M.author_name(entry)
-  elseif entry.institution ~= nil then
-    return text_of(entry.institution.name or entry.institution)
-  end
-  return text_of(entry.text)
-end
-
---- Join the texts of a list of sources or recipients with ', ', or answer
---- nil when none has a text.
---- @param entries table|nil The entries
---- @return pandoc.Inlines|nil
-local function funder_list(entries)
-  local names = {}
-  for _, entry in ipairs(entries or {}) do
-    local name = funder_text(entry)
-    if name ~= '' then
-      names[#names + 1] = name
-    end
-  end
-  if #names == 0 then
-    return nil
-  end
-  return pandoc.Inlines(table.concat(names, ', '))
-end
-
---- Read the funding of the document from the Quarto `funding` key, which
---- Quarto normalises into a list of groups, each with a `statement` and
---- `awards`. The `open-access` key is not shown.
---- @param meta table The document metadata
---- @return Funding|nil The funding, or nil when there is no statement and no award
-function M.funding(meta)
-  local funding = { statements = {}, awards = {} }
-  for _, group in ipairs(meta.funding or {}) do
-    if text_of(group.statement) ~= '' then
-      funding.statements[#funding.statements + 1] = to_inlines(group.statement)
-    end
-    for _, raw in ipairs(group.awards or {}) do
-      local id = text_of(raw.id)
-      local award = {
-        source = funder_list(raw.source),
-        id = id ~= '' and id or nil,
-        recipients = funder_list(raw.recipient),
-      }
-      if award.source ~= nil or award.id ~= nil or award.recipients ~= nil then
-        funding.awards[#funding.awards + 1] = award
-      end
-    end
-  end
-  if #funding.statements == 0 and #funding.awards == 0 then
-    return nil
-  end
-  return funding
-end
-
---- Build the funding blocks: one paragraph for each statement, then a list
---- with one item for each award: the source, the id in parentheses, and the
---- recipients after the `funding-recipient` label. Each writer adds its own
---- heading.
---- @param funding Funding The funding of `M.funding`
---- @param labels table<string, string> The resolved labels
---- @return pandoc.Blocks
-function M.funding_blocks(funding, labels)
-  local blocks = pandoc.Blocks({})
-  for _, statement in ipairs(funding.statements) do
-    blocks:insert(pandoc.Para(statement))
-  end
-  local items = {}
-  for _, award in ipairs(funding.awards) do
-    local parts = {}
-    if award.source ~= nil then
-      parts[#parts + 1] = pandoc.utils.stringify(award.source)
-    end
-    if award.id ~= nil then
-      parts[#parts + 1] = '(' .. award.id .. ')'
-    end
-    local text = table.concat(parts, ' ')
-    if award.recipients ~= nil then
-      local recipient = labels['funding-recipient']:gsub('{names}', function()
-        return pandoc.utils.stringify(award.recipients)
-      end)
-      text = text == '' and recipient or text .. ', ' .. recipient
-    end
-    items[#items + 1] = { pandoc.Plain(pandoc.Inlines(text)) }
-  end
-  if #items > 0 then
-    blocks:insert(pandoc.BulletList(items))
-  end
-  return blocks
 end
 
 --- Normalise a path: forward slashes, no `.` parts, and `..` parts folded.
@@ -1135,9 +430,7 @@ local function read_front_matter(path, report)
       if ok then
         meta = document.meta
       elseif report then
-        log.log_warning(
-          EXTENSION_NAME,
-          path .. ': its front matter could not be read; its duration is ignored. ' ..
+        ctx.warn(path .. ': its front matter could not be read; its duration is ignored. ' ..
           'Correct the YAML of that file.'
         )
       end
@@ -1192,9 +485,7 @@ local function read_durations(paths, page)
       local meta, exists = read_front_matter(directory .. '/' .. path, page == first)
       if not exists then
         if page == first then
-          log.log_warning(
-            EXTENSION_NAME,
-            'extensions.atelier.sidebars lists ' .. path .. ', but that file does not exist. ' ..
+          ctx.warn('extensions.atelier.sidebars lists ' .. path .. ', but that file does not exist. ' ..
             'Correct the path or remove the entry from the sidebar.'
           )
         end
@@ -1220,9 +511,7 @@ local function warn_sidebar_without_id(source, paths, page)
   if page ~= reporting_page(paths, quarto.project.directory or '.') then
     return nil
   end
-  log.log_warning(
-    EXTENSION_NAME,
-    source .. ' is listed in a sidebar of extensions.atelier.sidebars that has no id, ' ..
+  ctx.warn(source .. ' is listed in a sidebar of extensions.atelier.sidebars that has no id, ' ..
     'so its progress is not stored. Give its website.sidebar entry an id, ' ..
     'for example `id: course`, so progress can be stored.'
   )
@@ -1239,9 +528,7 @@ function M.course(model)
   local options, source = model.options, model.source
   local page = project_relative_input()
   if type(options.sidebars) ~= 'table' or next(options.sidebars) == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      source .. ' is in workshop mode, but extensions.atelier.sidebars lists no sidebar, so no page shows the course. ' ..
+    ctx.warn(source .. ' is in workshop mode, but extensions.atelier.sidebars lists no sidebar, so no page shows the course. ' ..
       'Add a YAML anchor to the website.sidebar entry of the workshop and list the alias in extensions.atelier.sidebars.'
     )
   end
@@ -1322,9 +609,7 @@ function M.objectives(div, model)
     end
   end
   if list == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      'The .objectives block in ' .. (quarto.doc.input_file or '') .. ' has no bullet list, so it lists no objectives. ' ..
+    ctx.warn('The .objectives block in ' .. (quarto.doc.input_file or '') .. ' has no bullet list, so it lists no objectives. ' ..
       'Write each objective as an item of a bullet list.'
     )
   end
@@ -1441,9 +726,7 @@ function M.release_answer_id(proof)
     return class ~= 'answer'
   end)
   proof.div = div
-  log.log_warning(
-    EXTENSION_NAME,
-    "The answer block with the id '" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
+  ctx.warn("The answer block with the id '" .. identifier .. "' in " .. (quarto.doc.input_file or '') ..
     ' is a Quarto solution, because Quarto reads every div with a sol- id as one. ' ..
     'Remove the id to make it an answer, or use .solution for a Quarto cross-reference.'
   )
@@ -1489,9 +772,7 @@ function M.terminal(block)
     return nil
   end
   if not M.has_highlighted_class(block) then
-    log.log_warning(
-      EXTENSION_NAME,
-      'The .terminal block in ' .. (quarto.doc.input_file or '') .. ' has no language class, so it is not highlighted and shows no prompt. ' ..
+    ctx.warn('The .terminal block in ' .. (quarto.doc.input_file or '') .. ' has no language class, so it is not highlighted and shows no prompt. ' ..
       'Add a language class such as `bash`, for example `{.bash .terminal}`.'
     )
     return nil

@@ -1,0 +1,43 @@
+---
+title: CRediT and funding
+author:
+  - name: Ana Author
+    roles:
+      - conceptualization: lead
+      - software
+  - name: Bo Builder
+    roles: software
+funding:
+  - statement: "Funded by the Agency."
+citation:
+  type: report
+  issued: 2026-03-04
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The funding then the CRediT table show in HTML, Typst and the deck, with the citation last in Typst and the deck.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['kit-funding[^>]*>[\s\S]*Funding[\s\S]*kit-credit', 'Author contributions \(CRediT\)', '<th[^>]*scope="row"[^>]*>Conceptualization</th>']
+        - ['class="[^"]*kit-citation']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#atelier-ws-funding\("Funding"\)\[[\s\S]*Funded by the Agency[\s\S]*#atelier-ws-credit\("Author contributions \(CRediT\)", \("Role", "Ana Author", "Bo Builder",\), \(\("Conceptualization", "Lead", "",\), \("Software", "Contributed", "Contributed",\),\)\)[\s\S]*#atelier-citation-data\.update\(\(title: "Citation"']
+        - []
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<section id="kit-funding"[\s\S]*<section id="kit-credit"[\s\S]*<h2>Author contributions \(CRediT\)</h2>[\s\S]*Conceptualization[\s\S]*class="kit-citation-entry"']
+        - []
+---
+
+A paragraph.

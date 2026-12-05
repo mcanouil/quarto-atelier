@@ -1,0 +1,22 @@
+---
+title: Label override
+language:
+  kit-closing-thanks: "Cheers"
+format: atelier-html
+extensions:
+  atelier:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A kit label in the language metadata of a document replaces the common label.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['>Cheers</h2>']
+        - ['>Thank you</h2>']
+---
+
+A paragraph.

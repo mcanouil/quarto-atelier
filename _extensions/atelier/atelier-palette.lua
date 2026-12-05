@@ -12,9 +12,9 @@
 --- `common/typst/tokens.typ` reads.
 
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
-local loader = dofile(quarto.utils.resolve_path('common/lua/loader.lua'))
-local kit = loader.common('palette')
-local ctx = loader.common('context').new({ name = 'atelier' })
+local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
+local kit = atelier.loader.common('palette')
+local ctx = atelier.ctx
 
 --- The selector of the dark tokens of an HTML page. `html/theme.scss` maps
 --- the Atelier tokens on `:root`, so the dark tokens must apply to `:root`

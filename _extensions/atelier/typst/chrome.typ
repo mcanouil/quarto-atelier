@@ -76,7 +76,7 @@
 // footer of each page, after its surface.
 // - title: the document title, or none.
 // - body: the content of the document.
-// - logo: the logo, a dictionary with `path` and `alt`, or none.
+// - logo: the logo, a function that takes the arguments of `image()`, or none.
 // - organisation: the organisation, or none.
 // - rights: the copyright and the licence, or none.
 //
@@ -94,7 +94,7 @@
   }
   let kind() = atelier-surface-at(here().page())
   let framed() = kind() in (none, "contents")
-  let mark = if logo != none { image(logo.path, height: 9pt, alt: logo.alt) }
+  let mark = if logo != none { logo(height: 9pt) }
   let first-line = if organisation != none or rights != none or mark != none {
     atelier-slots(left: organisation, centre: rights, right: mark)
   }

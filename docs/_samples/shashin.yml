@@ -259,7 +259,7 @@ shots:
   - name: workshop-closing-html
     source: samples/extras.html
     kind: html
-    target: "section.atelier-closing"
+    target: "section.kit-closing"
     scheme: light
   - name: workshop-closing-typst
     source: samples/extras.typ
@@ -274,7 +274,7 @@ shots:
   - name: workshop-credit-html
     source: samples/extras.html
     kind: html
-    target: "section.atelier-credit"
+    target: "section.kit-credit"
     scheme: light
   - name: preset-default-typst-light
     source: samples/preset-default.typ

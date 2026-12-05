@@ -35,7 +35,6 @@ local HERE = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './'
 
 local loader = dofile(HERE .. 'common/lua/loader.lua')
 local colour_mod = loader.vendor('colour')
-local log = loader.vendor('logging')
 local kit = loader.common('palette')
 local presets = loader.common('presets')
 
@@ -454,9 +453,8 @@ local function variables(initial)
       local key = name .. '=' .. tostring(value)
       if not warned[key] then
         warned[key] = true
-        log.log_warning(
-          EXTENSION_NAME,
-          'The brand value of "' .. name .. '" is not a colour that Atelier can read outside Sass: "' ..
+        ctx.warn(
+          'the brand value of "' .. name .. '" is not a colour that Atelier can read outside Sass: "' ..
           tostring(value) .. '". The colour tokens ignore it; only the Sass colours of HTML use it. ' ..
           'Use a hex, rgb() or named colour.'
         )
@@ -532,12 +530,12 @@ end
 function M.resolve(inputs)
   local scheme = inputs.scheme
   if scheme ~= 'light' and scheme ~= 'dark' then
-    error('Atelier palette: the scheme must be light or dark, but was "' .. tostring(scheme) .. '".')
+    ctx.stop('palette: the scheme must be light or dark, but was "' .. tostring(scheme) .. '".')
   end
   local v = variables(inputs.variables or {})
   local preset = inputs.preset or v.get('atelier-preset') or 'default'
   if not PRESETS[preset] then
-    error('atelier-preset must be default, quarto, or terminal, but was ' .. tostring(preset) .. '.')
+    ctx.stop('atelier-preset must be default, quarto, or terminal, but was ' .. tostring(preset) .. '.')
   end
 
   if inputs.kit ~= nil and preset ~= 'default' then
@@ -555,7 +553,7 @@ function M.resolve(inputs)
 
   local chrome = v.get('atelier-chrome') or 'auto'
   if chrome ~= 'auto' and chrome ~= 'light' and chrome ~= 'dark' then
-    error('$atelier-chrome must be auto, light, or dark, but was ' .. tostring(chrome) .. '.')
+    ctx.stop('$atelier-chrome must be auto, light, or dark, but was ' .. tostring(chrome) .. '.')
   end
   v.default('atelier-chrome-dark-bg', ATELIER_DARK.bg)
   v.default('atelier-chrome-dark-fg', ATELIER_DARK.fg)
@@ -1013,7 +1011,7 @@ function M.highlighting(preset, scheme)
   highlighting_themes = highlighting_themes or dofile(HERE .. 'highlighting/tokens.lua')
   local styles = highlighting_themes[preset] and highlighting_themes[preset][scheme]
   if styles == nil then
-    error('Atelier palette: no highlighting theme for preset "' .. tostring(preset) ..
+    ctx.stop('palette: no highlighting theme for preset "' .. tostring(preset) ..
       '" and scheme "' .. tostring(scheme) .. '".')
   end
   return styles
