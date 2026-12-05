@@ -152,7 +152,7 @@ shots:
   - name: workshop-objectives-html
     source: samples/blocks.html
     kind: html
-    target: ".atelier-objectives"
+    target: ".kit-ws-objectives"
     scheme: light
   # A trim of 87 px is 20 mm at 110 ppi: the header and the footer of atelier-typst sit in the outer
   # 17.5 mm of the 25 mm `margin.y`. Page 1 has no header.
@@ -169,7 +169,7 @@ shots:
   - name: workshop-exercise-html
     source: samples/blocks.html
     kind: html
-    target: ".atelier-exercise"
+    target: ".kit-ws-exercise"
     scheme: light
   - name: workshop-exercise-typst
     source: samples/blocks.typ
@@ -184,7 +184,7 @@ shots:
   - name: workshop-solution-html
     source: samples/blocks.html
     kind: html
-    target: "details.atelier-answer"
+    target: "details.kit-ws-answer"
     scheme: light
   - name: workshop-solution-typst
     source: samples/blocks.typ
@@ -199,7 +199,7 @@ shots:
   - name: workshop-terminal-html
     source: samples/blocks.html
     kind: html
-    target: ".code-with-filename:has(.atelier-terminal)"
+    target: ".code-with-filename:has(.kit-terminal)"
     scheme: light
   - name: workshop-terminal-typst
     source: samples/blocks.typ
@@ -214,7 +214,7 @@ shots:
   - name: workshop-prerequisites-html
     source: samples/blocks.html
     kind: html
-    target: ".atelier-prerequisites"
+    target: ".kit-ws-prerequisites"
     scheme: light
   - name: workshop-prerequisites-typst
     source: samples/blocks.typ
@@ -229,7 +229,7 @@ shots:
   - name: workshop-checkpoint-html
     source: samples/blocks.html
     kind: html
-    target: ".atelier-checkpoint"
+    target: ".kit-ws-checkpoint"
     scheme: light
   - name: workshop-checkpoint-typst
     source: samples/blocks.typ

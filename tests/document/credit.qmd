@@ -31,7 +31,7 @@ _quarto:
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['#atelier-ws-funding\("Funding"\)\[[\s\S]*Funded by the Agency[\s\S]*#atelier-ws-credit\("Author contributions \(CRediT\)", \("Role", "Ana Author", "Bo Builder",\), \(\("Conceptualization", "Lead", "",\), \("Software", "Contributed", "Contributed",\),\)\)[\s\S]*#atelier-citation-data\.update\(\(title: "Citation"']
+        - ['#heading\(level: 1, numbering: none, "Funding"\)\s*#kit-chapter-end\(\)[\s\S]*Funded by the Agency[\s\S]*#kit-credit-table\("Author contributions \(CRediT\)", \("Role", "Ana Author", "Bo Builder"\), \(\("Conceptualization", "Lead", ""\), \("Software", "Contributed", "Contributed"\)\), legend: none, framed: false\)\s*#kit-chapter-end\(\)[\s\S]*#kit-citation-data\.update\(\(title: "Citation"']
         - []
     atelier-revealjs:
       noErrors: true

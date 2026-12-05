@@ -1,0 +1,59 @@
+---
+title: Answers
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Answers are disclosures in HTML, a hidden Veil group in the deck, and collected at the end behind a page link in Typst; an answer with a sol- id stays an answer, a leading heading gives the title, and answer citations resolve to links.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<details class="kit-ws kit-ws-answer kit-ws-band" id="ans-one">\s*<summary><span>Answer 1 · Hint</span></summary>', '<details class="kit-ws kit-ws-answer kit-ws-band" id="sol-two">', '<summary><span>Answer 2 · Full answer</span></summary>', 'href="#ans-one" class="quarto-xref"', 'href="#sol-two" class="quarto-xref"']
+        - ['\?@sol-two', '\?@ans-one', '<h2[^>]*>Full answer</h2>']
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['class="kit-ws kit-ws-answer kit-ws-band veil"', 'group="answers"', '<span class="kit-ws-title">Answer 2 · Full answer</span>']
+        - ['<details class="kit-ws']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#kit-ws-answer-link\(<ans-one>, label: "Answer: page \{page\}"\)', '#kit-ws-answers-heading\("Answers"\)\s*#kit-chapter-end\(\)', '#heading\(level: 2, numbering: none, "Answer 1 · Hint"\) <ans-one>', '#heading\(level: 2, numbering: none, "Answer 2 · Full answer"\) <sol-two>', '#link\(<ans-one>\)\[Answer 1\]']
+        - []
+---
+
+## Exercises
+
+::: {.exercise}
+
+First task.
+
+:::
+
+::: {.answer #ans-one title="Hint"}
+
+Use a list.
+
+:::
+
+::: {.exercise}
+
+Second task.
+
+::: {.answer #sol-two}
+
+## Full answer
+
+Write it.
+
+:::
+
+:::
+
+See @ans-one and @sol-two.

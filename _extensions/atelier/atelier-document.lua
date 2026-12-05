@@ -38,20 +38,6 @@ local CROSSREF = {
   rem = true, nte = true, tip = true, wrn = true, imp = true, cau = true,
 }
 
---- Answer the output format family.
---- In Quarto, `is_format('html')` is true for Reveal.js too.
---- @return 'revealjs'|'html'|'typst'|nil
-local function format()
-  if quarto.doc.is_format('revealjs') then
-    return 'revealjs'
-  elseif quarto.doc.is_format('html') then
-    return 'html'
-  elseif quarto.doc.is_format('typst') then
-    return 'typst'
-  end
-  return nil
-end
-
 --- The plain text of a metadata value, or an empty string.
 --- @param value any
 --- @return string
@@ -189,7 +175,7 @@ end
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function write_body(doc)
-  local kind = format()
+  local kind = atelier.output_format()
   if kind == 'html' then
     return finish_html(doc)
   elseif kind == 'revealjs' then

@@ -1,0 +1,55 @@
+---
+title: Exercises
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Exercises are numbered and keep their title, format and duration; the other blocks take their label and the Atelier icon of their kind.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<i class="bi bi-pencil-square kit-ws-icon" aria-hidden="true"></i><span class="kit-ws-title">Exercise 1 · Add a page · pairs</span>', 'Exercise 2</span>', 'kit-ws kit-ws-prerequisites', '<i class="bi bi-list-check kit-ws-icon"', 'kit-ws kit-ws-checkpoint', '<i class="bi bi-flag kit-ws-icon"', '<span class="kit-ws-time">15[^<]*min</span>']
+        - ['kit-number=', 'class="kit-ws-mark"']
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['Exercise 1 · Add a page · pairs', 'Exercise 2</span>', '\.reveal \.slides \.kit-ws-head \.bi-pencil-square \{ mask-image:']
+        - ['kit-number=']
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#kit-ws-block\("exercise", "Exercise 1 · Add a page · pairs", \[', '"time": "15[^"]*min", theme: atelier-ws-theme\)\)', '#kit-ws-block\("exercise", "Exercise 2", \[', '#kit-ws-block\("prerequisites", "Prerequisites", \[', '#kit-ws-block\("checkpoint", "Checkpoint", \[']
+        - []
+---
+
+## Blocks
+
+::: {.prerequisites}
+
+A shell.
+
+:::
+
+::: {.exercise title="Add a page" format="pairs" duration="15 min"}
+
+Add a page.
+
+:::
+
+::: {.exercise}
+
+Link the page.
+
+:::
+
+::: {.checkpoint}
+
+Both pages render.
+
+:::

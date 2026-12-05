@@ -186,12 +186,12 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 
 : Keys the project type sets on `atelier-html`. {.striped .hover tbl-colwidths="[30,70]"}
 
-It also bundles up to twenty-two scripts into every page.
+It also bundles up to twenty-one scripts into every page.
 Five scripts are in the head.
 The first is the page load, which sets the header before the browser first paints the page, so the content does not move down.
 The others are the course model, the course stepper, the sidebar header and the early table of contents.
-The other seventeen are after the body.
-They are the current year, the external-link marks, the ordinal dates, the two accessibility scripts, the navbar tooltips, the header scroll, the sidebar offset, the page chrome, the reading bar, the course, the announcement bar, the terminal lines, the listings, the table scroll, the code windows, and the table of contents card.
+The other sixteen are after the body.
+They are the current year, the external-link marks, the ordinal dates, the two accessibility scripts, the navbar tooltips, the header scroll, the sidebar offset, the page chrome, the reading bar, the course, the announcement bar, the listings, the table scroll, the code windows, and the table of contents card.
 A page in workshop mode has no table of contents card.
 Replacing the format with `html` drops all of them, which is what the `id="navbar-tooltips"` check on the [home page](index.qmd) looks for.
 
@@ -392,9 +392,6 @@ language:
 | `atelier-announcement-region`    | `Announcement`                       | `Annonce`                                   |
 | `atelier-toc-updated`            | `Updated {date}`                     | `Mis à jour le {date}`                      |
 | `atelier-table-scroll`           | `Scrollable table`                   | `Tableau défilant`                          |
-| `atelier-duration-minutes`       | `{m} min`                            | `{m} min`                                   |
-| `atelier-duration-hours`         | `{h} h`                              | `{h} h`                                     |
-| `atelier-duration-hours-minutes` | `{h} h {m} min`                      | `{h} h {m} min`                             |
 | `atelier-reading-bar`            | `Reading navigation`                 | `Navigation de lecture`                     |
 | `atelier-reading-progress`       | `Reading progress`                   | `Progression de la lecture`                 |
 | `atelier-reading-position`       | `Page {n} of {m}`                    | `Page {n} sur {m}`                          |
@@ -409,11 +406,7 @@ language:
 | `atelier-timer-pause`            | `Pause the session timer`            | `Mettre en pause le minuteur de la session` |
 | `atelier-toc-read`               | `(read)`                             | `(lu)`                                      |
 | `atelier-toc-module-read`        | `{n}% of this module read`           | `{n} % de ce module lu`                     |
-| `atelier-objectives-title`       | `By the end of this module, you can` | `Objectifs de ce module`                    |
-| `atelier-exercise-title`         | `Exercise`                           | `Exercice`                                  |
-| `atelier-prerequisites-title`    | `Prerequisites`                      | `Prérequis`                                 |
-| `atelier-checkpoint-title`       | `Checkpoint`                         | `Point de contrôle`                         |
-| `atelier-terminal`               | `Terminal`                           | `Terminal`                                  |
+| `kit-ws-objectives`              | `By the end of this module, you can` | `Objectifs de ce module`                    |
 | `atelier-workshop-author-single` | `Instructor`                         | `Formateur·rice`                            |
 | `atelier-workshop-author-plural` | `Instructors`                        | `Formateur·rice·s`                          |
 | `atelier-workshop-published`     | `Session`                            | `Session`                                   |
@@ -428,16 +421,11 @@ language:
 | `atelier-part`                   | `Part`                               | `Partie`                                    |
 | `atelier-in-this-chapter`        | `In this chapter`                    | `Dans ce chapitre`                          |
 | `atelier-author-orcid`           | `ORCID`                              | `ORCID`                                     |
-| `atelier-duration`               | `Duration`                           | `Durée`                                     |
-| `atelier-answer-summary`         | `Show the answer`                    | `Afficher la réponse`                       |
-| `atelier-answer-title`           | `Answer`                             | `Réponse`                                   |
-| `atelier-answer-page`            | `Answer: page {page}`                | `Réponse : page {page}`                     |
-| `atelier-answers-title`          | `Answers`                            | `Réponses`                                  |
 | `atelier-opens-in-new-tab`       | ` (opens in a new tab)`            | ` (s'ouvre dans un nouvel onglet)`        |
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
-The authors, the closing, the funding, the CRediT table, the citation, the contents card, the code windows, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
+The authors, the closing, the funding, the CRediT table, the citation, the contents card, the code windows, the workshop blocks, the terminal blocks, the durations, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
 Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, and German, and uses English for another language.
 To change one of these texts, set its key under `language`, as for an `atelier-*` key.
 

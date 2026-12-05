@@ -1,0 +1,63 @@
+---
+title: Several answers
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+  atelier-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: When an exercise has two answers, each answer adds its position to the number of the exercise, and an exercise with one answer keeps its number.
+        warnings: exhaustive
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<summary><span>Answer 1\.1 · Hint</span></summary>', '<summary><span>Answer 1\.2</span></summary>', '<summary><span>Answer 2</span></summary>', 'href="#ans-second" class="quarto-xref"[^>]*>Answer 1\.2</a>']
+        - ['Answer 1 ·', 'Answer 2\.1']
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<span class="kit-ws-title">Answer 1\.1 · Hint</span>', '<span class="kit-ws-title">Answer 1\.2</span>', '<span class="kit-ws-title">Answer 2</span>']
+        - []
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#heading\(level: 2, numbering: none, "Answer 1\.1 · Hint"\) <ans-first>', '#heading\(level: 2, numbering: none, "Answer 1\.2"\) <ans-second>', '#heading\(level: 2, numbering: none, "Answer 2"\) <ans-third>']
+        - []
+---
+
+## Exercises
+
+::: {.exercise}
+
+First task.
+
+:::
+
+::: {.answer #ans-first title="Hint"}
+
+Use a list.
+
+:::
+
+::: {.answer #ans-second}
+
+Write the list.
+
+:::
+
+::: {.exercise}
+
+Second task.
+
+:::
+
+::: {.answer #ans-third}
+
+Write it.
+
+:::
+
+See @ans-second.
