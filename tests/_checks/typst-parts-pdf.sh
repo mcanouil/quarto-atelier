@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Usage: typst-parts-pdf.sh <case>
 #   <case> nested-heading, running-header, appendix-letters, title-block,
-#          cover, dividers or chapter-contents.
+#          cover, cover-terminal, dividers or chapter-contents.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -125,6 +125,11 @@ cover_page() {
 		! page_lines 1 | grep -qE '[0-9]+/[0-9]+'
 }
 
+# Succeed when the cover title has the terminal prompt and cursor.
+cover_terminal() {
+	page_lines 1 | grep -qE '\$ +Terminal cover *█'
+}
+
 # Succeed when page 2 holds the abstract.
 cover_abstract() {
 	page_lines 2 | grep -qF 'The abstract after the cover.'
@@ -209,6 +214,9 @@ title-block)
 cover)
 	expect "cover-own-page" "the title and the rights on page 1, and no page number" cover_page
 	expect "cover-abstract-next" "the abstract on page 2" cover_abstract
+	;;
+cover-terminal)
+	expect "cover-terminal-prompt" "the prompt and the cursor around the cover title" cover_terminal
 	;;
 dividers)
 	expect "dividers-part-page" "the part title on a page of its own, with no page number" part_page

@@ -190,7 +190,7 @@ $workshop.typ()$
     let cover-size = 2.8em
     kit-cover(
       title-meta + (rights: rights-line),
-      settings: (motif: atelier-motif(atelier-motif-data.ratio.title)),
+      settings: (motif: atelier-motif(atelier-motif-data.ratio.title), terminal: atelier-terminal-decoration),
       title-settings: title-settings + (title-size: cover-size, rule-above: cover-size * 0.45),
     )
     kit-abstract(title-meta, settings: title-settings)
