@@ -39,15 +39,16 @@
   // Reveal.js 5.1.0 to 6.0.2 never puts the `data-state` of the current
   // slide on the viewport in scroll view, so the states of the slide shown
   // before scroll view stay on every slide. This puts the states of the
-  // current slide on the viewport.
+  // current slide on the viewport. It reads the states of the deck at each
+  // change, because a slide can join the deck later.
   // Upstream: https://github.com/hakimel/reveal.js/issues/3965
   // Remove when: the minimum Quarto version bundles a Reveal.js with the fix.
   const watchStates = () => {
-    const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
     const sync = () => {
       if (!Reveal.isScrollView()) return;
       const slide = Reveal.getCurrentSlide();
       if (!slide) return;
+      const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
       const viewport = Reveal.getViewportElement();
       const current = statesOf(slide);
       all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
