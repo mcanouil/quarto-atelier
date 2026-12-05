@@ -504,7 +504,7 @@ local function keep_figure_alt(image)
 end
 
 return {
-  { Meta = publish },
+  { Meta = ctx.guard(publish) },
   {
     Callout = mark_callout,
     Code = inline_code,

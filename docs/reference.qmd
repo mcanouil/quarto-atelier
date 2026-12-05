@@ -334,7 +334,7 @@ Keep your options under `extensions:`: both copies read them.
 | `subtitle`             | Used for the description tags when `description` is absent.                               |
 | `description-meta`     | Used as written, in preference to both. |
 | `extensions.atelier.duration` | The `duration` of a workshop page: `25 min`, `1 h`, `1 h 30 min`, or a number of minutes. See [Modules and durations](workshop.qmd#modules-and-durations). |
-| `extensions.atelier.closing` | `true`, or a map with `title`, `text` or `file`, `links`, `copyright`, and `licence`. `copyright` and `licence` accept only `true` or `false`. Set it on the last page of a workshop only. See [Closing](workshop.qmd#closing). |
+| `extensions.atelier.closing` | `true`, or a map with `title`, `text` or `file`, `links`, `rights`, `copyright`, and `licence`. `rights`, `copyright` and `licence` accept only `true` or `false`; `rights: false` hides both lines. Set it on the last page of a workshop only. See [Closing](workshop.qmd#closing). |
 | `extensions.atelier.answers` | `end` (the default), `inline`, or `hide`. Where a PDF puts the answers. See [Answers in a PDF](formats.qmd#answers-in-a-pdf). |
 | `extensions.atelier.cover`, `toc-page`, `chapter-dividers`, `chapter-contents`, `closing-page` | Report switches of `atelier-typst`, each `false` by default. See [Report switches](formats.qmd#report-switches). |
 | `author` keys `photo` and `photo-alt` | The photo of an author and its alt text. See [Authors](workshop.qmd#authors). |
