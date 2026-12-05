@@ -19,13 +19,13 @@ local M = {}
 --- @type table<string, boolean> Answer of `highlighted` by class, filled on first use.
 local highlights = {}
 
---- Answer whether a code block has a class that names a language Pandoc can
---- highlight. A block with no such class has no line elements, so no writer
---- can draw a prompt on it.
---- @param block pandoc.CodeBlock
+--- Answer whether a code block or inline code has a class that names a
+--- language Pandoc can highlight. A block with no such class has no line
+--- elements, so no writer can draw a prompt on it.
+--- @param element pandoc.CodeBlock|pandoc.Code
 --- @return boolean
-local function highlighted(block)
-  for _, class in ipairs(block.classes) do
+function M.highlighted(element)
+  for _, class in ipairs(element.classes) do
     if highlights[class] == nil then
       local html = pandoc.write(pandoc.Pandoc({ pandoc.CodeBlock('x', { class = class }) }), 'html')
       highlights[class] = html:find('<code%s+class="sourceCode%s+[^"]') ~= nil
@@ -50,7 +50,7 @@ function M.parse(code_block, ctx)
   if not code_block.classes:includes('terminal') then
     return nil
   end
-  if not highlighted(code_block) then
+  if not M.highlighted(code_block) then
     ctx.warn('the .terminal block "' .. (code_block.identifier ~= '' and code_block.identifier or code_block.text:sub(1, 30))
       .. '" has no language class, so it shows no prompt; add one, for example {.bash .terminal}.')
     return nil
@@ -163,7 +163,8 @@ end
 
 --- Write a terminal for Typst: the code block without the prompts, inside a
 --- call that shadows the `Skylighting` highlighter of the document with
---- `kit-terminal-skylighting` of `typst/workshop.typ`, for this block only.
+--- `kit-terminal-skylighting` of `common/typst/workshop.typ`, for this block
+--- only.
 --- @param lines KitTerminalLine[] Lines of `terminal.parse`
 --- @param settings { block: pandoc.CodeBlock } `block` is the code block.
 --- @return pandoc.Blocks

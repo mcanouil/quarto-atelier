@@ -224,6 +224,38 @@ cases['workshop-veil-group'] = function()
   equal(pandoc.utils.stringify(meta.extensions.veil.groups[1].name), 'answers', 'name')
 end
 
+cases['workshop-number-tables-and-definitions'] = function()
+  local table_block = pandoc.utils.from_simple_table(pandoc.SimpleTable(
+    {}, { pandoc.AlignDefault }, { 0 }, { {} }, { { { div({ 'exercise' }) } } }
+  ))
+  local definitions = pandoc.DefinitionList({ { { pandoc.Str('Term') }, { { div({ 'exercise' }) } } } })
+  local blocks = pandoc.Blocks({ table_block, definitions })
+  workshop.number_exercises(blocks)
+  local found = {}
+  blocks:walk({
+    Div = function(d)
+      found[#found + 1] = d.attributes['kit-number']
+    end,
+  })
+  equal(found[1], '1', 'exercise in a table cell')
+  equal(found[2], '2', 'exercise in a definition')
+end
+
+cases['workshop-writer-keeps-attributes-of-other-kinds'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local writer = workshop.writer('html', {}, ctx)
+  local blocks = pandoc.Blocks({
+    div({ 'checkpoint' }, { format = 'handout', name = 'n1' }),
+    div({ 'exercise' }, { format = 'pairs', name = 'n2' }),
+  })
+  workshop.number_exercises(blocks)
+  local html = pandoc.write(pandoc.Pandoc(writer.blocks(blocks)), 'html', { wrap_text = 'none' })
+  contains(html, 'data-format="handout"', 'format kept on a checkpoint')
+  contains(html, 'name="n1"', 'name kept on a checkpoint')
+  contains(html, 'name="n2"', 'name kept on an exercise')
+  equal(html:find('data-format="pairs"', 1, true), nil, 'format of an exercise goes in its head')
+end
+
 cases['workshop-writer-html'] = function()
   local ctx = helpers.ctx(LABELS)
   local writer = workshop.writer('html', { duration = '1 h' }, ctx)

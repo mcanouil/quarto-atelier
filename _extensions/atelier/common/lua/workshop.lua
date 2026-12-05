@@ -31,7 +31,10 @@ M.SEPARATOR = ' · '
 local NUMBER = 'kit-number'
 
 --- @type table<string, boolean> Attributes that the blocks read, so the output drops them.
-local OWN_ATTRIBUTES = { title = true, duration = true, format = true, name = true, [NUMBER] = true }
+local OWN_ATTRIBUTES = { title = true, duration = true, [NUMBER] = true }
+
+--- @type table<string, table<string, boolean>> Attributes that only one kind reads: the `format` of an exercise and the `name` of an answer.
+local KIND_ATTRIBUTES = { exercise = { format = true }, answer = { name = true } }
 
 --- @class KitWorkshopHead
 --- @field kind string Block kind.
@@ -236,6 +239,33 @@ function M.number_exercises(blocks, settings)
       elseif block.t == 'BulletList' or block.t == 'OrderedList' then
         for _, item in ipairs(block.content) do
           visit(item)
+        end
+      elseif block.t == 'DefinitionList' then
+        for _, item in ipairs(block.content) do
+          for _, definition in ipairs(item[2]) do
+            visit(definition)
+          end
+        end
+      elseif block.t == 'Table' then
+        local rows = {}
+        for _, row in ipairs(block.head.rows) do
+          rows[#rows + 1] = row
+        end
+        for _, body in ipairs(block.bodies) do
+          for _, row in ipairs(body.head) do
+            rows[#rows + 1] = row
+          end
+          for _, row in ipairs(body.body) do
+            rows[#rows + 1] = row
+          end
+        end
+        for _, row in ipairs(block.foot.rows) do
+          rows[#rows + 1] = row
+        end
+        for _, row in ipairs(rows) do
+          for _, cell in ipairs(row.cells) do
+            visit(cell.contents)
+          end
         end
       end
     end
@@ -448,7 +478,7 @@ local function other_attr(div, kind)
   end
   local attributes = {}
   for _, pair in ipairs(div.attributes) do
-    if not OWN_ATTRIBUTES[pair[1]] then
+    if not OWN_ATTRIBUTES[pair[1]] and not (KIND_ATTRIBUTES[kind] or {})[pair[1]] then
       attributes[#attributes + 1] = { pair[1], pair[2] }
     end
   end

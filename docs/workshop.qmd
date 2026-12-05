@@ -194,6 +194,7 @@ The [Set up](demos/workshop-sidebar/workshop/setup/index.html#goals) page of the
 An `.exercise` div has a header with a title and an optional duration.
 The default title is "Exercise".
 Atelier numbers the exercises of a page, so the header shows "Exercise 1 · Add a page".
+An optional `format` attribute, such as `format="pairs"`, adds its text to the header after the title: "Exercise 1 · Add a page · pairs".
 
 ```markdown
 ::: {.exercise title="Add a page" duration="10 min"}

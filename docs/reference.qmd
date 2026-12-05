@@ -186,12 +186,12 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 
 : Keys the project type sets on `atelier-html`. {.striped .hover tbl-colwidths="[30,70]"}
 
-It also bundles up to twenty-two scripts into every page.
+It also bundles up to twenty-one scripts into every page.
 Five scripts are in the head.
 The first is the page load, which sets the header before the browser first paints the page, so the content does not move down.
 The others are the course model, the course stepper, the sidebar header and the early table of contents.
-The other seventeen are after the body.
-They are the current year, the external-link marks, the ordinal dates, the two accessibility scripts, the navbar tooltips, the header scroll, the sidebar offset, the page chrome, the reading bar, the course, the announcement bar, the terminal lines, the listings, the table scroll, the code windows, and the table of contents card.
+The other sixteen are after the body.
+They are the current year, the external-link marks, the ordinal dates, the two accessibility scripts, the navbar tooltips, the header scroll, the sidebar offset, the page chrome, the reading bar, the course, the announcement bar, the listings, the table scroll, the code windows, and the table of contents card.
 A page in workshop mode has no table of contents card.
 Replacing the format with `html` drops all of them, which is what the `id="navbar-tooltips"` check on the [home page](index.qmd) looks for.
 

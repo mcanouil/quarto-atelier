@@ -82,6 +82,12 @@ cases['terminal-typst-single-prompt'] = function()
   contains(blocks[1].text, 'prompts: (1,)', 'one-item array')
 end
 
+cases['terminal-highlighted'] = function()
+  equal(terminal.highlighted(pandoc.CodeBlock('x', { class = 'bash' })), true, 'a language')
+  equal(terminal.highlighted(pandoc.Code('x', { class = 'bash' })), true, 'inline code')
+  equal(terminal.highlighted(pandoc.CodeBlock('x', { class = 'nolang' })), false, 'no language')
+end
+
 cases['terminal-css-identifier'] = function()
   equal(terminal.css_identifier('shell'), 'shell', 'plain')
   equal(terminal.css_identifier('1a.b'), '\\31 a\\.b', 'leading digit and dot')
