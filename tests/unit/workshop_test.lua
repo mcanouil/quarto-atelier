@@ -132,6 +132,18 @@ cases['workshop-number-several-answers'] = function()
   equal(workshop.head(blocks[3], 'answer', ctx).title, 'Answer 3.1.3 · Other way', 'third title')
 end
 
+cases['workshop-block-duration-warns'] = function()
+  local ctx, warnings = helpers.ctx(LABELS)
+  local head = workshop.head(div({ 'checkpoint' }, { duration = 'a while' }), 'checkpoint', ctx)
+  equal(head.time, 'a while', 'free text kept')
+  equal(#warnings, 1, 'one warning')
+  contains(warnings[1], 'the duration "a while" of a .checkpoint block is no duration', 'warning')
+  workshop.head(div({ 'exercise' }, { duration = '1h30min' }), 'exercise', ctx)
+  equal(#warnings, 1, 'a duration that parses does not warn')
+  workshop.session({ duration = 'Half a day' }, ctx)
+  equal(#warnings, 1, 'a session duration can be free text')
+end
+
 cases['workshop-answers-mode'] = function()
   local ctx = helpers.ctx(LABELS)
   equal(workshop.answers_mode({}, 'typst', ctx), 'end', 'default')

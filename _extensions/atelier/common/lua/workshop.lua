@@ -94,16 +94,23 @@ function M.format_duration(minutes, ctx)
 end
 
 --- Answer a duration as text: formatted when it parses, as written otherwise.
+--- The duration of a block that does not parse warns; a session duration
+--- can be free text, such as "Half a day".
 --- @param value string|nil Duration text
 --- @param ctx KitContext
+--- @param kind string|nil Kind of the block, nil for the session
 --- @return string|nil
-local function duration_text(value, ctx)
+local function duration_text(value, ctx, kind)
   if value == nil or value == '' then
     return nil
   end
   local minutes, text = M.parse_duration(value)
   if minutes ~= nil then
     return M.format_duration(minutes, ctx)
+  end
+  if kind ~= nil then
+    ctx.warn('the duration "' .. text .. '" of a .' .. kind .. ' block is no duration, so it shows as written; '
+      .. 'write it as 25 min, 1 h, 1 h 30 min or a number of minutes.')
   end
   return text ~= '' and text or nil
 end
@@ -172,7 +179,7 @@ function M.head(div, kind, ctx)
   else
     title = attribute(div, 'title') or ctx.label('kit-ws-' .. kind)
   end
-  return { kind = kind, title = title, time = duration_text(attribute(div, 'duration'), ctx) }
+  return { kind = kind, title = title, time = duration_text(attribute(div, 'duration'), ctx, kind) }
 end
 
 --- Read an objectives block. The objectives are the items of its first
