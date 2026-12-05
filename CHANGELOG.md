@@ -3,7 +3,6 @@
 ## Unreleased
 
 - feat: Add an `enabled` option to each embedded extension, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
-- fix: A Typst image with `fig-alt` and `fig-align` and no caption now keeps its alternative text, through the bundled typst-extras 0.4.0.
 
 ## 0.16.2 (2026-12-01)
 

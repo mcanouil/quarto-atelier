@@ -6,3 +6,5 @@ contributes:
   filters:
     - path: typst-extras.lua
       at: post-quarto
+source: mcanouil/quarto-typst-extras@0.4.0
+source-type: github
