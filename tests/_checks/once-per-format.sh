@@ -10,8 +10,8 @@
 #   `kit-tokens` style appears once, and each of its rules declares each
 #   `--kit-*` token once. An HTML page has the `kit-labels` element and the
 #   script of `common/html/a11y-document.html` once each; a deck has neither.
-# - Typst: no top-level `atelier-*` or `kit-*` definition appears twice in the
-#   kept `.typ` file, and each `common/typst/*.typ` partial is there once,
+# - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
+#   appears twice in the kept `.typ` file, and each `common/typst/*.typ` partial is there once,
 #   through its first top-level `kit-*` definition.
 #
 # Prints TAP lines.
