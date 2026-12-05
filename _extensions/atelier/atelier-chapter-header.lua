@@ -18,21 +18,7 @@ local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
 local chapter_header = atelier.loader.common('chapter-header')
 local chapters = atelier.loader.common('chapters')
-local meta_mod = atelier.loader.vendor('metadata')
 local str = atelier.loader.vendor('string')
-
---- Answer whether the page is a chapter of a Quarto book. A filter does not
---- get `book` in the document metadata, so it also comes from the project
---- metadata.
---- @param meta pandoc.Meta
---- @return boolean
-local function in_book(meta)
-  if meta.book ~= nil then
-    return true
-  end
-  local project = meta_mod.get_project_metadata()
-  return project ~= nil and project.book ~= nil
-end
 
 --- Put the list of the sections of a book page in its title block.
 --- @param doc pandoc.Pandoc
@@ -42,12 +28,9 @@ local function on_pandoc(doc)
     return nil
   end
   local meta = doc.meta
-  local block = meta['kit-title-block']
-  if block == nil or not in_book(meta) then
-    return nil
-  end
   local options = meta.extensions and meta.extensions.atelier or {}
-  if options['chapter-contents'] ~= true then
+  local block = meta['kit-title-block']
+  if options['chapter-contents'] ~= true or block == nil or not atelier.in_book(meta) then
     return nil
   end
   local depth = chapters.toc_depth({

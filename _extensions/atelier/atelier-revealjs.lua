@@ -53,24 +53,6 @@ local THEME_PROPERTIES = {
   ['--a11y-accent'] = 'focus',
 }
 
---- The scopes of the deck tokens, of the dark slide tokens and of the
---- frame around a dark slide.
---- @type string
-local ROOT_SCOPE = atelier.DECK_SCOPES.light
-
---- @type string
-local DARK_SCOPE = atelier.DECK_SCOPES.dark
-
---- The page of a PDF export that holds a slide that matches a selector.
---- @param slide string The selector of the slide, after `section`
---- @return string
-local function print_page(slide)
-  return 'html.print-pdf .reveal .pdf-page:has(> section' .. slide .. ')'
-end
-
---- @type string
-local DARK_FRAME_SCOPE = atelier.DECK_SCOPES.frame
-
 --- The `data-state` of a section slide that is not dark: the frame takes
 --- the colours of the section surface.
 --- @type string
@@ -311,7 +293,7 @@ local function logo_rules(page_dark, section_dark)
   local state = function(name, slide)
     return {
       'html:not(.print-pdf) .' .. name .. ' .reveal',
-      print_page(slide),
+      atelier.deck_print_page(slide),
     }
   end
   if not page_dark then
@@ -342,7 +324,7 @@ end
 --- @param buttons integer The number of buttons at the left of the bottom row
 --- @return string
 local function deck_style(scheme, tokens, dark, state, buttons)
-  local lines = { '<style id="atelier-deck-tokens">', ROOT_SCOPE .. ' {' }
+  local lines = { '<style id="atelier-deck-tokens">', atelier.DECK_SCOPES.light .. ' {' }
   lines[#lines + 1] = '  --atelier-row-buttons: ' .. buttons .. ';'
   local geometry = palette.geometry(palette.preset(palette.painted_scheme(scheme)))
   lines[#lines + 1] = string.format('  --atelier-block-radius: %gpx;', geometry['block-radius'])
@@ -354,7 +336,7 @@ local function deck_style(scheme, tokens, dark, state, buttons)
     lines[#lines + 1] = line
   end
   lines[#lines + 1] = '}'
-  lines[#lines + 1] = DARK_SCOPE .. ',\n' .. DARK_FRAME_SCOPE .. ' {'
+  lines[#lines + 1] = atelier.DECK_SCOPES.dark_all .. ' {'
   for _, line in ipairs(token_declarations(dark)) do
     lines[#lines + 1] = line
   end
@@ -365,7 +347,7 @@ local function deck_style(scheme, tokens, dark, state, buttons)
   for _, rule in ipairs(scheme_highlighting('.reveal .slides', scheme, tokens)) do
     lines[#lines + 1] = rule
   end
-  for _, rule in ipairs(scheme_highlighting(DARK_SCOPE, 'dark', dark)) do
+  for _, rule in ipairs(scheme_highlighting(atelier.DECK_SCOPES.dark, 'dark', dark)) do
     lines[#lines + 1] = rule
   end
   for _, line in ipairs(motif_rules(scheme, tokens, dark)) do

@@ -19,20 +19,49 @@ local loader = dofile(HERE .. 'common/lua/loader.lua')
 
 local M = { loader = loader, dir = HERE }
 
+--- Answer the page of a PDF export of a deck that holds a slide that matches
+--- a selector.
+--- @param slide string The selector of the slide, after `section`
+--- @return string
+function M.deck_print_page(slide)
+  return 'html.print-pdf .reveal .pdf-page:has(> section' .. slide .. ')'
+end
+
 --- The selectors of the tokens of a deck. `light` holds the deck tokens:
 --- `:root:root` wins over the `:root` rules of the theme and of the
 --- plugins, whatever the order. `dark` holds the tokens of a dark slide.
 --- `frame` holds them for the frame around a dark slide: Reveal.js puts
 --- the `data-state` of the current slide on the viewport, and in a PDF
 --- export the frame is the footer and the slide number of each page.
---- @type { light: string, dark: string, frame: string }
+--- `dark_all` is the frame and the dark slide.
+--- @type { light: string, dark: string, frame: string, dark_all: string }
 M.DECK_SCOPES = {
   light = ':root:root',
   dark = '.reveal .slides section.dark',
   frame = '.' .. loader.common('deck').DARK_STATE
     .. ' .reveal > :is(.footer, .slide-number, .controls, .progress, .slide-menu-button, .slide-chalkboard-buttons),\n'
-    .. 'html.print-pdf .reveal .pdf-page:has(> section.dark) > :is(.footer, .slide-number)',
+    .. M.deck_print_page('.dark') .. ' > :is(.footer, .slide-number)',
 }
+M.DECK_SCOPES.dark_all = M.DECK_SCOPES.frame .. ',\n' .. M.DECK_SCOPES.dark
+
+--- @type boolean|nil Whether the project is a Quarto book, read once.
+local project_in_book = nil
+
+--- Answer whether the page is a chapter of a Quarto book. A filter does not
+--- get `book` in the document metadata, so it also comes from the project
+--- metadata.
+--- @param meta table The document metadata
+--- @return boolean
+function M.in_book(meta)
+  if meta.book ~= nil then
+    return true
+  end
+  if project_in_book == nil then
+    local project = loader.vendor('metadata').get_project_metadata()
+    project_in_book = project ~= nil and project.book ~= nil
+  end
+  return project_in_book
+end
 
 --- @type KitLabels|nil Common labels of the document language, read on first use.
 local common_labels = nil

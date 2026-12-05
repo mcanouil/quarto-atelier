@@ -280,13 +280,14 @@ html .callout > .callout-header a {
 
     .breadcrumb-item,
     .breadcrumb-item::before,
-    .breadcrumb-item a {
+    .breadcrumb-item a,
+    .breadcrumb-item a:hover,
+    .breadcrumb li:last-of-type a {
       color: currentcolor;
       opacity: 1;
     }
 
     .breadcrumb-item a:hover {
-      color: currentcolor;
       text-decoration-thickness: 2px;
     }
 
@@ -295,7 +296,6 @@ html .callout > .callout-header a {
     }
 
     .breadcrumb li:last-of-type a {
-      color: currentcolor;
       font-weight: inherit;
     }
   }
@@ -390,14 +390,6 @@ html code.sourceCode .code-annotation-anchor.code-annotation-active,
 dl.code-annotation-container-grid dt[data-target-cell].code-annotation-active {
   background-color: var(--atelier-accent-fill);
   color: var(--atelier-on-accent);
-}
-
-// The list marker is a click target outside a line of text, so it takes the
-// 24 px minimum (WCAG 2.5.8); the anchor inside the code stays inline.
-dl.code-annotation-container-grid dt {
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
 }
 
 // For annotated code, Quarto sets the size and the top inset of its own

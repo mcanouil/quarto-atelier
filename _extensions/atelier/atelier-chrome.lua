@@ -144,18 +144,8 @@ local function preload_stylesheets(has_code)
   return fonts.preload(quarto.utils.resolve_path('fonts') .. '/', families, has_code, ctx, { monospace_regular = true })
 end
 
---- Whether a document has a code block.
---- @param doc table The document
---- @return boolean
-local function has_code_block(doc)
-  local found = false
-  doc.blocks:walk({
-    CodeBlock = function()
-      found = true
-    end,
-  })
-  return found
-end
+--- @type boolean Whether the document has a code block, set by the `CodeBlock` step.
+local has_code = false
 
 --- Add the font stylesheet and the font files that the presets use.
 --- @param stylesheets table<integer, table> Entries to write before `fonts/fonts.css`
@@ -183,7 +173,7 @@ local function publish_options(doc)
     return nil
   end
   -- Every page ships the font files of all presets, because a project can also set the preset in its own Sass, which Lua cannot read. The browser downloads a face only when a stylesheet names it or a preload link asks for it.
-  add_fonts(preload_stylesheets(has_code_block(doc)))
+  add_fonts(preload_stylesheets(has_code))
   local options = { labels = resolve_labels(), version = read_version(meta), title = logo.site_title() }
   -- With a light and a dark logo, Quarto drops `logo-alt` and writes `alt=""`
   -- on both images. The options carry each logo with its `logo-alt` for
@@ -284,5 +274,11 @@ local function mark_hero_images(div)
 end
 
 return {
-  { Pandoc = publish_options, Div = mark_hero_images },
+  {
+    CodeBlock = function()
+      has_code = true
+    end,
+    Div = mark_hero_images,
+    Pandoc = publish_options,
+  },
 }

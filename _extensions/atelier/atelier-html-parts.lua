@@ -241,7 +241,7 @@ end
 --- @return boolean
 local function title_block_off(meta)
   local style = meta['title-block-style']
-  return style == false or text_of(style) == 'none' or text_of(style) == 'false'
+  return style == false or str.to_string(style) == 'none' or str.to_string(style) == 'false'
 end
 
 --- Write the `kit-title-block` metadata, unless the page has

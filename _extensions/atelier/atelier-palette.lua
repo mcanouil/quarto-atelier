@@ -28,7 +28,7 @@ local HTML_DARK = ':root:has(> body.quarto-dark)'
 --- @type { light: string, dark: string }
 local DECK = {
   light = atelier.DECK_SCOPES.light,
-  dark = atelier.DECK_SCOPES.frame .. ',\n' .. atelier.DECK_SCOPES.dark,
+  dark = atelier.DECK_SCOPES.dark_all,
 }
 
 --- Add the tokens as the `kit-tokens` dependency.
