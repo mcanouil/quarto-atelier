@@ -23,15 +23,19 @@
 //   for none.
 // - places: each affiliation line shows the department, the city and the
 //   country after the name; false shows the name only.
-#let kit-author-defaults = (photos: true, grid: true, orcid-link: true, marks: true, places: true)
+// - lines: with grid false, one line for each author in place of one line
+//   of names.
+// - orcid-alt: alternative text of the ORCID badge, where "{name}" stands
+//   for the name of the author, or none for "ORCID <id>".
+#let kit-author-defaults = (photos: true, grid: true, orcid-link: true, marks: true, places: true, lines: false, orcid-alt: none)
 
-// Answer an ORCID badge: a disc with the glyph, whose alternative text is
-// "ORCID <id>".
+// Answer an ORCID badge: a disc with the glyph.
 // - id: the ORCID identifier.
 // - link: link the badge to the ORCID record.
 // - fg: colour of the disc, auto for the accent text colour.
 // - bg: colour of the glyph, auto for the page colour.
-#let kit-orcid-badge(id, link: true, fg: auto, bg: auto) = {
+// - alt: alternative text, or auto for "ORCID <id>".
+#let kit-orcid-badge(id, link: true, fg: auto, bg: auto, alt: auto) = {
   let fg = if fg == auto { kit-paint("accent-text") } else { fg }
   let bg = if bg == auto { kit-paint("paper") } else { bg }
   let svg = (
@@ -40,7 +44,7 @@
     "<path fill=\"" + bg.to-hex() + "\" fill-rule=\"evenodd\" d=\"" + kit-orcid-glyph + "\"/>",
     "</svg>",
   ).join()
-  let badge = box(height: 0.8em, baseline: 0.1em, image(bytes(svg), format: "svg", alt: "ORCID " + id))
+  let badge = box(height: 0.8em, baseline: 0.1em, image(bytes(svg), format: "svg", alt: if alt == auto { "ORCID " + id } else { alt }))
   if link { std.link("https://orcid.org/" + id, badge) } else { badge }
 }
 
@@ -92,7 +96,8 @@
   let marked = ("corresponding", "equal", "deceased").filter(mark => author.marks.at(mark) != none)
   let marks = if settings.marks == true { marked.map(kit-author-sign) } else { () }
   let mark-text = if settings.marks == "text" and marked.len() > 0 { muted(marked.map(mark => author.marks.at(mark)).join(", ")) }
-  let orcid = if author.orcid != none { kit-orcid-badge(author.orcid, link: settings.orcid-link) }
+  let orcid-alt = if settings.orcid-alt == none { auto } else { settings.orcid-alt.replace("{name}", author.name) }
+  let orcid = if author.orcid != none { kit-orcid-badge(author.orcid, link: settings.orcid-link, alt: orcid-alt) }
   if not settings.grid {
     let numbers = author.affiliations.map(it => str(it.number)).dedup()
     let parts = (
@@ -136,7 +141,7 @@
 }
 
 // Answer the authors: side by side, up to three in a row, or as one line of
-// names with the numbered affiliations below.
+// names, or one line for each author, with the numbered affiliations below.
 // - authors: array of author dictionaries from `authors.typst`.
 // - settings: see kit-author-defaults.
 #let kit-author-grid(authors, settings) = {
@@ -157,9 +162,10 @@
       seen.insert(str(affiliation.number), kit-affiliation-line(affiliation, places: settings.places))
     }
   }
+  let names = authors.map(it => kit-author(it, settings))
   stack(
     spacing: 0.6em,
-    authors.map(it => kit-author(it, settings)).join(", "),
+    if settings.lines { stack(spacing: 0.4em, ..names) } else { names.join(", ") },
     if seen.len() > 0 {
       text(size: 0.85em, fill: kit-paint("muted"), seen.pairs().map(((number, line)) => [#super(number) #line]).join(linebreak()))
     },

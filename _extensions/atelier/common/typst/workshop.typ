@@ -28,8 +28,9 @@
 // - title: title of the block, for example "Exercise 2.1 · Add a page".
 // - body: content of the block.
 // - settings: dictionary with `time` (duration text or none), `look`
-//   (`band`: a filled head band, or `label`: a small label line), `dashed`
-//   (dashed edges) and `theme`, a dictionary that changes the look:
+//   (`band`: a filled head band, or `label`: a small label line on a filled
+//   block), `dashed` (dashed edges) and `theme`, a dictionary that changes the
+//   look:
 //   - style: dictionary by kind of `fill`, `ink` and `edge`, over `kit-ws-style`.
 //   - mark: function of the kind and the ink that answers the mark, or none.
 //   - time: function of the duration text and the ink that answers the duration.
@@ -37,6 +38,7 @@
 //   - bar: width of the checkpoint bar, 3pt by default.
 //   - gutter: gap between the parts of the head, 0.5em by default.
 //   - body-size: text size of the body, or none to keep the size.
+//   - dashed: dashed block edges when the settings do not set `dashed`.
 #let kit-ws-block(kind, title, body, settings) = {
   let theme = settings.at("theme", default: (:))
   let style = kit-ws-style(kind) + theme.at("style", default: (:)).at(kind, default: (:))
@@ -54,7 +56,7 @@
   let edge = (
     paint: style.edge,
     thickness: 0.75pt,
-    dash: if answer or settings.at("dashed", default: false) { "dashed" } else { none },
+    dash: if answer or settings.at("dashed", default: theme.at("dashed", default: false)) { "dashed" } else { none },
   )
   let stroke = if kind == "checkpoint" {
     (rest: edge + (paint: kit-surface-at("line")), left: theme.at("bar", default: 3pt) + style.edge)
@@ -76,7 +78,7 @@
       block(width: 100%, below: 0pt, sticky: true, fill: style.fill, inset: (x: 1em, y: 0.6em), text(size: 0.95em, head))
       block(width: 100%, above: 0pt, inset: (x: 1em, top: 0.8em, bottom: 0.9em), content)
     } else {
-      block(width: 100%, inset: 0.8em, {
+      block(width: 100%, inset: 0.8em, fill: style.fill, {
         block(below: 0.6em, sticky: true, text(size: 0.8em, tracking: 0.06em, head))
         content
       })
