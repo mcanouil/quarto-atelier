@@ -18,6 +18,7 @@
 // - fonts: font families that the colophon names.
 // - level: level of the closing heading; PDF/UA-1 needs level 1 when the
 //   document has no heading before it.
+// - rule: "plain", "gilded" or none, the rule at the top of the closing.
 // - labels, authors, document-rights: the labels (see kit-closing-data), the
 //   authors (from `authors.typst`) and the copyright and licence lines of the
 //   document, for a page with no closing data; with no labels, that page
@@ -28,6 +29,7 @@
   colophon: true,
   fonts: (),
   level: 1,
+  rule: "plain",
   labels: (:),
   authors: (),
   document-rights: none,
@@ -80,7 +82,8 @@
   })
   pagebreak(weak: true)
   v(1fr)
-  kit-rule(30%)
+  assert(settings.rule in ("plain", "gilded", none), message: "kit-closing-page: rule must be \"plain\", \"gilded\" or none.")
+  if settings.rule == "plain" { kit-rule(30%) } else if settings.rule == "gilded" { kit-gilded(30%) }
   if data != none { kit-closing-head(data, level: settings.level) }
   let contacts = if data != none { data.contacts } else if shown {
     settings.authors.filter(it => it.email != none or it.orcid != none)

@@ -27,6 +27,11 @@
 // The introduction line of the next chapter divider, or none.
 #let kit-chapter-intro = state("kit-chapter-intro", none)
 
+// The text style of the body (font, weight and size), which kit-chapters()
+// keeps, so that the introduction line of a divider, drawn by the show rule
+// of its heading, reads as body text and not in the style of the heading.
+#let kit-body-text = state("kit-body-text", none)
+
 // Settings of the chapter pages, see kit-chapters().
 #let kit-chapter-defaults = (
   dividers: false,
@@ -196,6 +201,7 @@
   kicker: auto,
   motif: none,
   rule: "plain",
+  clearance: 0pt,
   top: 1fr,
   bottom: 1fr,
   title-fill: auto,
@@ -211,6 +217,8 @@
 //   - kicker: text above the title, auto for the "Part" label, or none.
 //   - motif: content drawn in the page background, or none.
 //   - rule: "plain", "gilded" or none.
+//   - clearance: space kept at the top of the page before `top`, for
+//     example to start below a corner motif.
 //   - top, bottom: space above the kicker and below the rule.
 //   - title-fill: colour of the title on a flat ground, auto for the text
 //     colour.
@@ -223,6 +231,7 @@
   let guard = kit-divider-guard(settings.guard)
   let title-fill = if ground or settings.title-fill == auto { kit-paint(if ground { "on-ground-title" } else { "ink" }) } else { settings.title-fill }
   kit-page-surface("divider", footer: settings.footer, background: kit-divider-background(settings.ground, settings.motif))
+  v(settings.clearance)
   v(settings.top)
   let kicker = if settings.kicker == auto { kit-label("kit-part") } else { settings.kicker }
   if kicker != none {
@@ -241,6 +250,7 @@
   page: true,
   motif: none,
   rule: "plain",
+  clearance: 0pt,
   top: 1fr,
   bottom: 1fr,
   title-fill: auto,
@@ -262,6 +272,8 @@
 //   - page: whether the divider is a page of its own.
 //   - motif: content drawn in the page background, or none.
 //   - rule: "plain", "gilded" or none.
+//   - clearance: space kept at the top of a page of its own before `top`,
+//     for example to start below a corner motif.
 //   - top, bottom: space above the number and below the introduction line,
 //     on a page of its own.
 //   - title-fill: colour of the title on a flat ground, auto for the text
@@ -279,6 +291,7 @@
   let title-fill = if ground or settings.title-fill == auto { on("on-ground-title", "ink") } else { settings.title-fill }
   if settings.page {
     kit-page-surface("divider", footer: settings.footer, background: kit-divider-background(settings.ground, settings.motif))
+    v(settings.clearance)
     v(settings.top)
   }
   if number != none {
@@ -296,7 +309,15 @@
   block(guard(text(size: 2.4em, weight: "bold", fill: title-fill, title)))
   block(above: 1em, below: 1em, kit-styled-rule(settings.rule, 35%))
   if intro != none {
-    block(width: 85%, text(size: 1.1em, fill: on("on-ground-text", "muted"), intro))
+    let fill = on("on-ground-text", "muted")
+    block(width: 85%, context {
+      let body = kit-body-text.get()
+      if body == none {
+        text(size: 1.1em, fill: fill, intro)
+      } else {
+        text(font: body.font, weight: body.weight, size: 1.1 * body.size, fill: fill, intro)
+      }
+    })
   }
   if settings.page {
     v(settings.bottom)
@@ -358,6 +379,7 @@
 // - body: the content of the document.
 #let kit-chapters(settings: (:), body) = {
   kit-chapter-settings.update(kit-chapter-defaults + settings)
+  context kit-body-text.update((font: text.font, weight: text.weight, size: text.size))
   show heading.where(level: 1): kit-chapter
   body
 }

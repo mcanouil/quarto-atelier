@@ -26,6 +26,8 @@
   labels: none,
   marks: true,
   places: true,
+  lines: false,
+  orcid-alt: none,
   radius: 4pt,
   frame: 1pt,
   rule-above: auto,
@@ -33,7 +35,7 @@
 )
 
 // Settings of kit-cover(), each one described there.
-#let kit-cover-defaults = (ground: "flat", motif: none, logo: none, terminal: false)
+#let kit-cover-defaults = (ground: "flat", motif: none, logo: none, terminal: false, bottom: 0.5fr)
 
 // The letter spacing of every kicker; a template can update it once.
 #let kit-kicker-tracking = state("kit-kicker-tracking", 0.1em)
@@ -133,7 +135,8 @@
 //   (content) and `font` (font of the title and the subtitle).
 // - settings:
 //   - kicker: text above the title, or none.
-//   - photos, grid, orcid-link, marks, places: passed to kit-author-grid().
+//   - photos, grid, orcid-link, marks, places, lines, orcid-alt: passed to
+//     kit-author-grid().
 //   - legends: the legend lines of the corresponding, equal and deceased
 //     marks.
 //   - doi: the DOI line.
@@ -195,7 +198,7 @@
   }
   let authors = meta.at("authors", default: ())
   if authors.len() > 0 {
-    let grid = kit-author-grid(authors, (photos: settings.photos, grid: settings.grid, orcid-link: settings.orcid-link, marks: settings.marks, places: settings.places))
+    let grid = kit-author-grid(authors, (photos: settings.photos, grid: settings.grid, orcid-link: settings.orcid-link, marks: settings.marks, places: settings.places, lines: settings.lines, orcid-alt: settings.orcid-alt))
     part(0.8em, if labels == none { grid } else { group(labels.at("authors", default: none), grid) })
     if settings.legends {
       let legends = kit-author-legends(authors)
@@ -250,6 +253,7 @@
 //     call, or none.
 //   - logo: content shown above the title in place of `meta.logo`, or none.
 //   - terminal: the terminal decoration on the title.
+//   - bottom: space below the title block; the space above it is 1fr.
 // - title-settings: settings of kit-title-block(); the abstract is left out.
 #let kit-cover(meta, settings: (:), title-settings: (:)) = {
   let settings = kit-cover-defaults + settings
@@ -280,6 +284,6 @@
         + (terminal: settings.terminal, abstract-in-block: false, motif-room: none),
     )
   }
-  v(0.5fr)
+  v(settings.bottom)
   pagebreak()
 }
