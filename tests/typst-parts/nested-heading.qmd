@@ -20,7 +20,7 @@ _quarto:
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['#\[#set heading\(bookmarked: true\)', '#kit-chapter-end\(\)']
+        - ['#\[#set heading\(bookmarked: true, numbering: none, outlined: false\)', '#kit-chapter-end\(\)']
         - []
 ---
 
