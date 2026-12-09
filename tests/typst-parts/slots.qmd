@@ -1,0 +1,35 @@
+---
+title: Slot report
+author: Ana Diaz
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    event: "useR! 2026"
+    header:
+      left: Confidential
+      right: [title, page]
+    footer:
+      left: speaker
+      center: event
+      right: ""
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The header and the footer of the pages take the slots of `extensions.atelier`, with text, a list of fields, the speaker and the event, and an empty slot; no page number line is added, as the header names the page.
+        check: bash _checks/typst-parts-pdf.sh slots
+    atelier-typst:
+      noErrors: true
+---
+
+## First
+
+{{< lipsum 1 >}}
+
+{{< pagebreak >}}
+
+## Second
+
+{{< lipsum 1 >}}

@@ -1,0 +1,30 @@
+---
+title: Default slots
+author:
+  - name: Ana Diaz
+    affiliations:
+      - name: Lab of Things
+copyright: "© 2026 Ana Diaz"
+license: CC BY 4.0
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With no slot set, the header shows the title, the footer shows the organisation of the first author and the rights, and the page number sits on its own line below.
+        check: bash _checks/typst-parts-pdf.sh slots-default
+    atelier-typst:
+      noErrors: true
+---
+
+## First
+
+{{< lipsum 1 >}}
+
+{{< pagebreak >}}
+
+## Second
+
+{{< lipsum 1 >}}

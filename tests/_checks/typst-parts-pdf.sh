@@ -6,7 +6,8 @@ set -euo pipefail
 #
 # Usage: typst-parts-pdf.sh <case>
 #   <case> nested-heading, running-header, appendix-letters, title-block,
-#          cover, cover-terminal, dividers or chapter-contents.
+#          cover, cover-terminal, dividers, chapter-contents, slots or
+#          slots-default.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -44,6 +45,22 @@ first_page_with() {
 # $1 text.
 first_page_with_line() {
 	first_page_with "^[[:space:]]*$1[[:space:]]*\$"
+}
+
+# Succeed when a line of a page that holds text matches a pattern. A
+# negative line number counts from the end of the page.
+# $1 page number. $2 line number. $3 extended regular expression.
+page_line_matches() {
+	local line
+	if [ "$2" -lt 0 ]; then
+		line="$(page_lines "$1" | tail -n "$((-$2))" | head -n 1)"
+	else
+		line="$(page_lines "$1" | sed -n "$2p")"
+	fi
+	grep -qE -- "$3" <<<"${line}" || {
+		printf '# page %s, line %s: %s\n' "$1" "$2" "${line}"
+		return 1
+	}
 }
 
 # Succeed when the header of a page ends with a text.
@@ -228,6 +245,20 @@ dividers)
 chapter-contents)
 	expect "chapter-contents-one-page" "the first chapter on a new page" chapter_starts_page One
 	expect "chapter-contents-two-page" "a chapter with no section on a new page" chapter_starts_page Two
+	;;
+slots)
+	expect "slots-header" "Confidential on the left of the header, the title and the page number on the right" \
+		page_line_matches 2 1 '^[[:space:]]*Confidential[[:space:]]+Slot report 2 ?/ ?2[[:space:]]*$'
+	expect "slots-footer" "the speaker and the event on the left of the footer, the event in the centre" \
+		page_line_matches 2 -1 '^[[:space:]]*Ana Diaz · useR! 2026[[:space:]]+useR! 2026[[:space:]]*$'
+	;;
+slots-default)
+	expect "slots-default-header" "the title on the left of the header, the chapter on the right" \
+		page_line_matches 2 1 '^[[:space:]]*Default slots[[:space:]]+Second[[:space:]]*$'
+	expect "slots-default-footer" "the organisation and the rights in the footer" \
+		page_line_matches 2 -2 '^[[:space:]]*Lab of Things[[:space:]]+© 2026 Ana Diaz · CC BY 4\.0[[:space:]]*$'
+	expect "slots-default-page-line" "the page number on its own line below the footer" \
+		page_line_matches 2 -1 '^[[:space:]]*2 ?/ ?2[[:space:]]*$'
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"

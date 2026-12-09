@@ -37,6 +37,8 @@ local authors = loader.common('authors')
 local escape = loader.common('escape')
 local terminal = loader.common('terminal')
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
+local furniture = require(quarto.utils.resolve_path('furniture.lua'):gsub('%.lua$', ''))
+local slots = loader.common('slots')
 
 --- The Typst report switch of each report switch under
 --- `extensions.atelier`, each `false` by default.
@@ -313,6 +315,44 @@ local function typst_labels(meta)
   return all
 end
 
+--- Answer the default slots of a Typst page: the title and the chapter in
+--- the header; the first affiliation of the first author, the rights and the
+--- logo in the footer. The affiliation is no slot field, so it is text.
+--- @param people KitAuthor[]
+--- @return { header: table, footer: table }
+local function typst_defaults(people)
+  local affiliation = people[1] and people[1].affiliations[1]
+  local organisation = (affiliation and affiliation.name ~= '') and pandoc.Inlines(affiliation.name) or ''
+  return {
+    header = { left = 'title', centre = '', right = 'chapter' },
+    footer = { left = organisation, centre = 'rights', right = 'logo' },
+  }
+end
+
+--- Write the header and the footer slots, `atelier-header-shown` and
+--- `atelier-footer-shown` (a slot of the part has content), and
+--- `atelier-page-line`: the page number goes on its own line below the
+--- footer when no slot names `page`, also when the footer is empty.
+--- @param meta table
+--- @param people KitAuthor[]
+--- @param has_logo boolean
+local function publish_furniture(meta, people, has_logo)
+  local chosen = furniture.read(meta, typst_defaults(people))
+  local resolve = furniture.resolver(meta, 'typst', has_logo and 'atelier-logo' or nil)
+  for _, part in ipairs(slots.PARTS) do
+    local delivered = {}
+    local shown = false
+    for _, slot in ipairs(slots.SLOTS) do
+      local content = furniture.content(chosen[part][slot], resolve)
+      delivered[slot] = pandoc.MetaInlines(content)
+      shown = shown or #content > 0
+    end
+    meta['atelier-' .. part] = pandoc.MetaMap(delivered)
+    meta['atelier-' .. part .. '-shown'] = shown
+  end
+  meta['atelier-page-line'] = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
+end
+
 --- Write the document data into `atelier-typst-data`.
 --- @param meta table
 --- @return table
@@ -325,6 +365,8 @@ local function publish(meta)
   local styles = palette.highlighting(preset, painted)
   local dark = palette.tone(tokens.bg) == 'dark'
   local terminal_styles = palette.highlighting(preset, 'dark')
+  local people = authors.collect(meta, ctx)
+  local logo_typst = logo_code(meta, dark)
   local lines = {
     '#let atelier-preset = ' .. typst_string(preset),
     '#let atelier-terminal-decoration = ' .. tostring(palette.terminal_decoration(scheme)),
@@ -342,9 +384,9 @@ local function publish(meta)
     '#let atelier-chapter-depth = ' .. tostring(chapters.toc_depth({
       ['chapter-toc-depth'] = options['chapter-toc-depth'] ~= nil and str.stringify(options['chapter-toc-depth']) or nil,
     }, ctx)),
-    '#let atelier-authors = ' .. authors.typst(authors.collect(meta, ctx), ctx),
+    '#let atelier-authors = ' .. authors.typst(people, ctx),
     '#let atelier-motif-data = ' .. motif_code(preset, tokens, dark),
-    '#let atelier-logo = ' .. logo_code(meta, dark),
+    '#let atelier-logo = ' .. logo_typst,
     '#let atelier-geometry = ' .. geometry_code(preset),
     '#let atelier-icons = ' .. icons.typst(),
     '#let atelier-block-icons = ' .. block_icons_code(),
@@ -352,6 +394,7 @@ local function publish(meta)
   meta['atelier-typst-data'] = pandoc.MetaBlocks({ pandoc.RawBlock('typst', table.concat(lines, '\n')) })
   meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(typst_labels(meta)))
   publish_strings(meta)
+  publish_furniture(meta, people, logo_typst ~= 'none')
   return meta
 end
 

@@ -82,7 +82,10 @@ $workshop-theme.typ()$
 //   date-modified, doi, abstract, licence, copyright, keywords, lang, region,
 //   paper, fontsize, linestretch, toc, toc-title, toc-depth, numbering, fonts
 //   (base, headings, monospace, each an array or none), labels (authors,
-//   published, modified, doi, keywords, abstract) and logo.
+//   published, modified, doi, keywords, abstract), logo, header and footer
+//   (each a dictionary of left, centre and right content), header-shown and
+//   footer-shown (whether a slot of the part has content), and page-line
+//   (whether the page number goes on its own line below the footer).
 // - body: the content of the document.
 #let atelier-document(meta, body) = {
   let fonts = meta.fonts
@@ -122,21 +125,21 @@ $workshop-theme.typ()$
   kit-kicker-tracking.update(0.08em)
   show: atelier-elements
   show heading.where(level: 1): atelier-terminal-chapter
-  let first-author = atelier-authors.at(0, default: none)
-  let organisation = if first-author != none and first-author.affiliations.len() > 0 {
-    first-author.affiliations.first().name
-  }
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
   let rights-footer = if rights-line != none { align(center, rights-line) }
-  let mark = if meta.logo != none { (meta.logo)(height: 9pt) }
-  let first-line = if organisation != none or rights-line != none or mark != none {
-    (kit-slots(left: organisation, centre: rights-line, right: mark),)
-  } else { () }
+  let slots = kit-slots(..meta.footer)
+  let footer = if not meta.page-line {
+    slots
+  } else if meta.footer-shown {
+    stack(spacing: 7pt, slots, align(center, kit-page-number()))
+  } else {
+    align(center, kit-page-number())
+  }
   show: kit-page.with(
     paper: meta.paper,
-    header: kit-slots(left: meta.title, right: kit-chapter-title()),
-    footer: stack(spacing: 7pt, ..first-line, align(center, kit-page-number())),
+    header: if meta.header-shown { kit-slots(..meta.header) },
+    footer: footer,
   )
   let divider = (
     top: 28%,
