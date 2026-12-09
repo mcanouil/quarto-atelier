@@ -42,7 +42,7 @@ inject = "<script>window.ATELIER_PROBE_SLIDES = %s;</script><script>%s</script>"
 with open(source, encoding="utf-8") as handle:
     html = handle.read()
 with open(probe, "w", encoding="utf-8") as handle:
-    handle.write(html.replace("</body>", inject + "</body>"))
+    handle.write(html.replace("</body>", inject + "</body>", 1))
 PY
 	node "$(dirname "${BASH_SOURCE[0]}")/deck-probe-run.mjs" "${browser_bin}" "${probe}" || true
 	rm -f "${probe}"
@@ -89,5 +89,5 @@ expect "deck-overflow" "no text or image past the edge of a slide" inside_slides
 expect "deck-focus-slide-number" "a focus ring of 3:1 or more on the slide number" ring_readable slide-number-ring
 expect "deck-focus-menu-button" "a focus ring of 3:1 or more on the menu button" ring_readable menu-button-ring
 expect "deck-focus-link" "a focus ring of 3:1 or more on a link of a slide" ring_readable link-ring
-expect "deck-axe" "no axe-core finding in light and dark, at 1440 and 320 pixels" axe_clean
+expect "deck-axe" "no axe-core finding at 1440 and 320 pixels" axe_clean
 tap_done

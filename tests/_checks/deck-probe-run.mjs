@@ -46,8 +46,8 @@ const finish = async (text, code) => {
   child.kill();
   await closed;
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-  if (text) console.log(text);
-  process.exit(code);
+  // A write to a pipe is asynchronous, so the process exits once it drains.
+  process.stdout.write(text ? `${text}\n` : "", () => process.exit(code));
 };
 
 try {
@@ -76,6 +76,16 @@ try {
   });
   let id = 0;
   const pending = new Map();
+  // A closed socket or a browser that exits answers every pending call, so
+  // the loop below reaches its end and says why.
+  let lost = null;
+  const fail = (reason) => {
+    lost = lost ?? reason;
+    for (const resolve of pending.values()) resolve({});
+    pending.clear();
+  };
+  socket.onclose = () => fail("the DevTools socket closed");
+  child.once("exit", (status) => fail(`the browser exited with code ${status}`));
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
     if (pending.has(message.id)) {
@@ -84,6 +94,7 @@ try {
     }
   };
   const send = (method, params = {}) => new Promise((resolve) => {
+    if (lost !== null) return resolve({});
     id += 1;
     pending.set(id, resolve);
     socket.send(JSON.stringify({ id, method, params }));
@@ -97,11 +108,15 @@ try {
 
   const deadline = Date.now() + Number(timeout) * 1000;
   let text = null;
-  while (Date.now() < deadline) {
-    text = await evaluate('(document.getElementById("atelier-probe") || {}).textContent ?? null');
+  while (Date.now() < deadline && lost === null) {
+    text = await Promise.race([
+      evaluate('(document.getElementById("atelier-probe") || {}).textContent ?? null'),
+      sleep(Math.max(0, deadline - Date.now())).then(() => null),
+    ]);
     if (text !== null) break;
     await sleep(200);
   }
+  if (lost !== null) console.error(`deck-probe-run: ${lost}${browserError ? `\n${browserError.trim()}` : ""}`);
   await finish(text, text === null ? 1 : 0);
 } catch (error) {
   console.error(`deck-probe-run: ${error.message}`);
