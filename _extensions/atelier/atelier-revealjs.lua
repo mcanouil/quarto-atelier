@@ -395,6 +395,15 @@ local function duration(meta)
   }
 end
 
+--- Answer whether the right footer slot names `page`, alone or in a list:
+--- the slide number shows only there.
+--- @param right KitSlot
+--- @return boolean
+local function right_names_page(right)
+  return (right.kind == 'field' and right.value == 'page')
+    or (right.kind == 'fields' and pandoc.List(right.value):includes('page'))
+end
+
 --- Add the terminal cursor after the title of the title slide, when the
 --- deck has a title. The footer
 --- resolves the title from `deck.meta`, which keeps the title of the author,
@@ -433,6 +442,9 @@ local function publish(meta)
   deck.furniture = furniture.read(meta, FURNITURE)
   deck.resolve = furniture.resolver(deck.meta, 'revealjs')
   deck.number = shows_number(meta)
+  if deck.number and not right_names_page(deck.furniture.footer.right) then
+    quarto.doc.include_text('in-header', '<style id="atelier-no-slide-number">.reveal .slide-number { display: none; }</style>')
+  end
   quarto.doc.add_html_dependency({
     name = 'kit-deck',
     version = '1.0.0',

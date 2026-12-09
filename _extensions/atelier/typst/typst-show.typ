@@ -53,6 +53,7 @@
       centre: [$atelier-footer.centre$],
       right: [$atelier-footer.right$],
     ),
+    header-shown: $if(atelier-header-shown)$true$else$false$endif$,
     footer-shown: $if(atelier-footer-shown)$true$else$false$endif$,
     page-line: $if(atelier-page-line)$true$else$false$endif$,
   ),

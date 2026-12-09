@@ -20,7 +20,7 @@ _quarto:
       ensureFileRegexMatches:
         - - '<p class="kit-kicker">useR! 2026</p>'
           - '<span class="kit-slot kit-slot-left" title="Ana Diaz · useR! 2026"><span class="atelier-slot-text">Ana Diaz · useR! 2026</span></span><span class="kit-slot kit-slot-centre" title="useR! 2026"><span class="atelier-slot-text">useR! 2026</span></span><span class="kit-slot kit-slot-right kit-slot-page"><span class="atelier-slot-rights" title="© 2026 Ana Diaz">© 2026 Ana Diaz</span></span>'
-        - []
+        - - 'atelier-no-slide-number'
 ---
 
 ## Content

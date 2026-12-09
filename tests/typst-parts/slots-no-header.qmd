@@ -1,0 +1,28 @@
+---
+title: No header
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    header:
+      left: ""
+      centre: ""
+      right: ""
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With every header slot empty, the pages have no header, so no rule runs across the top margin.
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - - 'header-shown: false'
+          - 'footer-shown: false'
+          - 'page-line: true'
+        - []
+---
+
+## First
+
+{{< lipsum 1 >}}
