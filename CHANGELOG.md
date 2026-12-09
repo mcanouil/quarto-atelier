@@ -46,6 +46,7 @@
 - fix: The accent ink on its soft fill, as in the objectives label of a workshop and the home link of the 404 page, now keeps 4.6:1.
 - fix: A workshop block body that starts with a heading no longer becomes a section in Reveal.js, so links to a slide no longer land on the wrong slide.
 - fix: A level-1 heading inside a container, or in the closing text of a Typst report, now takes no chapter number and no contents entry, and the later chapters keep their numbers.
+- fix: Update the embedded revealjs-a11y to 0.4.1, so a vertical stack of slides and its first slide no longer share one landmark name.
 
 ## 0.16.2 (2026-12-01)
 
