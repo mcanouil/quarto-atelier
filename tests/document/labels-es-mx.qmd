@@ -1,0 +1,24 @@
+---
+title: Etiquetas
+lang: es-MX
+abstract: Un resumen corto.
+keywords: [ríos, muestreo]
+language:
+  kit-doi: Identificador
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A regional tag (es-MX) takes the Spanish labels of the Typst output, and a language value still replaces a common label.
+        warnings: exhaustive
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['"kit-abstract": "Resumen"', '"kit-keywords": "Palabras clave"', '"kit-doi": "Identificador"', '"kit-chapter": "Capítulo"']
+        - ['"kit-abstract": "Abstract"', '"kit-keywords": "Keywords"']
+---
+
+Un párrafo.
