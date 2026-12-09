@@ -139,3 +139,39 @@ for chunk in chunks:
         print(raw[2:].decode("utf-16-be") if raw[:2] == b"\xfe\xff" else raw.decode("latin-1"))
 PY
 }
+
+# Answer the command of a headless Chromium browser, or nothing: CHROME_PATH,
+# QUARTO_CHROMIUM, an installed Brave, Chrome or Chromium, then the newest
+# Chromium that Playwright downloaded (macOS and Linux caches).
+find_browser() {
+	local candidate
+	for candidate in "${CHROME_PATH:-}" "${QUARTO_CHROMIUM:-}" \
+		"/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
+		"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+		"/Applications/Chromium.app/Contents/MacOS/Chromium" \
+		"$(command -v google-chrome || true)" "$(command -v chromium || true)" "$(command -v chromium-browser || true)" \
+		"$(find "${HOME}/Library/Caches/ms-playwright" "${HOME}/.cache/ms-playwright" -maxdepth 6 -type f \
+			\( -path '*/chromium-*/Contents/MacOS/*' -o -path '*/chromium-*/chrome-linux*/chrome' \) 2>/dev/null | sort | tail -n 1)"; do
+		if [ -n "${candidate}" ] && [ -x "${candidate}" ]; then
+			printf '%s' "${candidate}"
+			return 0
+		fi
+	done
+}
+
+# Succeed when axe-core finds nothing on the page, in light and dark, at 1440
+# and 320 pixels wide (the default matrix of quarto call axe), other than the
+# findings that _axe-baseline.json accepts. The scan reads the baseline and
+# writes its artefacts to _axe-checks at the root of the tests project, which
+# ignores itself. On failure, the report goes to the TAP output as comments.
+axe_clean() {
+	local report status=0
+	report="$(mktemp -d)"
+	quarto call axe "$(dirname "${output}")" --pages "$(basename "${output}")" --settle 500 \
+		--fail-on minor --quiet --report "${report}/report.md" || status=$?
+	if [ "${status}" -ne 0 ] && [ -f "${report}/report.md" ]; then
+		sed 's/^/# /' "${report}/report.md" | head -n 40
+	fi
+	rm -rf "${report}"
+	return "${status}"
+}

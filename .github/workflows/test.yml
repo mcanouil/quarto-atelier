@@ -33,3 +33,7 @@ jobs:
       # The PDF checks of `tests/_checks/lib.sh` read the text of a PDF with
       # pdftotext.
       apt-packages: poppler-utils
+      # `tests/_checks/deck-probe.sh` reads a deck in a headless Chromium
+      # through Node.js.
+      node-version: "26"
+      playwright-browsers: chromium

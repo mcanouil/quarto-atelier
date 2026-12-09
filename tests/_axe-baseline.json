@@ -1,0 +1,12 @@
+{
+  "signatureScheme": 1,
+  "findings": [
+    {
+      "signature": "landmark-unique :: .slides > section[aria-label=\"Part one\"]",
+      "pages": ["focus-overflow.html"],
+      "impact": "moderate",
+      "note": "upstream, not filed yet: the embedded quarto-revealjs-a11y 0.4.0 gives a vertical stack the label of the first heading inside it, so the stack and its first slide share one landmark name",
+      "rule": "landmark-unique"
+    }
+  ]
+}

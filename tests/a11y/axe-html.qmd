@@ -1,0 +1,45 @@
+---
+title: Accessibility scan of an HTML page
+subtitle: Light and dark, wide and narrow
+author: Ana Diaz
+date: 2026-12-09
+toc: true
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: axe-core finds no violation on the HTML page, in light and dark, at 1440 and 320 pixels wide, other than the findings that tests/_axe-baseline.json accepts.
+        check: bash _checks/axe.sh
+    atelier-html:
+      noErrors: true
+---
+
+## Text
+
+A paragraph with [a link](https://example.com) and a note.[^1]
+
+> A quotation that runs over a line on a narrow screen.
+
+## Blocks
+
+::: {.callout-tip}
+
+## A tip
+
+The body of the tip.
+:::
+
+```{.python filename="main.py"}
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+```
+
+| Format | Engine |
+| ------ | ------ |
+| HTML   | Pandoc |
+| Typst  | Typst  |
+
+: Formats and engines.
+
+[^1]: The note.
