@@ -83,6 +83,10 @@ contributes:
         - atelier-html-parts.lua
         - social-metadata.lua
         - bundled/iconify.lua
+        - path: bundled/veil.lua
+          at: pre-quarto
+        - path: bundled/typst-render.lua
+          at: pre-quarto
         - path: bundled/code-window.lua
           at: pre-quarto
         - path: bundled/code-window-post-render.lua
@@ -101,10 +105,6 @@ contributes:
           at: pre-ast
         - path: bundled/preview-colour.lua
           at: post-quarto
-        - path: bundled/veil.lua
-          at: pre-quarto
-        - path: bundled/typst-render.lua
-          at: pre-quarto
         - path: bundled/typst-math.lua
           at: post-quarto
         - bundled/portable-links.lua
