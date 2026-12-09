@@ -1,0 +1,33 @@
+---
+title: Focus and overflow
+subtitle: A deck read in a browser
+author: Ana Diaz
+format:
+  atelier-revealjs:
+    slide-number: true
+    menu: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In a headless browser, the slide number, the menu button and a link on a slide show a focus ring with a contrast of 3:1 or more, no text or image of a probed slide passes the edge of the slide, and axe-core finds no violation in the deck.
+        check: bash _checks/deck-probe.sh
+    atelier-revealjs:
+      noErrors: true
+---
+
+# Part one {#part}
+
+## Content {#content}
+
+A paragraph with [a link](https://example.com) on a content slide.
+
+- A first point.
+- A second point, a little longer than the first one, so that it wraps.
+
+## Code {#code}
+
+```{.python filename="main.py"}
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+```

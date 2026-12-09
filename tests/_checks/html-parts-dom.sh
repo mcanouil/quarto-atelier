@@ -4,8 +4,7 @@ set -euo pipefail
 
 # Check hook: load an HTML page in a headless Chromium browser, so its scripts
 # run, and check the DOM that they leave.
-# The browser is CHROME_PATH, then QUARTO_CHROMIUM, then google-chrome or
-# chromium on the PATH.
+# The browser comes from find_browser in lib.sh.
 #
 # Usage: html-parts-dom.sh <case>, where <case> is toc-card or code-window.
 #
@@ -18,15 +17,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [ "${format}" = html ] || skip_format "the DOM check"
 
-browser="${CHROME_PATH:-${QUARTO_CHROMIUM:-$(command -v google-chrome chromium | head -n 1 || true)}}"
-if [ -z "${browser}" ] || [ ! -x "${browser}" ]; then
-	printf 'Bail out! no browser; set CHROME_PATH to a Chromium-based browser.\n'
-	exit 1
-fi
+find_browser
 
 dom="$(mktemp)"
 trap 'rm -f "${dom}"' EXIT
-"${browser}" --headless=new --disable-gpu --no-first-run --virtual-time-budget=3000 \
+"${browser_bin}" --headless=new --disable-gpu --no-first-run --virtual-time-budget=3000 \
 	--dump-dom "file://${output}" >"${dom}" 2>/dev/null
 
 case "$1" in
