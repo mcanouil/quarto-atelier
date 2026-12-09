@@ -140,9 +140,10 @@ for chunk in chunks:
 PY
 }
 
-# Answer the command of a headless Chromium browser, or nothing: CHROME_PATH,
-# QUARTO_CHROMIUM, an installed Brave, Chrome or Chromium, then the newest
-# Chromium that Playwright downloaded (macOS and Linux caches).
+# Set browser_bin to a Chromium-based browser: CHROME_PATH, QUARTO_CHROMIUM,
+# an installed Brave, Chrome or Chromium, then the newest Chromium that
+# Playwright downloaded (macOS and Linux caches). A hook that cannot find one
+# stops.
 find_browser() {
 	local candidate
 	for candidate in "${CHROME_PATH:-}" "${QUARTO_CHROMIUM:-}" \
@@ -153,10 +154,13 @@ find_browser() {
 		"$(find "${HOME}/Library/Caches/ms-playwright" "${HOME}/.cache/ms-playwright" -maxdepth 6 -type f \
 			\( -path '*/chromium-*/Contents/MacOS/*' -o -path '*/chromium-*/chrome-linux*/chrome' \) 2>/dev/null | sort | tail -n 1)"; do
 		if [ -n "${candidate}" ] && [ -x "${candidate}" ]; then
-			printf '%s' "${candidate}"
+			# shellcheck disable=SC2034 # the hooks that source this file read it
+			browser_bin="${candidate}"
 			return 0
 		fi
 	done
+	printf 'Bail out! no Chromium-based browser found; set CHROME_PATH to one.\n'
+	exit 1
 }
 
 # Succeed when axe-core finds nothing on the page, in light and dark, at 1440

@@ -22,11 +22,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [ "${format}" = revealjs ] || skip_format deck-probe.sh
 need node
-browser_bin="$(find_browser)"
-if [ -z "${browser_bin}" ]; then
-	printf 'Bail out! no Chromium-based browser found; set CHROME_PATH to one.\n'
-	exit 1
-fi
+find_browser
 
 slides=("$@")
 [ "${#slides[@]}" -gt 0 ] || slides=(title-slide part content code)
