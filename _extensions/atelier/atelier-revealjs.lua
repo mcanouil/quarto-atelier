@@ -24,9 +24,9 @@ local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local kit = atelier.loader.common('palette')
 local logo = atelier.loader.common('logo')
-local slots = atelier.loader.common('slots')
 local authors = atelier.loader.common('authors')
 local deck_base = atelier.loader.common('deck')
+local furniture = require(quarto.utils.resolve_path('furniture.lua'):gsub('%.lua$', ''))
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
 
@@ -67,9 +67,10 @@ local NO_NUMBER_STATE = 'atelier-no-number-state'
 --- @type integer
 local SLIDE_LEVEL = PANDOC_WRITER_OPTIONS.slide_level or 2
 
---- The footer slots of an Atelier deck: the title on the left, the footer of
---- the author in the centre, and the copyright and the licence, the slide
---- number and the logo on the right. `revealjs/slide-number.html` moves the
+--- The default footer slots of an Atelier deck, which
+--- `extensions.atelier.footer` overrides slot by slot: the title on the left,
+--- the footer of the author in the centre, and the copyright and the licence,
+--- the slide number and the logo on the right. `revealjs/slide-number.html` moves the
 --- slide number into the right slot, and `revealjs/deck.scss` puts it
 --- between the copyright and the licence and the logo.
 --- @type { header: table, footer: table }
@@ -394,22 +395,6 @@ local function duration(meta)
   }
 end
 
---- Answer the copyright and the licence of the deck on one line, copyright
---- first: "© 2026 Ana Diaz · CC BY 4.0". A deck leaves out the `version`
---- that `slots.rights` puts first.
---- @param meta table
---- @return pandoc.Inlines|nil
-local function rights_text(meta)
-  local copyright, licence = slots.copyright_licence(meta)
-  if copyright == nil or licence == nil then
-    return copyright or licence
-  end
-  local inlines = pandoc.Inlines(copyright)
-  inlines:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
-  inlines:extend(licence)
-  return inlines
-end
-
 --- Add the terminal cursor after the title of the title slide, when the
 --- deck has a title. The footer
 --- resolves the title from `deck.meta`, which keeps the title of the author,
@@ -445,7 +430,8 @@ local function publish(meta)
     deck.logo_html = logo.images_html(deck.logo, { light = 'kit-logo-light', dark = 'kit-logo-dark' })
   end
   deck.meta = setmetatable({ title = meta.title }, { __index = meta })
-  deck.furniture = slots.furniture(nil, FURNITURE, ctx)
+  deck.furniture = furniture.read(meta, FURNITURE)
+  deck.resolve = furniture.resolver(deck.meta, 'revealjs')
   deck.number = shows_number(meta)
   quarto.doc.add_html_dependency({
     name = 'kit-deck',
@@ -454,9 +440,10 @@ local function publish(meta)
   })
   quarto.doc.include_text('in-header', deck_style(scheme, tokens, dark, deck, left_buttons(meta)))
   quarto.doc.include_file('after-body', 'revealjs/motif-guard.html')
-  deck.rights = rights_text(meta)
+  deck.rights = furniture.rights(meta)
   quarto.doc.include_file('after-body', 'revealjs/slide-number.html')
   deck_base.title_slide(meta, {
+    kicker = furniture.kicker(meta),
     rights = deck.rights,
     background = 'flat',
     authors = 'full',
@@ -502,7 +489,7 @@ end
 
 --- Answer the content of a footer slot: the copyright and the licence as
 --- one cut text with its full text as a tooltip, and the other fields from
---- `slots.resolve`.
+--- `furniture.resolver`.
 --- @param slot table Slot from `slots.furniture`
 --- @return pandoc.Inlines
 local function resolve_slot(slot)
@@ -513,7 +500,7 @@ local function resolve_slot(slot)
     local text = pandoc.utils.stringify(deck.rights)
     return pandoc.Inlines({ pandoc.Span(deck.rights, { class = 'atelier-slot-rights', title = text }) })
   end
-  return slots.resolve(slot, deck.meta, { format = 'revealjs', et_al = atelier.ctx.label('kit-et-al') })
+  return deck.resolve(slot)
 end
 
 --- Fill the footer that Quarto adds to the deck, and the footer of a slide,

@@ -1,0 +1,28 @@
+---
+title: Slot deck
+author: Ana Diaz
+copyright: "© 2026 Ana Diaz"
+format: atelier-revealjs
+extensions:
+  atelier:
+    event: "useR! 2026"
+    footer:
+      left: speaker
+      centre: event
+      right: [rights, page]
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The footer slots of the deck come from `extensions.atelier.footer`, the speaker field joins the author and the event, and the event is the kicker of the title slide.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<p class="kit-kicker">useR! 2026</p>'
+          - '<span class="kit-slot kit-slot-left" title="Ana Diaz · useR! 2026"><span class="atelier-slot-text">Ana Diaz · useR! 2026</span></span><span class="kit-slot kit-slot-centre" title="useR! 2026"><span class="atelier-slot-text">useR! 2026</span></span><span class="kit-slot kit-slot-right kit-slot-page"><span class="atelier-slot-rights" title="© 2026 Ana Diaz">© 2026 Ana Diaz</span></span>'
+        - []
+---
+
+## Content
+
+A paragraph.

@@ -43,6 +43,18 @@
       abstract: [$labels.abstract$],
     ),
     logo: atelier-logo,
+    header: (
+      left: [$atelier-header.left$],
+      centre: [$atelier-header.centre$],
+      right: [$atelier-header.right$],
+    ),
+    footer: (
+      left: [$atelier-footer.left$],
+      centre: [$atelier-footer.centre$],
+      right: [$atelier-footer.right$],
+    ),
+    footer-shown: $if(atelier-footer-shown)$true$else$false$endif$,
+    page-line: $if(atelier-page-line)$true$else$false$endif$,
   ),
   doc,
 )

@@ -75,6 +75,39 @@ An item with no value in the front matter leaves its place empty.
 The logo comes from `logo` in the front matter, or else from the brand.
 On a dark page, the PDF uses the dark image of the logo.
 
+### Header and footer slots
+
+The header and the footer each have three slots: `left`, `centre` (or `center`), and `right`.
+Set a slot under `extensions.atelier.header` or `extensions.atelier.footer` to change what it shows.
+A slot that you do not set keeps its default.
+
+A slot holds one of these values:
+
+- Text, such as `Confidential`.
+- A field, which Atelier fills from the front matter: `title`, `subtitle`, `author`, `date`, `version`, `rights` (the `copyright` and the `license`), `logo`, `chapter`, `page`, `event`, `session`, or `speaker` (the authors and the event).
+- A list of fields, such as `[title, page]`, shown in order with a space between them.
+- An empty string, which leaves the slot empty.
+
+`event` and `session` come from `extensions.atelier.event` and `extensions.atelier.session`.
+`session` shows "Session 2" for `session: { number: 2, total: 7 }`.
+When no slot names `page`, the page number stays on its own line below the footer.
+
+```yaml
+extensions:
+  atelier:
+    event: "useR! 2026"
+    header:
+      left: Confidential
+      right: [title, page]
+    footer:
+      left: speaker
+      centre: event
+      right: ""
+```
+
+The footer of a deck reads the same `footer` slots, see [the `atelier-revealjs` format](#the-atelier-revealjs-format).
+The header slots apply to the PDF only.
+
 The first page has no header.
 A cover, a divider and the closing page have no header.
 Their footer shows only the copyright and the licence, where the first line of the footer sits.
@@ -191,6 +224,10 @@ It shows the slide number as "n/total" and a progress bar.
   The left slot shows the title of the document, and the centre slot your `footer` text.
   The right slot shows the `copyright` and the `license`, then the slide number, then the logo.
   If a slot cuts its text, the full text shows when you hold the pointer over the slot.
+  `extensions.atelier.footer` changes the slots, as for a [PDF](#header-and-footer-slots).
+  The slide number shows in the right slot only when that slot names `page`.
+  Your `footer` text, and the footer of a slide, always take the centre slot.
+- The title slide shows a kicker above the title: the session of a workshop, as "Session 2 of 7", or else the event.
 - With a logo, the title slide shows it above the title, and the other slides show it in the footer.
   A dark slide shows the dark image of the logo.
 - The title slide has no footer, no slide number, and no progress bar.

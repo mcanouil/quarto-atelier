@@ -74,6 +74,53 @@ options:
         type: boolean
         default: true
         description: "`false` hides the licence line, which comes from the Quarto `license` key."
+  header:
+    type: object
+    additionalProperties: false
+    description: "Content of the three header slots of a Typst page. A slot holds text, a field, or a list of fields shown in order with a space between them. The fields are title, subtitle, author, date, version, rights (the copyright and the licence), logo, chapter, page, speaker (the authors and the event), event and session. An empty string leaves the slot empty. A slot that is not set keeps its default: the title on the left and the chapter on the right."
+    properties:
+      left:
+        type: [string, array]
+        description: "Content of the left header slot, aligned left."
+      centre:
+        type: [string, array]
+        aliases: [center]
+        description: "Content of the centre header slot, centred."
+      right:
+        type: [string, array]
+        examples: [page]
+        description: "Content of the right header slot, aligned right."
+  footer:
+    type: object
+    additionalProperties: false
+    description: "Content of the three footer slots of a Typst page and of a Reveal.js slide. A slot takes the same values as a header slot. A slot that is not set keeps its default. A Typst page shows the first affiliation of the first author, the rights and the logo, with the page number on a line below when no slot names `page`. A deck shows the title, the `footer` text, and the rights, the slide number and the logo. The `footer` text of a deck, and the footer of a slide, take the centre slot."
+    properties:
+      left:
+        type: [string, array]
+        description: "Content of the left footer slot, aligned left."
+      centre:
+        type: [string, array]
+        aliases: [center]
+        examples: ["Confidential"]
+        description: "Content of the centre footer slot, centred."
+      right:
+        type: [string, array]
+        examples: [page]
+        description: "Content of the right footer slot, aligned right. In a deck, the slide number shows in this slot only when it names `page`, alone or in a list."
+  event:
+    type: string
+    description: "Event of a talk or a workshop, for example `useR! 2026`. The title slide of a deck shows it above the title, and the `event` and `speaker` slot fields show it."
+  session:
+    type: object
+    additionalProperties: false
+    description: "Session of a workshop: its number and the number of sessions. The title slide of a deck shows \"Session 2 of 7\" above the title, in place of the event, and the `session` slot field shows \"Session 2\"."
+    properties:
+      number:
+        type: [number, string]
+        description: "Number of the session."
+      total:
+        type: [number, string]
+        description: "Number of sessions of the workshop."
   answers:
     type: string
     enum: [end, inline, hide]

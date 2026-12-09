@@ -47,6 +47,7 @@
 - fix: A workshop block body that starts with a heading no longer becomes a section in Reveal.js, so links to a slide no longer land on the wrong slide.
 - fix: A level-1 heading inside a container, or in the closing text of a Typst report, now takes no chapter number and no contents entry, and the later chapters keep their numbers.
 - build: Update the embedded revealjs-a11y to 0.4.1, so a vertical stack of slides and its first slide no longer share one landmark name.
+- feat: Set the header and footer slots of a PDF, and the footer slots of a deck, with `extensions.atelier.header` and `footer`. A slot takes text, a field such as `title`, `page`, `speaker`, `event` or `session`, or a list of fields. The new `event` and `session` options also give the kicker of the title slide of a deck.
 
 ## 0.16.2 (2026-12-01)
 

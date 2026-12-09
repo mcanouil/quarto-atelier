@@ -1,0 +1,27 @@
+---
+title: Session deck
+format: atelier-revealjs
+extensions:
+  atelier:
+    event: "useR! 2026"
+    session:
+      number: 2
+      total: 7
+    footer:
+      centre: session
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The session wins over the event as the kicker of the title slide, as "Session 2 of 7", and the session field of the footer shows "Session 2"; the slots that are not set keep the default of the deck.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<p class="kit-kicker">Session 2 of 7</p>'
+          - '<span class="kit-slot kit-slot-left" title="Session deck"><span class="atelier-slot-text">Session deck</span></span><span class="kit-slot kit-slot-centre" title="Session 2"><span class="atelier-slot-text">Session 2</span></span><span class="kit-slot kit-slot-right kit-slot-page">'
+        - - 'useR! 2026'
+---
+
+## Content
+
+A paragraph.
