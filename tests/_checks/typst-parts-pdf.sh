@@ -6,8 +6,8 @@ set -euo pipefail
 #
 # Usage: typst-parts-pdf.sh <case>
 #   <case> nested-heading, running-header, appendix-letters, title-block,
-#          cover, cover-terminal, dividers, chapter-contents, slots or
-#          slots-default.
+#          cover, cover-terminal, dividers, chapter-contents, slots,
+#          slots-default, slots-no-rights or slots-empty-centre.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -259,6 +259,14 @@ slots-default)
 		page_line_matches 2 -2 '^[[:space:]]*Lab of Things[[:space:]]+© 2026 Ana Diaz · CC BY 4\.0[[:space:]]*$'
 	expect "slots-default-page-line" "the page number on its own line below the footer" \
 		page_line_matches 2 -1 '^[[:space:]]*2 ?/ ?2[[:space:]]*$'
+	;;
+slots-no-rights)
+	expect "slots-no-rights-footer" "the organisation and the page number on the last line" \
+		page_line_matches 2 -1 '^[[:space:]]*Lab of Things[[:space:]]+2 ?/ ?2[[:space:]]*$'
+	;;
+slots-empty-centre)
+	expect "slots-empty-centre-footer" "the organisation and the page number on the last line, no rights" \
+		page_line_matches 2 -1 '^[[:space:]]*Lab of Things[[:space:]]+2 ?/ ?2[[:space:]]*$'
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"

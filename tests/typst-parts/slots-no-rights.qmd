@@ -1,0 +1,28 @@
+---
+title: No rights
+author:
+  - name: Ana Diaz
+    affiliations:
+      - name: Lab of Things
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With no rights, the page number fills the centre slot of the footer, on the same line as the organisation.
+        check: bash _checks/typst-parts-pdf.sh slots-no-rights
+    atelier-typst:
+      noErrors: true
+---
+
+## First
+
+{{< lipsum 1 >}}
+
+{{< pagebreak >}}
+
+## Second
+
+{{< lipsum 1 >}}

@@ -331,26 +331,32 @@ end
 
 --- Write the header and the footer slots, `atelier-header-shown` and
 --- `atelier-footer-shown` (a slot of the part has content), and
---- `atelier-page-line`: the page number goes on its own line below the
---- footer when no slot names `page`, also when the footer is empty.
+--- `atelier-page-line`. When no slot names `page`, the page number fills the
+--- centre slot of the footer if that slot is empty, also when the whole
+--- footer is empty; else it goes on its own line below the footer.
 --- @param meta table
 --- @param people KitAuthor[]
 --- @param has_logo boolean
 local function publish_furniture(meta, people, has_logo)
   local chosen = furniture.read(meta, typst_defaults(people))
   local resolve = furniture.resolver(meta, 'typst', has_logo and 'atelier-logo' or nil)
+  local page_line = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
   for _, part in ipairs(slots.PARTS) do
     local delivered = {}
     local shown = false
     for _, slot in ipairs(slots.SLOTS) do
       local content = furniture.content(chosen[part][slot], resolve)
+      if page_line and part == 'footer' and slot == 'centre' and #content == 0 then
+        content = furniture.content({ kind = 'field', value = 'page' }, resolve)
+        page_line = false
+      end
       delivered[slot] = pandoc.MetaInlines(content)
       shown = shown or #content > 0
     end
     meta['atelier-' .. part] = pandoc.MetaMap(delivered)
     meta['atelier-' .. part .. '-shown'] = shown
   end
-  meta['atelier-page-line'] = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
+  meta['atelier-page-line'] = page_line
 end
 
 --- Write the document data into `atelier-typst-data`.
