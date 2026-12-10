@@ -15,6 +15,10 @@ _quarto:
         check: bash _checks/typst-parts-pdf.sh slots-no-rights
     atelier-typst:
       noErrors: true
+      ensureTypstFileRegexMatches:
+        - - 'centre: \[#kit-page-number\(\)\]'
+          - 'page-line: false'
+        - []
 ---
 
 ## First
