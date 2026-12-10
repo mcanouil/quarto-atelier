@@ -358,24 +358,29 @@ A page with none of the first three gets no description tag at all, so give ever
 ## Language keys
 
 Atelier writes the text of its chrome from `language` keys.
-Atelier ships this text in English and in French, in `_language.yml` and `_language-fr.yml`.
-Quarto uses the French file when `lang` starts with `fr`, and the English file for all other languages.
+Atelier ships this text in English, French, German, and Spanish, in `_language.yml`, `_language-fr.yml`, `_language-de.yml`, and `_language-es.yml`.
+Quarto uses the file of the language in `lang`, and the English file for any other language.
 
-To change a text, set its key under `language` in `_quarto.yml`, in a `_metadata.yml`, or in the front matter of a page.
+To change a text, set its key under the language code of the site, under `language` in `_quarto.yml`, in a `_metadata.yml`, or in the front matter of a page.
 In the text, `{n}`, `{m}`, `{h}`, `{date}`, `{time}`, and `{site}` are placeholders that Atelier replaces with a value.
 Keep each placeholder in your own text.
 An empty value removes the text.
 
 ```{.yaml filename="_quarto.yml"}
 language:
-  atelier-next: "Next page"
-  atelier-previous: "Previous page"
+  en:
+    atelier-next: "Next page"
+    atelier-previous: "Previous page"
 ```
 
-On a site in French, put your keys under `fr`.
-Quarto applies the French file of Atelier after the keys at the top level of `language`, so the French text replaces them ([quarto-dev/quarto-cli#15349](https://github.com/quarto-dev/quarto-cli/issues/15349)).
-Quarto applies the keys under `fr` last.
-This is also true in a `_metadata.yml`, in the front matter of a page, and in your own language file.
+::: {.callout-important}
+Put each key under the language code that matches `lang`, for example `fr:` or `en:`.
+A key at the top level of `language` applies only to a language that the format does not translate.
+For a language that it translates, the value of the format replaces your key ([quarto-dev/quarto-cli#15349](https://github.com/quarto-dev/quarto-cli/issues/15349)).
+:::
+
+This also holds in a `_metadata.yml`, in the front matter of a page, and in your own language file.
+On a site in French, put your keys under `fr`:
 
 ```{.yaml filename="_quarto.yml"}
 lang: fr
@@ -425,7 +430,7 @@ language:
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
 The authors, the closing, the funding, the CRediT table, the citation, the contents card, the code windows, the workshop blocks, the terminal blocks, the durations, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
-Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, and German, and uses English for another language.
+Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, German, and Spanish, and uses English for another language.
 To change one of these texts, set its key under `language`, as for an `atelier-*` key.
 
 | Key                        | English                                      | French                                                     |
@@ -468,9 +473,9 @@ To change one of these texts, set the Quarto key.
 
 ### Add a language
 
-1. Copy `_language-fr.yml` from `_extensions/mcanouil/atelier/` to the root of your project, for example as `_language-de.yml`.
+1. Copy `_language-fr.yml` from `_extensions/mcanouil/atelier/` to the root of your project, for example as `_language-it.yml`.
 2. Translate each value, and keep the placeholders.
-3. Set `language: _language-de.yml` in `_quarto.yml`.
+3. Set `language: _language-it.yml` in `_quarto.yml`.
 
 The default `date-format` of Atelier has the English words "the" and "of".
 For a site in another language, set your own format, for example `date-format: "dddd D MMMM YYYY"`.
