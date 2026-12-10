@@ -65,13 +65,15 @@ Typst reads the fonts from the `fonts` folder of the extension.
 
 Each page of the PDF has a header and a footer, which Atelier fills from the front matter.
 The header shows the document title on the left and the current chapter on the right.
-The footer shows three items on one line, and the page number below them:
+The footer shows three items on one line:
 
 - On the left, the first affiliation of the first author.
 - In the centre, the `copyright` and the `license`.
 - On the right, the logo.
 
 An item with no value in the front matter leaves its place empty.
+If the centre is empty, the page number goes in the centre.
+If the centre has the `copyright` or the `license`, the page number goes on its own line below the footer.
 The logo comes from `logo` in the front matter, or else from the brand.
 On a dark page, the PDF uses the dark image of the logo.
 
@@ -90,7 +92,8 @@ A slot holds one of these values:
 
 `event` and `session` come from `extensions.atelier.event` and `extensions.atelier.session`.
 `session` shows "Session 2" for `session: { number: 2, total: 7 }`.
-When no slot names `page`, the page number stays on its own line below the footer.
+When no slot names `page`, the page number goes in the `centre` slot of the footer if that slot is empty.
+If the `centre` slot has content, the page number goes on its own line below the footer.
 
 ```yaml
 extensions:

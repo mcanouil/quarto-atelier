@@ -1,0 +1,38 @@
+---
+title: Empty centre
+author:
+  - name: Ana Diaz
+    affiliations:
+      - name: Lab of Things
+copyright: "© 2026 Ana Diaz"
+license: CC BY 4.0
+format:
+  atelier-typst:
+    keep-typ: true
+extensions:
+  atelier:
+    footer:
+      centre: ""
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With the centre slot of the footer set to an empty string, the page number fills it, on the same line as the organisation.
+        check: bash _checks/typst-parts-pdf.sh slots-empty-centre
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - - 'centre: \[#kit-page-number\(\)\]'
+          - 'page-line: false'
+        - []
+---
+
+## First
+
+{{< lipsum 1 >}}
+
+{{< pagebreak >}}
+
+## Second
+
+{{< lipsum 1 >}}

@@ -83,9 +83,9 @@ $workshop-theme.typ()$
 //   paper, fontsize, linestretch, toc, toc-title, toc-depth, numbering, fonts
 //   (base, headings, monospace, each an array or none), labels (authors,
 //   published, modified, doi, keywords, abstract), logo, header and footer
-//   (each a dictionary of left, centre and right content), header-shown and
-//   footer-shown (whether a slot of the part has content), and page-line
-//   (whether the page number goes on its own line below the footer).
+//   (each a dictionary of left, centre and right content), header-shown
+//   (whether a slot of the header has content), and page-line (whether the
+//   page number goes on its own line below the footer).
 // - body: the content of the document.
 #let atelier-document(meta, body) = {
   let fonts = meta.fonts
@@ -129,12 +129,10 @@ $workshop-theme.typ()$
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
   let rights-footer = if rights-line != none { align(center, rights-line) }
   let slots = kit-slots(..meta.footer)
-  let footer = if not meta.page-line {
-    slots
-  } else if meta.footer-shown {
+  let footer = if meta.page-line {
     stack(spacing: 7pt, slots, align(center, kit-page-number()))
   } else {
-    align(center, kit-page-number())
+    slots
   }
   show: kit-page.with(
     paper: meta.paper,
