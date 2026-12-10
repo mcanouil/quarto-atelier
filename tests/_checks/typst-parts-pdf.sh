@@ -260,12 +260,8 @@ slots-default)
 	expect "slots-default-page-line" "the page number on its own line below the footer" \
 		page_line_matches 2 -1 '^[[:space:]]*2 ?/ ?2[[:space:]]*$'
 	;;
-slots-no-rights)
-	expect "slots-no-rights-footer" "the organisation and the page number on the last line" \
-		page_line_matches 2 -1 '^[[:space:]]*Lab of Things[[:space:]]+2 ?/ ?2[[:space:]]*$'
-	;;
-slots-empty-centre)
-	expect "slots-empty-centre-footer" "the organisation and the page number on the last line, no rights" \
+slots-no-rights | slots-empty-centre)
+	expect "$1-footer" "the organisation and the page number on the last line" \
 		page_line_matches 2 -1 '^[[:space:]]*Lab of Things[[:space:]]+2 ?/ ?2[[:space:]]*$'
 	;;
 *)

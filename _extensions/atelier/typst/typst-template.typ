@@ -85,8 +85,7 @@ $workshop-theme.typ()$
 //   published, modified, doi, keywords, abstract), logo, header and footer
 //   (each a dictionary of left, centre and right content), header-shown
 //   (whether a slot of the header has content), and page-line (whether the
-//   page number goes on its own line below the footer; false when a slot
-//   names `page` or when the number fills an empty centre slot of the footer).
+//   page number goes on its own line below the footer).
 // - body: the content of the document.
 #let atelier-document(meta, body) = {
   let fonts = meta.fonts

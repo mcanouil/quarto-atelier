@@ -329,34 +329,38 @@ local function typst_defaults(people)
   }
 end
 
---- Write the header and the footer slots, `atelier-header-shown` (a slot
---- of the header has content), and `atelier-page-line`. When no slot names `page`, the page number fills the
---- centre slot of the footer if that slot is empty, also when the whole
---- footer is empty; else it goes on its own line below the footer.
+--- Write the header and the footer slots, `atelier-header-shown` (a slot of
+--- the header has content), and `atelier-page-line`. When no slot names
+--- `page`, the page number fills the centre slot of the footer if that slot
+--- is empty, also when the whole footer is empty; else it goes on its own
+--- line below the footer.
 --- @param meta table
 --- @param people KitAuthor[]
 --- @param has_logo boolean
 local function publish_furniture(meta, people, has_logo)
   local chosen = furniture.read(meta, typst_defaults(people))
   local resolve = furniture.resolver(meta, 'typst', has_logo and 'atelier-logo' or nil)
-  local page_line = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
+  local resolved = {}
   for _, part in ipairs(slots.PARTS) do
-    local delivered = {}
-    local shown = false
+    resolved[part] = {}
     for _, slot in ipairs(slots.SLOTS) do
-      local content = furniture.content(chosen[part][slot], resolve)
-      if page_line and part == 'footer' and slot == 'centre' and #content == 0 then
-        content = furniture.content({ kind = 'field', value = 'page' }, resolve)
-        page_line = false
-      end
-      delivered[slot] = pandoc.MetaInlines(content)
-      shown = shown or #content > 0
-    end
-    meta['atelier-' .. part] = pandoc.MetaMap(delivered)
-    if part == 'header' then
-      meta['atelier-header-shown'] = shown
+      resolved[part][slot] = furniture.content(chosen[part][slot], resolve)
     end
   end
+  local page_line = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
+  if page_line and #resolved.footer.centre == 0 then
+    resolved.footer.centre = furniture.content({ kind = 'field', value = 'page' }, resolve)
+    page_line = false
+  end
+  for _, part in ipairs(slots.PARTS) do
+    local delivered = {}
+    for _, slot in ipairs(slots.SLOTS) do
+      delivered[slot] = pandoc.MetaInlines(resolved[part][slot])
+    end
+    meta['atelier-' .. part] = pandoc.MetaMap(delivered)
+  end
+  local header = resolved.header
+  meta['atelier-header-shown'] = #header.left + #header.centre + #header.right > 0
   meta['atelier-page-line'] = page_line
 end
 
