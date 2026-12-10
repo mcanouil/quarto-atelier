@@ -1,0 +1,30 @@
+---
+title: Etichette
+lang: it
+abstract: Un breve riassunto.
+keywords: [fiumi, campionamento]
+language:
+  kit-doi: Identificativo
+format:
+  atelier-typst:
+    keep-typ: true
+  atelier-html: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In a language that Quarto translates and the common labels lack, the abstract and keywords labels of the Typst and HTML title blocks are the Quarto labels, and a language value still replaces a common label.
+        warnings: exhaustive
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['"kit-abstract": "Sommario"', '"kit-keywords": "Parole chiave"', '"kit-doi": "Identificativo"']
+        - ['"kit-abstract": "Abstract"', '"kit-keywords": "Keywords"']
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<div class="block-title kit-block-title">Sommario</div>', 'id="kit-meta-keywords">Parole chiave</div>']
+        - ['>Abstract</div>', '>Keywords</div>']
+---
+
+Un paragrafo.

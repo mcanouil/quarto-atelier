@@ -5,7 +5,7 @@
 ### Breaking Changes
 
 - feat: The `quarto` and `terminal` presets now take the colours of the shared preset files, so their page, chrome, accent, code and callout colours change in every format. A project `theme:` file that sets the Atelier preset or chrome Sass variables no longer changes those colours, so set them through brand or the extension options. The `quarto` preset now tints the chrome accent highlights at 12% in both schemes, so they are fainter in dark.
-- feat: The author, CRediT, funding, citation and closing labels now come from the shared `kit-*` language keys, in English, French and German. Rename `atelier-credit-*`, `atelier-funding-*`, `atelier-closing-*`, `atelier-colophon*` and the `atelier-author-*` keys other than `atelier-author-orcid` to their `kit-*` names in your `language` settings.
+- feat: The author, CRediT, funding, citation and closing labels now come from the shared `kit-*` language keys, in English, French, German and Spanish. Rename `atelier-credit-*`, `atelier-funding-*`, `atelier-closing-*`, `atelier-colophon*` and the `atelier-author-*` keys other than `atelier-author-orcid` to their `kit-*` names in your `language` settings.
 - feat: The closing, funding and CRediT sections now have the `kit-closing`, `kit-funding` and `kit-credit` classes in place of their `atelier-*` classes. A deck shows the funding, the CRediT table and the citation each on a slide of its own, before the closing slide.
 - feat: The accessible names of footnote back-links and of the side column toggles now come from the shared `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys. Rename `atelier-footnote-back` in your `language` settings, and set `kit-toc-title` or `kit-navigation-toggle` in place of the Quarto keys `toc-title-website` and `toggle-navigation` for these toggles.
 - feat: The Typst chapter, part and chapter contents labels now come from the shared `kit-chapter`, `kit-part` and `kit-in-this-chapter` language keys. Rename `atelier-chapter`, `atelier-part` and `atelier-in-this-chapter` in your `language` settings, and drop `atelier-author-orcid`, which Atelier no longer reads.
@@ -49,6 +49,7 @@
 - build: Update the embedded revealjs-a11y to 0.4.1, so a vertical stack of slides and its first slide no longer share one landmark name.
 - feat: Set the header and footer slots of a PDF, and the footer slots of a deck, with `extensions.atelier.header` and `footer`. A slot takes text, a field such as `title`, `page`, `speaker`, `event` or `session`, or a list of fields. The new `event` and `session` options also give the kicker of the title slide of a deck.
 - fix: A Typst cell that `typst-render` turns into a figure is no longer wrapped in an empty code window, in HTML and in Typst.
+- feat: Labels are now available in German and Spanish, in addition to English and French.
 
 ## 0.16.2 (2026-12-01)
 
