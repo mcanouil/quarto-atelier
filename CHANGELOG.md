@@ -50,6 +50,7 @@
 - feat: Set the header and footer slots of a PDF, and the footer slots of a deck, with `extensions.atelier.header` and `footer`. A slot takes text, a field such as `title`, `page`, `speaker`, `event` or `session`, or a list of fields. The new `event` and `session` options also give the kicker of the title slide of a deck.
 - fix: A Typst cell that `typst-render` turns into a figure is no longer wrapped in an empty code window, in HTML and in Typst.
 - feat: Labels are now available in German and Spanish, in addition to English and French.
+- feat: When no slot names `page` and the centre slot of the footer is empty, the Typst page number now goes in that slot, on the same line as the rest of the footer, and no longer on a line below it.
 
 ## 0.16.2 (2026-12-01)
 
