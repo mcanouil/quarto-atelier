@@ -1,0 +1,37 @@
+---
+title: Typst figure
+engine: markdown
+format:
+  atelier-html: default
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A labelled typst cell with a caption becomes a figure that no code window wraps, in HTML and in Typst.
+        warnings: exhaustive
+        errors: strict
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['id="fig-shapes"']
+        - ['<div class="code-with-filename">\s*<div id="fig-shapes"']
+    atelier-typst:
+      noErrors: true
+      # Pandoc logs this on a cold typst-render cache, whatever the filter order.
+      printsMessage:
+        level: WARN
+        regex: 'Div at _chunk line 1 column 1 unclosed'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['fig-shapes']
+        - ['#code-window\(filename: "\{typst\}"']
+---
+
+```{typst}
+//| label: fig-shapes
+//| fig-cap: Two shapes.
+//| fig-alt: A circle and a rectangle.
+#circle(radius: 1cm)
+#rect(width: 2cm, height: 1cm)
+```
