@@ -329,9 +329,8 @@ local function typst_defaults(people)
   }
 end
 
---- Write the header and the footer slots, `atelier-header-shown` and
---- `atelier-footer-shown` (a slot of the part has content), and
---- `atelier-page-line`. When no slot names `page`, the page number fills the
+--- Write the header and the footer slots, `atelier-header-shown` (a slot
+--- of the header has content), and `atelier-page-line`. When no slot names `page`, the page number fills the
 --- centre slot of the footer if that slot is empty, also when the whole
 --- footer is empty; else it goes on its own line below the footer.
 --- @param meta table
@@ -354,7 +353,9 @@ local function publish_furniture(meta, people, has_logo)
       shown = shown or #content > 0
     end
     meta['atelier-' .. part] = pandoc.MetaMap(delivered)
-    meta['atelier-' .. part .. '-shown'] = shown
+    if part == 'header' then
+      meta['atelier-header-shown'] = shown
+    end
   end
   meta['atelier-page-line'] = page_line
 end

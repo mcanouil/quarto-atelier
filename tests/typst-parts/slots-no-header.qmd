@@ -18,7 +18,6 @@ _quarto:
       noErrors: true
       ensureTypstFileRegexMatches:
         - - 'header-shown: false'
-          - 'footer-shown: true'
           - 'page-line: false'
         - []
 ---
