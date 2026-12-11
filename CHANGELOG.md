@@ -51,6 +51,7 @@
 - fix: A Typst cell that `typst-render` turns into a figure is no longer wrapped in an empty code window, in HTML and in Typst.
 - feat: Labels are now available in German and Spanish, in addition to English and French.
 - feat: When no slot names `page` and the centre slot of the footer is empty, the Typst page number now goes in that slot, on the same line as the rest of the footer, and no longer on a line below it.
+- fix: Dates on the later pages of a paginated listing, and in its search results, now show their ordinal suffix as a superscript, as on the first page. (#227)
 
 ## 0.16.2 (2026-12-01)
 
