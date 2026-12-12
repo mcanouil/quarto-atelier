@@ -77,6 +77,7 @@ Atelier ships with the extensions below, so you don't install them yourself.
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | Compiles `typst` code blocks and inline expressions to images, so Typst figures and equations work in any format. |
 | [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | Adds lists of floats, chapter numbering, appendix sections and watermarks to a Typst document. |
 | [portable-links](https://github.com/mcanouil/quarto-portable-links) | Turns a relative link to another page into an absolute link built from `website.site-url`, in Typst and slide formats. |
+| [clip](https://github.com/mcanouil/quarto-clip) | Adds the `{{< clip >}}` shortcode, for short, silent and accessible video clips, with a cover image in formats without video. |
 
 Each one lives in `_extensions/atelier/_extensions/mcanouil/<name>/`, and its `_extension.yml` records the release it came from.
 The [reference page](https://m.canouil.dev/quarto-atelier/reference.html) lists their options and the defaults that Atelier changes.
