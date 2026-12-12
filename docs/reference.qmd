@@ -260,6 +260,7 @@ They also draw the dismiss control of the announcement bar so that the keyboard 
 
 Each extension keeps its own defaults, and its repository lists its options.
 Each extension with a filter or a plugin also has an `enabled` option, `true` by default.
+clip has only a shortcode, so it has no `enabled` option.
 To turn one off for a page, set `enabled: false` under the key in the table.
 Atelier changes two defaults.
 gitlink shows only its widget, which appears on HTML pages, and does not change the references in your text in any format.
