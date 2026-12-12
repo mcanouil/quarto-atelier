@@ -18,7 +18,7 @@
 
 ### Other Changes
 
-- feat: Add an `enabled` option to each embedded extension, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
+- feat: Add an `enabled` option to each embedded extension with a filter or a plugin, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - build: Update the bundled typst-extras to 0.4.0, which adds the `math-alt-fallback` option for Typst formulas, and the vendored Lua modules to 2.19.0.
 - feat: Each format now gets the shared `--kit-*` colour tokens, which the Atelier page, text, link, code and chrome colours read. A brand colour that falls under 4.5:1 is lifted to reach it, and the render log names the colour, its background and the new colour.
 - feat: Atelier now checks the options under `extensions.atelier` against its new `_schema.yml` at each render, and warns about an unknown key or a value of the wrong type.
@@ -52,6 +52,7 @@
 - feat: Labels are now available in German and Spanish, in addition to English and French.
 - feat: When no slot names `page` and the centre slot of the footer is empty, the Typst page number now goes in that slot, on the same line as the rest of the footer, and no longer on a line below it.
 - fix: Dates on the later pages of a paginated listing, and in its search results, now show their ordinal suffix as a superscript, as on the first page. (#227)
+- feat: Include the clip extension, so the `{{< clip >}}` shortcode adds a short, silent and accessible video clip, with its cover image in formats without video. (#228)
 
 ## 0.16.2 (2026-12-01)
 

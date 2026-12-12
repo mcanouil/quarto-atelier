@@ -224,9 +224,9 @@ The script `scripts/generate-highlighting.py` writes it from the `.theme` files 
 
 ## Embedded extensions
 
-Atelier contains twenty extensions, so you do not install them yourself.
+Atelier contains twenty-one extensions, so you do not install them yourself.
 The `atelier-html`, `atelier-typst` and `atelier-revealjs` formats run the filters and shortcodes of each extension that supports the format.
-The `iconify` shortcode works in all three formats.
+Each shortcode works in all three formats.
 The last column of the table lists the formats that run each extension.
 Atelier needs Quarto 1.12.1 or later.
 Older releases remove the `extensions` options of the project from a page that sets `extensions` in its front matter.
@@ -254,11 +254,13 @@ They also draw the dismiss control of the announcement bar so that the keyboard 
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | Compiles `typst` code blocks and inline expressions to images, so Typst figures and equations work in any format. | `extensions.typst-render` | All |
 | [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | Adds lists of floats, chapter numbering, appendix sections and watermarks to a Typst document. | `extensions.typst-extras` | Typst |
 | [portable-links](https://github.com/mcanouil/quarto-portable-links) | Turns a relative link to another page into an absolute link built from `website.site-url`, in Typst and slide formats, in a website or book project. | `extensions.portable-links` | Typst, Reveal.js |
+| [clip](https://github.com/mcanouil/quarto-clip) | Adds the `{{{< clip >}}}` shortcode, for short, silent and accessible video clips, with a cover image in formats without video. | `extensions.clip` | All |
 
 : Extensions that Atelier contains. {.striped .hover tbl-colwidths="[20,46,18,16]"}
 
 Each extension keeps its own defaults, and its repository lists its options.
-Each extension also has an `enabled` option, `true` by default.
+Each extension with a filter or a plugin also has an `enabled` option, `true` by default.
+clip has only a shortcode, so it has no `enabled` option.
 To turn one off for a page, set `enabled: false` under the key in the table.
 Atelier changes two defaults.
 gitlink shows only its widget, which appears on HTML pages, and does not change the references in your text in any format.
@@ -317,6 +319,14 @@ The answers of a Reveal.js deck are in the group `answers`, which Atelier declar
 A deck that declares `answers` itself keeps its own declaration.
 The [Veil documentation](https://m.canouil.dev/quarto-veil/) lists all of the options.
 
+Give the `clip` shortcode a video file and a short name for screen readers:
+
+```markdown
+{{{< clip demo.mp4 poster=demo.png aria-label="The search box filters the list as you type." loop >}}}
+```
+
+The [clip documentation](https://m.canouil.dev/quarto-clip/) lists all of the options.
+
 ### Upgrade from separate copies
 
 You can keep your own copy of one of these extensions, for example to build the documentation of that extension from its source.
@@ -324,8 +334,8 @@ When your project has a copy under `_extensions/`, with any owner such as `_exte
 Only your copy runs.
 If the list does not name your copy, the embedded filters run as usual.
 This applies to filters only.
-Quarto loads the shortcodes of every extension under `_extensions/`, named or not, so the shortcode of your copy of iconify always replaces the embedded one.
-Name your copy of iconify in `filters` too.
+Quarto loads the shortcodes of every extension under `_extensions/`, named or not, so the shortcode of your copy always replaces the embedded one.
+iconify also has a filter, so name your copy of iconify in `filters` too.
 If you do not, the embedded filter runs with the shortcode of your copy, and the render warns.
 Keep your options under `extensions:`: both copies read them.
 

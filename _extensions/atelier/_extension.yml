@@ -58,15 +58,16 @@ contributes:
       extensions:
         gitlink:
           enabled: false
-      # Each embedded extension under `_extensions/mcanouil/` runs through a
-      # wrapper in `bundled/`, at the stage that its own manifest sets. A
-      # wrapper does nothing when the project has its own copy of the same
-      # extension under `_extensions/`, with any owner, so a project that names
-      # its copy in `filters` runs that copy only. Quarto always loads the
+      # Each embedded extension under `_extensions/mcanouil/` with a filter runs
+      # through a wrapper in `bundled/`, at the stage that its own manifest
+      # sets. A wrapper does nothing when the project has its own copy of the
+      # same extension under `_extensions/`, with any owner, so a project that
+      # names its copy in `filters` runs that copy only. Quarto always loads the
       # shortcodes of a copy, so they replace the embedded ones; name the copy
       # in `filters` too, or the render warns.
       shortcodes:
         - iconify
+        - clip
       # prism and offset-headings both run in the pre-AST stage, where list
       # order decides which runs first. prism stays before offset-headings, so a
       # format-scoped attribute such as `atelier-html:offset-headings-by` is
