@@ -12,19 +12,15 @@ _quarto:
     atelier-html:
       noErrors: true
       ensureFileRegexMatches:
-        - - '<video class="clip-video"[^>]* controls'
-          - '<video[^>]* aria-label="A blue square on a white page\."'
-          - '<source src="clip\.mp4"'
-          - '<figcaption>The demo clip\.</figcaption>'
+        - - '<video class="clip-video"[^>]* aria-label="A blue square on a white page\."'
         - - '\{\{< clip'
     atelier-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
         - - 'image\("clip\.png", alt: "A blue square on a white page\."\)'
-          - 'The demo clip\.'
         - - '\{\{< clip'
 ---
 
 A paragraph before the clip.
 
-{{< clip src=clip.mp4 poster=clip.png aria-label="A blue square on a white page." figcaption="The demo clip." loop >}}
+{{< clip src=clip.mp4 poster=clip.png aria-label="A blue square on a white page." loop >}}

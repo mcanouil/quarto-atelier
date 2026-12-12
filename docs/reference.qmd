@@ -226,7 +226,7 @@ The script `scripts/generate-highlighting.py` writes it from the `.theme` files 
 
 Atelier contains twenty-one extensions, so you do not install them yourself.
 The `atelier-html`, `atelier-typst` and `atelier-revealjs` formats run the filters and shortcodes of each extension that supports the format.
-The `iconify` and `clip` shortcodes work in all three formats.
+Each shortcode works in all three formats.
 The last column of the table lists the formats that run each extension.
 Atelier needs Quarto 1.12.1 or later.
 Older releases remove the `extensions` options of the project from a page that sets `extensions` in its front matter.
@@ -259,9 +259,8 @@ They also draw the dismiss control of the announcement bar so that the keyboard 
 : Extensions that Atelier contains. {.striped .hover tbl-colwidths="[20,46,18,16]"}
 
 Each extension keeps its own defaults, and its repository lists its options.
-Each extension also has an `enabled` option, `true` by default.
+Each extension with a filter or a plugin also has an `enabled` option, `true` by default.
 To turn one off for a page, set `enabled: false` under the key in the table.
-clip has no `enabled` option: a page without the `clip` shortcode shows no clip.
 Atelier changes two defaults.
 gitlink shows only its widget, which appears on HTML pages, and does not change the references in your text in any format.
 remember does not offer to resume on the home page (`index.qmd`) or the 404 page (`404.qmd`).
@@ -325,10 +324,6 @@ Give the `clip` shortcode a video file and a short name for screen readers:
 {{{< clip demo.mp4 poster=demo.png aria-label="The search box filters the list as you type." loop >}}}
 ```
 
-In HTML, the clip is a video with controls that the keyboard can use.
-It plays by itself only with `autoplay`, and not when the reader asks for reduced motion.
-In Typst and the other formats without video, the clip is its cover image, with the short name as alternative text.
-A clip with no short name gives a warning, and `extensions.clip.strict: true` turns the warnings into errors.
 The [clip documentation](https://m.canouil.dev/quarto-clip/) lists all of the options.
 
 ### Upgrade from separate copies
@@ -338,10 +333,9 @@ When your project has a copy under `_extensions/`, with any owner such as `_exte
 Only your copy runs.
 If the list does not name your copy, the embedded filters run as usual.
 This applies to filters only.
-Quarto loads the shortcodes of every extension under `_extensions/`, named or not, so the shortcode of your copy of iconify always replaces the embedded one.
-Name your copy of iconify in `filters` too.
+Quarto loads the shortcodes of every extension under `_extensions/`, named or not, so the shortcode of your copy always replaces the embedded one.
+iconify also has a filter, so name your copy of iconify in `filters` too.
 If you do not, the embedded filter runs with the shortcode of your copy, and the render warns.
-clip has only a shortcode, so your copy of clip replaces the embedded one, and the render does not warn.
 Keep your options under `extensions:`: both copies read them.
 
 ## Page keys
