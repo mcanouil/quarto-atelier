@@ -4,11 +4,12 @@ format:
   atelier-html: default
   atelier-typst:
     keep-typ: true
+  atelier-revealjs: default
 _quarto:
   tests:
     run:
       extension-test:
-        description: The embedded clip shortcode gives a video in HTML and its cover image, with the short name as alternative text, in Typst.
+        description: The embedded clip shortcode gives a video in HTML and Reveal.js, and its cover image, with the short name as alternative text, in Typst.
     atelier-html:
       noErrors: true
       ensureFileRegexMatches:
@@ -18,6 +19,12 @@ _quarto:
       noErrors: true
       ensureTypstFileRegexMatches:
         - - 'image\("clip\.png", alt: "A blue square on a white page\."\)'
+        - - '\{\{< clip'
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<video class="clip-video"[^>]* aria-label="A blue square on a white page\."'
+          - 'clip\.js'
         - - '\{\{< clip'
 ---
 
