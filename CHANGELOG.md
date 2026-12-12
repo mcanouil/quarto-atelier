@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.17.0 (2026-12-12)
+
 ### Breaking Changes
 
 - feat: The `quarto` and `terminal` presets now take the colours of the shared preset files, so their page, chrome, accent, code and callout colours change in every format. A project `theme:` file that sets the Atelier preset or chrome Sass variables no longer changes those colours, so set them through brand or the extension options. The `quarto` preset now tints the chrome accent highlights at 12% in both schemes, so they are fainter in dark.
