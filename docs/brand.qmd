@@ -210,6 +210,12 @@ defaults:
       atelier-chrome-accent: "#E0A030"
 ```
 
+A colour value in `_brand.yml` is a hex, `rgb()` or named colour, or the name of a brand colour, such as `$dark` or `$brand-orange`.
+A brand colour name takes the colour of that brand colour in each colour scheme.
+Thus, a brand colour with a `light` and a `dark` value gives the chrome a colour for each scheme.
+Atelier cannot read other Sass expressions, such as `darken($primary, 10%)`.
+It warns about them, and the chrome colours in Typst, in Reveal.js and on most HTML surfaces do not use them.
+
 In a project stylesheet, set them in the `defaults` layer, and list the file in `format.atelier-html.theme`:
 
 ```{.scss filename="assets/stylesheets/theme.scss"}

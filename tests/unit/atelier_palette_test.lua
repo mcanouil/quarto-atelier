@@ -99,4 +99,45 @@ cases['atelier-kit-names-are-tokens'] = function()
   end
 end
 
+cases['atelier-chrome-reads-brand-colour-variables'] = function()
+  local schemes = {
+    light = { dark = '#1f4e79', ember = '#fdf8f4' },
+    dark = { dark = '#1c1c1e', ember = '#f2842f' },
+  }
+  local brand = {}
+  for scheme, colours in pairs(schemes) do
+    brand[scheme] = {
+      data = {
+        color = { dark = colours.dark, palette = { ember = colours.ember } },
+        defaults = { bootstrap = { defaults = {
+          ['atelier-chrome-bg'] = '$dark',
+          ['atelier-chrome-fg'] = '$brand-ember',
+          ['atelier-chrome-accent'] = '$brand-ember',
+        } } },
+      },
+      processedData = { color = { dark = colours.dark, ember = colours.ember } },
+    }
+  end
+  local saved, saved_quarto = _G.param, _G.quarto
+  local warnings = {}
+  _G.quarto = { log = { warning = function(message) warnings[#warnings + 1] = message end } }
+  _G.param = function(name)
+    if name == 'brand' then
+      return brand
+    end
+    return nil
+  end
+  local ok, err = pcall(function()
+    for scheme, colours in pairs(schemes) do
+      local tokens = palette.kit(scheme)
+      equal(tokens.chrome, colours.dark, scheme .. ' chrome from $dark')
+      equal(tokens['chrome-fg'], colours.ember, scheme .. ' chrome-fg from $brand-ember')
+      equal(tokens['chrome-accent'], colours.ember, scheme .. ' chrome-accent from $brand-ember')
+    end
+    equal(#warnings, 0, 'no warning for a brand colour variable: ' .. table.concat(warnings, ' | '))
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
 return cases
