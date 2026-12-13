@@ -1,0 +1,7 @@
+project:
+  type: atelier
+
+website:
+  title: Title none
+  site-url: https://example.org/title-none/
+  repo-url: https://github.com/example/title-none
