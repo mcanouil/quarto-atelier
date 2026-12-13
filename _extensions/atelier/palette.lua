@@ -836,6 +836,7 @@ local function preset_kit(preset, scheme, vars)
     overrides[token] = brand_hex(v, name, white)
   end
   overrides['chrome-accent'] = brand_hex(v, 'atelier-chrome-accent', white)
+    or brand_hex(v, 'atelier-chrome-' .. (v.get('atelier-chrome') or 'dark') .. '-accent', white)
   overrides.muted = overrides.muted or brand_hex(v, 'secondary', white)
   for _, hue in ipairs(CALLOUT_HUES) do
     overrides[hue.callout] = brand_hex(v, 'brand-' .. hue.name, white) or overrides[hue.callout]

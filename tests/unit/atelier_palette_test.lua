@@ -144,11 +144,16 @@ cases['atelier-preset-chrome-accent-reads-brand'] = function()
   local saved, saved_quarto = _G.param, _G.quarto
   _G.quarto = { log = { warning = function() end } }
   local ok, err = pcall(function()
-    for _, preset in ipairs({ 'quarto', 'terminal' }) do
+    for _, case in ipairs({
+      { 'quarto', 'atelier-chrome-accent' },
+      { 'terminal', 'atelier-chrome-accent' },
+      { 'quarto', 'atelier-chrome-dark-accent' },
+    }) do
+      local preset, variable = case[1], case[2]
       local mode = {
         data = { color = {}, defaults = { bootstrap = { defaults = {
           ['atelier-preset'] = preset,
-          ['atelier-chrome-accent'] = '#ffee99',
+          [variable] = '#ffee99',
         } } } },
         processedData = { color = {} },
       }
@@ -159,7 +164,7 @@ cases['atelier-preset-chrome-accent-reads-brand'] = function()
         return nil
       end
       for _, scheme in ipairs({ 'light', 'dark' }) do
-        equal(palette.kit(scheme)['chrome-accent'], '#ffee99', preset .. ' ' .. scheme .. ' chrome-accent')
+        equal(palette.kit(scheme)['chrome-accent'], '#ffee99', preset .. ' ' .. scheme .. ' ' .. variable)
       end
     end
   end)
