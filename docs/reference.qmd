@@ -339,6 +339,18 @@ iconify also has a filter, so name your copy of iconify in `filters` too.
 If you do not, the embedded filter runs with the shortcode of your copy, and the render warns.
 Keep your options under `extensions:`: both copies read them.
 
+Your copy runs where your `filters` list puts it, not where Atelier puts the embedded filter.
+A filter with no `at:` stage runs at the `pre-quarto` stage, after the filters that Atelier runs at that stage.
+The embedded typst-render filter must run before Code Window, which puts each `typst` block in a window.
+A copy of typst-render with no stage runs after Code Window, so each Typst block becomes an empty window, and the render warns.
+To keep the order, give your copy an earlier stage:
+
+```yaml
+filters:
+  - at: pre-ast
+    path: typst-render
+```
+
 ## Page keys
 
 | Key                    | Effect                                                                                    |
