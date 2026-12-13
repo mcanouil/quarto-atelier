@@ -184,6 +184,18 @@ The chrome is the navbar, the sidebar, the bars above the page, the table of con
 
 : Values of `$atelier-chrome`. {.striped .hover tbl-colwidths="[16,84]"}
 
+`$atelier-sidebar` sets where the sidebar and the table of contents card take their colours from:
+
+| Value    | Effect                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `chrome` | The default. The sidebar has the colours of the navbar.                                      |
+| `page`   | The sidebar has the colours of the page, and it follows the colour scheme of the page.       |
+
+: Values of `$atelier-sidebar`. {.striped .hover tbl-colwidths="[16,84]"}
+
+Use `page` with `$atelier-chrome: light` or `dark` when only the navbar and the footer keep one tone.
+With `page`, the sidebar logo also follows the colour scheme of the page.
+
 | Variable                                                                    | Effect                                                                |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `$atelier-chrome-light-bg`, `$atelier-chrome-light-fg`, `$atelier-chrome-light-accent` | The light palette, for `$atelier-chrome: light`.                      |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: The new `$atelier-sidebar: page` Sass variable gives the sidebar and the table of contents card the colours of the page, so they follow the colour scheme when `$atelier-chrome` pins the navbar. The sidebar logo then follows the colour scheme too.
+
 ## 0.17.1 (2026-12-13)
 
 - fix: An outline primary button now takes the accent text colour of the page, so it keeps 4.5:1 in dark mode with the `quarto` preset.
