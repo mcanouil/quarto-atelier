@@ -536,13 +536,8 @@ $navbar-hl: $atelier-chrome-accent;
 // hover at full strength instead, which is also what the sidebar does.
 $navbar-hover-color: $atelier-chrome-accent;
 
-@if $atelier-sidebar == page {
-  $sidebar-bg: $atelier-surface !global;
-  $sidebar-fg: $atelier-chrome-page-fg !global;
-} @else {
-  $sidebar-bg: $atelier-chrome-bg !global;
-  $sidebar-fg: $atelier-chrome-fg !global;
-}
+$sidebar-bg: if($atelier-sidebar == page, $atelier-surface, $atelier-chrome-bg);
+$sidebar-fg: if($atelier-sidebar == page, $atelier-chrome-page-fg, $atelier-chrome-fg);
 
 $sidebar-glass-bg: $atelier-overlay-color !default;
 
