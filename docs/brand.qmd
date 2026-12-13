@@ -20,7 +20,7 @@ It calculates the colours of the navbar, the sidebar, the bars, and the cards fr
 | A colour with `light` and `dark` values | Each colour scheme calculates its own chrome from its own value. |
 | `typography` | Quarto applies the fonts to the theme, and Atelier does not change them. The chrome sizes are in `rem`, so they follow the base font size. |
 | `typography.link` | The content links. When it gives no colour, the links take `color.primary`, held to 4.5:1. The links of the chrome keep their own colours. |
-| `logo.small`, `medium`, `large` (with `light`, `dark`, and `alt`) | Quarto chooses the logo of the navbar and of the sidebar. When there is no logo, the site title shows. Both logo images get the `alt` text. When the chrome keeps one tone (`$atelier-chrome`), the logo shows the image of that tone. An HTML document outside a website shows the logo above its title, without JavaScript. A PDF shows it above the title and in the page footer, and a deck on the title slide and in the bottom row. A `logo` in the front matter comes before the brand logo, unless it names a brand logo or is `false`. |
+| `logo.small`, `medium`, `large` (with `light`, `dark`, and `alt`) | Quarto chooses the logo of the navbar and of the sidebar. When there is no logo, the site title shows. Both logo images get the `alt` text. When the chrome keeps one tone (`$atelier-chrome`), the navbar logo shows the image of that tone, and so does the sidebar logo unless `$atelier-sidebar` is `page`. An HTML document outside a website shows the logo above its title, without JavaScript. A PDF shows it above the title and in the page footer, and a deck on the title slide and in the bottom row. A `logo` in the front matter comes before the brand logo, unless it names a brand logo or is `false`. |
 | `meta` | Not used. |
 | `defaults.bootstrap.defaults` | Sets a Bootstrap variable or an `$atelier-*` variable. |
 | `defaults.bootstrap.uses`, `functions`, `mixins`, `rules` | Your own rules. The Atelier selectors are flat, so your rules can override them. |
@@ -183,6 +183,20 @@ The chrome is the navbar, the sidebar, the bars above the page, the table of con
 | `dark` | The chrome uses the dark palette in both colour schemes.                                |
 
 : Values of `$atelier-chrome`. {.striped .hover tbl-colwidths="[16,84]"}
+
+`$atelier-sidebar` sets where the sidebar and the table of contents card take their colours from:
+
+| Value    | Effect                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `chrome` | The default. The sidebar has the colours of the navbar.                                      |
+| `page`   | The sidebar has the colours of the page, and it follows the colour scheme of the page.       |
+
+: Values of `$atelier-sidebar`. {.striped .hover tbl-colwidths="[16,84]"}
+
+Use `page` with `$atelier-chrome: light` or `dark` when only the navbar and the footer keep one tone.
+With `page`, the sidebar logo also follows the colour scheme of the page.
+
+These Sass variables set the colours of the chrome palette:
 
 | Variable                                                                    | Effect                                                                |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
