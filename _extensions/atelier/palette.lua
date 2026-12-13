@@ -748,13 +748,18 @@ local function brand_variables(scheme)
     background = 'body-bg', foreground = 'body-color', primary = 'primary', secondary = 'secondary',
     link = 'link-color',
   }
-  local brand_sass = {}
+  local brand_sass, kept = {}, {}
   for name, value in pairs(colours) do
     if palette[name] ~= nil then
-      brand_sass['brand-' .. name:gsub('[^%w_-]+', '-')] = value
+      local sass_name = 'brand-' .. name:gsub('[^%w_-]+', '-')
+      brand_sass[sass_name] = value
+      kept[sass_name] = value
     end
     if data_colour[name] ~= nil then
       brand_sass[theme_names[name] or name] = value
+      if theme_names[name] ~= nil then
+        kept[theme_names[name]] = value
+      end
     end
   end
   for name, value in pairs(values) do
@@ -763,15 +768,8 @@ local function brand_variables(scheme)
       values[name] = brand_sass[reference]
     end
   end
-  for name, value in pairs(colours) do
-    if palette[name] ~= nil then
-      values['brand-' .. name:gsub('[^%w_-]+', '-')] = value
-    end
-  end
-  for name, sass_name in pairs(theme_names) do
-    if data_colour[name] ~= nil and colours[name] ~= nil then
-      values[sass_name] = colours[name]
-    end
+  for name, value in pairs(kept) do
+    values[name] = value
   end
   local typography = processed and processed.typography or {}
   local typography_colours = { headings = 'headings-color', link = 'link-color' }
@@ -837,6 +835,7 @@ local function preset_kit(preset, scheme, vars)
   for token, name in pairs(M.PRESET_VARIABLES) do
     overrides[token] = brand_hex(v, name, white)
   end
+  overrides['chrome-accent'] = brand_hex(v, 'atelier-chrome-accent', white)
   overrides.muted = overrides.muted or brand_hex(v, 'secondary', white)
   for _, hue in ipairs(CALLOUT_HUES) do
     overrides[hue.callout] = brand_hex(v, 'brand-' .. hue.name, white) or overrides[hue.callout]
