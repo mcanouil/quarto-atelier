@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- feat: The new `$atelier-sidebar: page` Sass variable gives the sidebar and the table of contents card the colours of the page, so they follow the colour scheme when `$atelier-chrome` pins the navbar. The sidebar logo then follows the colour scheme too.
+- fix: On a site with a navbar, the sidebar logo link now has an accessible name when the logo comes from the brand. It takes the same label as the navbar logo link. (#233)
+- feat: The new `$atelier-sidebar: page` Sass variable gives the sidebar and the table of contents card the colours of the page, so they follow the colour scheme when `$atelier-chrome` pins the navbar. The sidebar logo then follows the colour scheme too. (#232)
 
 ## 0.17.1 (2026-12-13)
 

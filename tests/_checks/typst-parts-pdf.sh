@@ -66,7 +66,7 @@ page_line_matches() {
 # Succeed when the header of a page ends with a text.
 # $1 page number. $2 text.
 header_ends_with() {
-	page_lines "$1" | head -n 1 | grep -qE -- "[[:space:]]$2[[:space:]]*\$"
+	grep -qE -- "[[:space:]]$2[[:space:]]*\$" <<<"$(page_lines "$1" | head -n 1)"
 }
 
 # Succeed when no page header names a text.
@@ -74,7 +74,7 @@ header_ends_with() {
 no_header_names() {
 	local page
 	for ((page = 2; page <= pages; page++)); do
-		if page_lines "${page}" | head -n 1 | grep -qF -- "$1"; then
+		if grep -qF -- "$1" <<<"$(page_lines "${page}" | head -n 1)"; then
 			return 1
 		fi
 	done
@@ -83,7 +83,7 @@ no_header_names() {
 # Succeed when the text of the whole PDF has a line that matches a pattern.
 # $1 extended regular expression.
 pdf_has() {
-	printf '%s' "${text}" | grep -qE -- "$1"
+	grep -qE -- "$1" <<<"${text}"
 }
 
 # Succeed when the PDF text has no line that matches a pattern.
@@ -97,7 +97,7 @@ pdf_lacks() {
 nested_contents_span() {
 	local page
 	page="$(first_page_with_line 'In this chapter')"
-	[ -n "${page}" ] && page_lines "${page}" | grep -qF 'Second section'
+	[ -n "${page}" ] && grep -qF 'Second section' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the page where Beta starts below the top shows Alpha, and the
@@ -137,19 +137,19 @@ keyword_chips() {
 
 # Succeed when page 1 holds the title and the rights, and no page number.
 cover_page() {
-	page_lines 1 | grep -qF 'Cover page' &&
-		page_lines 1 | grep -qF 'Copyright 2026 Atelier' &&
-		! page_lines 1 | grep -qE '[0-9]+/[0-9]+'
+	grep -qF 'Cover page' <<<"$(page_lines 1)" &&
+		grep -qF 'Copyright 2026 Atelier' <<<"$(page_lines 1)" &&
+		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines 1)"
 }
 
 # Succeed when the cover title has the terminal prompt and cursor.
 cover_terminal() {
-	page_lines 1 | grep -qE '\$ +Terminal cover *█'
+	grep -qE '\$ +Terminal cover *█' <<<"$(page_lines 1)"
 }
 
 # Succeed when page 2 holds the abstract.
 cover_abstract() {
-	page_lines 2 | grep -qF 'The abstract after the cover.'
+	grep -qF 'The abstract after the cover.' <<<"$(page_lines 2)"
 }
 
 # Succeed when the part title is on a page of its own, with its kicker and the
@@ -158,7 +158,7 @@ part_page() {
 	local page
 	page="$(first_page_with_line 'Part one')"
 	[ -n "${page}" ] && [ "$(page_lines "${page}" | wc -l)" -le 3 ] &&
-		! page_lines "${page}" | grep -qE '[0-9]+/[0-9]+'
+		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the divider of Methods shows the chapter label and the rights.
@@ -166,15 +166,15 @@ divider_label() {
 	local page
 	page="$(first_page_with_line 'Methods')"
 	[ -n "${page}" ] &&
-		page_lines "${page}" | grep -qE '^[[:space:]]*CHAPTER 1[[:space:]]*$' &&
-		page_lines "${page}" | grep -qF 'Copyright 2026 Atelier'
+		grep -qE '^[[:space:]]*CHAPTER 1[[:space:]]*$' <<<"$(page_lines "${page}")" &&
+		grep -qF 'Copyright 2026 Atelier' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the chapter contents list one level under the chapter.
 contents_depth() {
 	local page
 	page="$(first_page_with 'In this chapter')"
-	[ -n "${page}" ] && page_lines "${page}" | grep -qF '1.1 Design' && ! page_lines "${page}" | grep -qF 'Detail'
+	[ -n "${page}" ] && grep -qF '1.1 Design' <<<"$(page_lines "${page}")" && ! grep -qF 'Detail' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when one chapter only has a contents page.
@@ -185,8 +185,8 @@ one_contents_page() {
 # Succeed when the last page is the closing page: no header and no page
 # number.
 closing_page() {
-	page_lines "${pages}" | grep -qF 'COLOPHON' &&
-		! page_lines "${pages}" | grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+'
+	grep -qF 'COLOPHON' <<<"$(page_lines "${pages}")" &&
+		! grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+' <<<"$(page_lines "${pages}")"
 }
 
 # Succeed when a chapter heading is the first line of the body of its page.
