@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.17.1 (2026-12-13)
+
 - fix: An outline primary button now takes the accent text colour of the page, so it keeps 4.5:1 in dark mode with the `quarto` preset.
 - fix: A website page with `title-block-style: none` now has one title block header, where Quarto used to add a second one with the same id.
 - fix: A page rule such as `header#title-block-header { display: none; }` hides the title block again on a page with no side columns.
