@@ -172,4 +172,27 @@ cases['atelier-preset-chrome-accent-reads-brand'] = function()
   assert(ok, err)
 end
 
+cases['atelier-unknown-brand-colour-name-warns'] = function()
+  local saved, saved_quarto = _G.param, _G.quarto
+  local warnings = {}
+  _G.quarto = { log = { warning = function(message) warnings[#warnings + 1] = message end } }
+  local mode = {
+    data = { color = {}, defaults = { bootstrap = { defaults = { ['atelier-chrome-bg'] = '$nowhere' } } } },
+    processedData = { color = {} },
+  }
+  _G.param = function(name)
+    if name == 'brand' then
+      return { light = mode, dark = mode }
+    end
+    return nil
+  end
+  local ok, err = pcall(function()
+    palette.kit('light')
+    local text = table.concat(warnings, ' | ')
+    helpers.contains(text, 'no brand colour named "nowhere"', 'warning names the missing brand colour')
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
 return cases

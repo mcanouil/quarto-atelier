@@ -422,6 +422,14 @@ local CALLOUT_HUES = {
   { name = 'red', callout = 'important', default = '#dc3545' },
 }
 
+--- Answer the name of the Sass variable that a value names alone, as `dark`
+--- for `$dark`, or nil for any other value.
+--- @param value any
+--- @return string|nil
+local function colour_reference(value)
+  return type(value) == 'string' and value:match('^%s*%$([%w_-]+)%s*$') or nil
+end
+
 --- The brand values that `colour()` has warned about, so that each warns once.
 --- @type table<string, boolean>
 local warned = {}
@@ -458,12 +466,22 @@ local function variables(initial)
       local key = name .. '=' .. tostring(value)
       if not warned[key] then
         warned[key] = true
-        ctx.warn(
-          'the brand value of "' .. name .. '" is not a colour that Atelier can read outside Sass: "' ..
-          tostring(value) .. '". The colour tokens ignore it, and these tokens set the chrome, page and ' ..
-          'link colours in every format. Use a hex, rgb() or named colour, or a brand colour such as ' ..
-          '$primary, $dark or $brand-<name>.'
-        )
+        local reference = colour_reference(value)
+        if reference then
+          ctx.warn(
+            'the brand value of "' .. name .. '" is "' .. value .. '", but the brand has no brand colour named "' ..
+            reference .. '" in this scheme. The colour tokens ignore it, and these tokens set the chrome, page ' ..
+            'and link colours in every format. Add "' .. reference .. '" under `color` in the brand, or use a ' ..
+            'hex, rgb() or named colour.'
+          )
+        else
+          ctx.warn(
+            'the brand value of "' .. name .. '" is not a colour that Atelier can read outside Sass: "' ..
+            tostring(value) .. '". The colour tokens ignore it, and these tokens set the chrome, page and ' ..
+            'link colours in every format. Use a hex, rgb() or named colour, or a brand colour such as ' ..
+            '$primary, $dark or $brand-<name>.'
+          )
+        end
       end
       values[name] = nil
       return nil
@@ -763,7 +781,7 @@ local function brand_variables(scheme)
     end
   end
   for name, value in pairs(values) do
-    local reference = type(value) == 'string' and value:match('^%s*%$([%w_-]+)%s*$')
+    local reference = colour_reference(value)
     if reference and brand_sass[reference] ~= nil then
       values[name] = brand_sass[reference]
     end
