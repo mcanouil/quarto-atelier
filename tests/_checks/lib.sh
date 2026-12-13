@@ -170,6 +170,10 @@ find_browser() {
 # findings that _axe-baseline.json accepts. The scan reads the baseline and
 # writes its artefacts to _axe-checks at the root of the tests project, which
 # ignores itself. On failure, the report goes to the TAP output as comments.
+# quarto call axe writes no report when the scan stops before the end, for
+# example when Chrome does not start, and its --quiet flag hides the error line
+# that gives the cause. So the output goes to a log file, and the end of that
+# log goes to the TAP output when there is no report.
 axe_clean() {
 	local report status=0
 	if ! quarto call axe --help >/dev/null 2>&1; then
@@ -178,9 +182,14 @@ axe_clean() {
 	fi
 	report="$(mktemp -d)"
 	quarto call axe "$(dirname "${output}")" --pages "$(basename "${output}")" --settle 500 \
-		--fail-on minor --quiet --report "${report}/report.md" || status=$?
-	if [ "${status}" -ne 0 ] && [ -f "${report}/report.md" ]; then
-		sed 's/^/# /' "${report}/report.md" | head -n 40
+		--fail-on minor --report "${report}/report.md" >"${report}/scan.log" 2>&1 || status=$?
+	if [ "${status}" -ne 0 ]; then
+		if [ -f "${report}/report.md" ]; then
+			sed 's/^/# /' "${report}/report.md" | head -n 40
+		else
+			printf '# quarto call axe exited %s and wrote no report:\n' "${status}"
+			tail -n 20 "${report}/scan.log" | sed -e $'s/\033\\[[0-9;]*m//g' -e 's/^/# /'
+		fi
 	fi
 	rm -rf "${report}"
 	return "${status}"
