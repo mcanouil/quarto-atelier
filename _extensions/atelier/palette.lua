@@ -468,11 +468,15 @@ local function variables(initial)
         warned[key] = true
         local reference = colour_reference(value)
         if reference then
+          local palette_name = reference:match('^brand%-(.+)$')
+          local kind = palette_name and 'palette colour' or 'brand colour'
+          local section = palette_name and '`color.palette`' or '`color`'
           ctx.warn(
-            'the brand value of "' .. name .. '" is "' .. value .. '", but the brand has no brand colour named "' ..
-            reference .. '" in this scheme. The colour tokens ignore it, and these tokens set the chrome, page ' ..
-            'and link colours in every format. Add "' .. reference .. '" under `color` in the brand, or use a ' ..
-            'hex, rgb() or named colour.'
+            'the brand value of "' .. name .. '" is "' .. value .. '", but the brand has no ' .. kind ..
+            ' named "' .. (palette_name or reference) .. '" in this scheme. The colour tokens ignore it, and ' ..
+            'these tokens set the chrome, page and link colours in every format. Add "' ..
+            (palette_name or reference) .. '" under ' .. section .. ' in the brand, or use a hex, rgb() or ' ..
+            'named colour.'
           )
         else
           ctx.warn(
