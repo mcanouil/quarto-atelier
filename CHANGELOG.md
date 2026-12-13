@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- fix: An outline primary button now takes the accent text colour of the page, so it keeps 4.5:1 in dark mode with the `quarto` preset.
+- fix: A website page with `title-block-style: none` now has one title block header, where Quarto used to add a second one with the same id.
+- fix: A page rule such as `header#title-block-header { display: none; }` hides the title block again on a page with no side columns.
+- fix: A brand chrome colour given as a brand colour name, such as `$dark`, `$light` or `$brand-orange`, now sets the chrome in each colour scheme, where Atelier used to warn and ignore it.
+- fix: A brand `atelier-chrome-accent`, and with the `default` preset a pinned `atelier-chrome` palette, now also sets the chrome accent of a deck, as it does for the HTML navbar.
+
 ## 0.17.0 (2026-12-12)
 
 ### Breaking Changes

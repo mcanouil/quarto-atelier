@@ -1,0 +1,22 @@
+---
+title: Home with a hero
+title-block-style: none
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A website page with title-block-style none has one title block header, which keeps the title, and the hero keeps its heading.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<header id="title-block-header" class="quarto-title-block">\s*<h1 class="title[^"]*">Home with a hero</h1>', '<section id="home-with-a-hero" class="level1 hero">\s*<h1>Home with a hero</h1>']
+        - ['id="title-block-header"[\s\S]*id="title-block-header"']
+---
+
+::: {.hero}
+# Home with a hero
+
+Hero text.
+:::
+
+A paragraph.

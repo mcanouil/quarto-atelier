@@ -99,4 +99,126 @@ cases['atelier-kit-names-are-tokens'] = function()
   end
 end
 
+cases['atelier-chrome-reads-brand-colour-variables'] = function()
+  local schemes = {
+    light = { dark = '#1f4e79', ember = '#fdf8f4' },
+    dark = { dark = '#1c1c1e', ember = '#f2842f' },
+  }
+  local brand = {}
+  for scheme, colours in pairs(schemes) do
+    brand[scheme] = {
+      data = {
+        color = { dark = colours.dark, palette = { ember = colours.ember } },
+        defaults = { bootstrap = { defaults = {
+          ['atelier-chrome-bg'] = '$dark',
+          ['atelier-chrome-fg'] = '$brand-ember',
+          ['atelier-chrome-accent'] = '$brand-ember',
+        } } },
+      },
+      processedData = { color = { dark = colours.dark, ember = colours.ember } },
+    }
+  end
+  local saved, saved_quarto = _G.param, _G.quarto
+  local warnings = {}
+  _G.quarto = { log = { warning = function(message) warnings[#warnings + 1] = message end } }
+  _G.param = function(name)
+    if name == 'brand' then
+      return brand
+    end
+    return nil
+  end
+  local ok, err = pcall(function()
+    for scheme, colours in pairs(schemes) do
+      local tokens = palette.kit(scheme)
+      equal(tokens.chrome, colours.dark, scheme .. ' chrome from $dark')
+      equal(tokens['chrome-fg'], colours.ember, scheme .. ' chrome-fg from $brand-ember')
+      equal(tokens['chrome-accent'], colours.ember, scheme .. ' chrome-accent from $brand-ember')
+    end
+    equal(#warnings, 0, 'no warning for a brand colour variable: ' .. table.concat(warnings, ' | '))
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
+cases['atelier-preset-chrome-accent-reads-brand'] = function()
+  local saved, saved_quarto = _G.param, _G.quarto
+  _G.quarto = { log = { warning = function() end } }
+  local ok, err = pcall(function()
+    for _, case in ipairs({
+      { 'quarto', 'atelier-chrome-accent' },
+      { 'terminal', 'atelier-chrome-accent' },
+      { 'quarto', 'atelier-chrome-dark-accent' },
+    }) do
+      local preset, variable = case[1], case[2]
+      local mode = {
+        data = { color = {}, defaults = { bootstrap = { defaults = {
+          ['atelier-preset'] = preset,
+          [variable] = '#ffee99',
+        } } } },
+        processedData = { color = {} },
+      }
+      _G.param = function(name)
+        if name == 'brand' then
+          return { light = mode, dark = mode }
+        end
+        return nil
+      end
+      for _, scheme in ipairs({ 'light', 'dark' }) do
+        equal(palette.kit(scheme)['chrome-accent'], '#ffee99', preset .. ' ' .. scheme .. ' ' .. variable)
+      end
+    end
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
+cases['atelier-unknown-brand-colour-name-warns'] = function()
+  local saved, saved_quarto = _G.param, _G.quarto
+  local warnings = {}
+  _G.quarto = { log = { warning = function(message) warnings[#warnings + 1] = message end } }
+  local mode = {
+    data = { color = {}, defaults = { bootstrap = { defaults = {
+      ['atelier-chrome-bg'] = '$nowhere',
+      ['atelier-chrome-fg'] = '$brand-elsewhere',
+    } } } },
+    processedData = { color = {} },
+  }
+  _G.param = function(name)
+    if name == 'brand' then
+      return { light = mode, dark = mode }
+    end
+    return nil
+  end
+  local ok, err = pcall(function()
+    palette.kit('light')
+    local text = table.concat(warnings, ' | ')
+    helpers.contains(text, 'no brand colour named "nowhere"', 'warning names the missing brand colour')
+    helpers.contains(text, 'no palette colour named "elsewhere"', 'warning names the missing palette colour')
+    helpers.contains(text, 'under `color.palette`', 'warning points at the palette')
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
+cases['atelier-default-pinned-chrome-accent-reaches-decks'] = function()
+  local saved, saved_quarto = _G.param, _G.quarto
+  _G.quarto = { log = { warning = function() end } }
+  local defaults = { ['atelier-chrome'] = 'dark', ['atelier-chrome-dark-accent'] = '#ffee99' }
+  local mode = { data = { color = {}, defaults = { bootstrap = { defaults = defaults } } }, processedData = { color = {} } }
+  _G.param = function(name)
+    if name == 'brand' then
+      return { light = mode, dark = mode }
+    end
+    return nil
+  end
+  local ok, err = pcall(function()
+    for _, scheme in ipairs({ 'light', 'dark' }) do
+      local t = palette.resolve({ scheme = scheme, variables = defaults })
+      equal(palette.kit(scheme)['chrome-accent'], palette.hex(t['navbar-accent'], t.bg), scheme .. ' pinned chrome accent')
+    end
+  end)
+  _G.param, _G.quarto = saved, saved_quarto
+  assert(ok, err)
+end
+
 return cases
