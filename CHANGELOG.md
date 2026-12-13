@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: On a site with a navbar, the sidebar logo link now has an accessible name when the logo comes from the brand. It takes the same label as the navbar logo link. (#233)
+
 ## 0.17.1 (2026-12-13)
 
 - fix: An outline primary button now takes the accent text colour of the page, so it keeps 4.5:1 in dark mode with the `quarto` preset.
