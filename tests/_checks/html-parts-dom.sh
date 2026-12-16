@@ -43,8 +43,8 @@ code-window)
 		grep -qE 'id="cb1-2" class="[^"]*kit-line-highlight' "${dom}"
 	;;
 a11y-document)
-	expect "table-scroll-wide" "the wide table in a scroll box in the Tab order, a group named after its number" \
-		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="1" tabindex="0" role="group" aria-label="Table 1">'
+	expect "table-scroll-wide" "the wide table in a scroll box in the Tab order, a group with a name that has no number" \
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="1" tabindex="0" role="group" aria-label="Scrollable table">'
 	expect "table-scroll-narrow" "the narrow table in a plain box, out of the Tab order" \
 		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="2">'
 	expect "table-scroll-links" "the wide table with links in a box out of the Tab order, as its links scroll it" \
