@@ -482,7 +482,7 @@ To change one of these texts, set its key under `language`, as for an `atelier-*
 | `kit-code-window`          | `Code`                                       | `Code`                                                     |
 | `kit-footnote-back`        | `Back to note {n} in the text`               | `Retour à la note {n} dans le texte`                       |
 | `kit-toc-title`            | `On this page`                               | `Sur cette page`                                           |
-| `kit-table-scroll`         | `Table {n}`                                  | `Tableau {n}`                                              |
+| `kit-table-scroll`         | `Scrollable table`                           | `Tableau défilant`                                         |
 | `kit-navigation-toggle`    | `Toggle navigation`                          | `Afficher ou masquer la navigation`                        |
 | `kit-task-done`            | `Done`                                       | `Fait`                                                     |
 | `kit-task-open`            | `Not done`                                   | `À faire`                                                  |

@@ -14,7 +14,7 @@ _quarto:
       ensureFileRegexMatches:
         - - '<script id="kit-labels" type="application/json">\{'
           - '"kit-footnote-back":"Back to note \{n\} in the text"'
-          - '"kit-table-scroll":"Table \{n\}"'
+          - '"kit-table-scroll":"Scrollable table"'
           - '<script id="kit-a11y-document" type="text/javascript">'
         - []
 ---
