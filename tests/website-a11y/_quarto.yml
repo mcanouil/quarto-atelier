@@ -3,6 +3,8 @@ project:
 
 website:
   title: Document script
+  site-url: https://example.org/a11y/
+  repo-url: https://github.com/example/a11y
   back-to-top-navigation: true
 
 format: atelier-html
