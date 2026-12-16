@@ -22,6 +22,6 @@ _quarto:
 
 ## Wide table with links
 
-| Site | Investigator | Registry | Protocol | Ethics committee | Laboratory | Pharmacy | Monitor |
-|------|--------------|----------|----------|------------------|------------|----------|---------|
-| Lille | [Ana Author](https://example.org/ana) | [Registry entry](https://example.org/registry) | [Protocol version 3](https://example.org/protocol) | [Committee decision](https://example.org/ethics) | [Central laboratory](https://example.org/lab) | [Pharmacy manual](https://example.org/pharmacy) | [Monitoring plan](https://example.org/monitor) |
+| Study | Population | Intervention | Comparator | Primary outcome | Secondary outcome | Follow-up | Result |
+|-------|------------|--------------|------------|-----------------|-------------------|-----------|--------|
+| [A cohort study of adults with type 2 diabetes](https://example.org/study) | Adults aged forty to seventy-five years | Daily metformin at the highest tolerated dose | Placebo tablets of the same size and colour | Change in glycated haemoglobin at week twenty-four | Change in body weight and in fasting plasma glucose | Twenty-four weeks with visits every four weeks | A small and stable fall in glycated haemoglobin |
