@@ -6,7 +6,8 @@ set -euo pipefail
 # run, and check the DOM that they leave.
 # The browser comes from find_browser in lib.sh.
 #
-# Usage: html-parts-dom.sh <case>, where <case> is toc-card or code-window.
+# Usage: html-parts-dom.sh <case>, where <case> is toc-card, code-window or
+# a11y-document.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -40,6 +41,23 @@ code-window)
 		lacks "${dom}" 'class="kit-code-language">default<'
 	expect "code-window-line-highlight" "line 2 marked as highlighted" \
 		grep -qE 'id="cb1-2" class="[^"]*kit-line-highlight' "${dom}"
+	;;
+a11y-document)
+	expect "table-scroll-wide" "the wide table in a scroll box in the Tab order, a group named after its number" \
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="1" tabindex="0" role="group" aria-label="Table 1">'
+	expect "table-scroll-narrow" "the narrow table in a plain box, out of the Tab order" \
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="2">'
+	expect "table-scroll-links" "the wide table with links in a box out of the Tab order, as its links scroll it" \
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="3">'
+	# Quarto 1.12 writes back-to-top as a link, which the script patches;
+	# Quarto 1.13 writes a button, which it leaves alone.
+	if grep -qE '<a [^>]*id="quarto-back-to-top"' "${dom}"; then
+		expect "back-to-top-patched" "the back-to-top link in the Tab order" \
+			grep -qE '<a [^>]*id="quarto-back-to-top"[^>]*tabindex="0"[^>]*data-kit-focusable=""' "${dom}"
+	else
+		expect "back-to-top-button-alone" "the back-to-top button left alone" \
+			grep -qE '<button type="button" id="quarto-back-to-top"( style="[^"]*")?>' "${dom}"
+	fi
 	;;
 *)
 	printf 'Bail out! unknown case "%s"\n' "$1"

@@ -421,7 +421,6 @@ language:
 | `atelier-announcement-notice`    | `Notice`                             | `Avis`                                      |
 | `atelier-announcement-region`    | `Announcement`                       | `Annonce`                                   |
 | `atelier-toc-updated`            | `Updated {date}`                     | `Mis à jour le {date}`                      |
-| `atelier-table-scroll`           | `Scrollable table`                   | `Tableau défilant`                          |
 | `atelier-reading-bar`            | `Reading navigation`                 | `Navigation de lecture`                     |
 | `atelier-reading-progress`       | `Reading progress`                   | `Progression de la lecture`                 |
 | `atelier-reading-position`       | `Page {n} of {m}`                    | `Page {n} sur {m}`                          |
@@ -483,6 +482,7 @@ To change one of these texts, set its key under `language`, as for an `atelier-*
 | `kit-code-window`          | `Code`                                       | `Code`                                                     |
 | `kit-footnote-back`        | `Back to note {n} in the text`               | `Retour à la note {n} dans le texte`                       |
 | `kit-toc-title`            | `On this page`                               | `Sur cette page`                                           |
+| `kit-table-scroll`         | `Table {n}`                                  | `Tableau {n}`                                              |
 | `kit-navigation-toggle`    | `Toggle navigation`                          | `Afficher ou masquer la navigation`                        |
 | `kit-task-done`            | `Done`                                       | `Fait`                                                     |
 | `kit-task-open`            | `Not done`                                   | `À faire`                                                  |

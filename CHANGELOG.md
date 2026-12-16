@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- fix: Leave the back-to-top button of Quarto 1.13 alone, as it has its own keyboard handling. The Quarto 1.12 link still gets a tab stop. (#236)
+- fix: Give a wide table in a Bootstrap `table-responsive` box the tab stop and name of a scroll box, and name every scrolling table box after its number when the table has no caption. The `kit-table-scroll` language key, with a `{n}` placeholder, replaces `atelier-table-scroll`. (#236)
+
 ## 0.18.0 (2026-12-13)
 
 - fix: On a site with a navbar, the sidebar logo link now has an accessible name when the logo comes from the brand. It takes the same label as the navbar logo link. (#233)
