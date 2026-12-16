@@ -44,11 +44,11 @@ code-window)
 	;;
 a11y-document)
 	expect "table-scroll-wide" "the wide table in a scroll box in the Tab order, a group named after its number" \
-		grep -qE '<div class="kit-table-scroll" data-kit-table-index="1" tabindex="0" role="group" aria-label="Table 1">' "${dom}"
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="1" tabindex="0" role="group" aria-label="Table 1">'
 	expect "table-scroll-narrow" "the narrow table in a plain box, out of the Tab order" \
-		grep -qE '<div class="kit-table-scroll" data-kit-table-index="2">' "${dom}"
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="2">'
 	expect "table-scroll-links" "the wide table with links in a box out of the Tab order, as its links scroll it" \
-		grep -qE '<div class="kit-table-scroll" data-kit-table-index="3">' "${dom}"
+		has "${dom}" '<div class="kit-table-scroll" data-kit-table-index="3">'
 	# Quarto 1.12 writes back-to-top as a link, which the script patches;
 	# Quarto 1.13 writes a button, which it leaves alone.
 	if grep -qE '<a [^>]*id="quarto-back-to-top"' "${dom}"; then

@@ -41,27 +41,23 @@ cases['labels-files-same-keys'] = function()
   end
 end
 
-cases['labels-files-same-placeholders'] = function()
-  local english = read('_language.yml')
+local function check_placeholders(dir, where)
+  local english = assert(common_labels.read(dir .. '_language.yml'), 'cannot open ' .. where .. '_language.yml')
   for _, lang in ipairs(LANGUAGES) do
     local name = '_language-' .. lang .. '.yml'
-    local other = read(name)
+    local other = assert(common_labels.read(dir .. name), 'cannot open ' .. where .. name)
     for key, value in pairs(english) do
-      helpers.equal(placeholders(other[key] or ''), placeholders(value), 'placeholders of ' .. key .. ' in ' .. name)
+      helpers.equal(placeholders(other[key] or ''), placeholders(value), 'placeholders of ' .. key .. ' in ' .. where .. name)
     end
   end
 end
 
+cases['labels-files-same-placeholders'] = function()
+  check_placeholders(EXTENSION_DIR, '')
+end
+
 cases['labels-common-files-same-placeholders'] = function()
-  local dir = helpers.loader.common_dir() .. 'labels/'
-  local english = assert(common_labels.read(dir .. '_language.yml'), 'cannot open common _language.yml')
-  for _, lang in ipairs(LANGUAGES) do
-    local name = '_language-' .. lang .. '.yml'
-    local other = assert(common_labels.read(dir .. name), 'cannot open common ' .. name)
-    for key, value in pairs(english) do
-      helpers.equal(placeholders(other[key] or ''), placeholders(value), 'placeholders of ' .. key .. ' in common ' .. name)
-    end
-  end
+  check_placeholders(helpers.loader.common_dir() .. 'labels/', 'common ')
 end
 
 return cases
