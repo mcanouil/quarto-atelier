@@ -362,7 +362,7 @@
 		}
 
 		// A link with role="button" does not react to Space as a button does.
-		// The back-to-top and dropdown toggle blocks below rely on this handler.
+		// The dropdown toggle block below relies on this handler.
 		const pressOnSpace = (element) => {
 			element.addEventListener("keydown", (event) => {
 				if (event.key !== " ") return;
@@ -370,29 +370,6 @@
 				element.click();
 			});
 		};
-
-		// Back to top: Quarto writes an <a> with no href and no tabindex, so the
-		// keyboard cannot reach it. Put it in the Tab order, and after it scrolls
-		// the page, start the next Tab from the top of the page. The theme keeps
-		// it visible while it has focus.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
-		// Remove when: the minimum Quarto version includes the fix.
-		// Not SCSS: tabindex and focus are DOM changes, which CSS cannot make.
-		const backToTop = document.getElementById("quarto-back-to-top");
-		if (backToTop && !backToTop.hasAttribute("href") && !backToTop.hasAttribute("tabindex")) {
-			backToTop.setAttribute("tabindex", "0");
-			backToTop.dataset.atelierFocusable = "";
-			backToTop.addEventListener("keydown", (event) => {
-				if (event.key === "Enter") backToTop.click();
-			});
-			pressOnSpace(backToTop);
-			backToTop.addEventListener("click", () => {
-				if (document.activeElement !== backToTop) return;
-				document.body.setAttribute("tabindex", "-1");
-				document.body.focus({ preventScroll: true });
-				document.body.removeAttribute("tabindex");
-			});
-		}
 
 		// Navbar menus: Quarto gives each dropdown toggle role="link", but the
 		// control opens a menu and goes to no page. Use the button role, as

@@ -1,0 +1,27 @@
+---
+title: Document script
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: On a website page, the document script puts each table in a scroll box, named and in the Tab order only while it scrolls and its table has no links, and puts the Quarto 1.12 back-to-top link in the Tab order.
+        check: bash _checks/html-parts-dom.sh a11y-document
+---
+
+## Wide table
+
+| Study | Population | Intervention | Comparator | Primary outcome | Secondary outcome | Follow-up | Result |
+|-------|------------|--------------|------------|-----------------|-------------------|-----------|--------|
+| A cohort study of adults with type 2 diabetes | Adults aged forty to seventy-five years | Daily metformin at the highest tolerated dose | Placebo tablets of the same size and colour | Change in glycated haemoglobin at week twenty-four | Change in body weight and in fasting plasma glucose | Twenty-four weeks with visits every four weeks | A small and stable fall in glycated haemoglobin |
+
+## Narrow table
+
+| Arm | N |
+|-----|---|
+| A   | 1 |
+
+## Wide table with links
+
+| Site | Investigator | Registry | Protocol | Ethics committee | Laboratory | Pharmacy | Monitor |
+|------|--------------|----------|----------|------------------|------------|----------|---------|
+| Lille | [Ana Author](https://example.org/ana) | [Registry entry](https://example.org/registry) | [Protocol version 3](https://example.org/protocol) | [Committee decision](https://example.org/ethics) | [Central laboratory](https://example.org/lab) | [Pharmacy manual](https://example.org/pharmacy) | [Monitoring plan](https://example.org/monitor) |

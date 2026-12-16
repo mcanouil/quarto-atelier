@@ -1,0 +1,8 @@
+project:
+  type: atelier
+
+website:
+  title: Document script
+  back-to-top-navigation: true
+
+format: atelier-html

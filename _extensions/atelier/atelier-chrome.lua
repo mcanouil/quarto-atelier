@@ -30,7 +30,6 @@ local LABELS = {
   'announcement-notice',
   'announcement-region',
   'toc-updated',
-  'table-scroll',
   'previous',
   'next',
   'site-banner',

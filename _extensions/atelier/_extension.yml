@@ -215,7 +215,6 @@ contributes:
         - file: html/scripts/course.html
         - file: html/scripts/announcement.html
         - file: html/scripts/listings.html
-        - file: html/scripts/table-scroll.html
     typst:
       # The Typst template relies on the shift that Quarto applies to the
       # headings, so the offset-headings warning about that shift has no use.
