@@ -71,7 +71,7 @@ local function motif_html()
 end
 
 --- Answer the logo row above the title. It holds the logo of a standalone
---- document, and `html/scripts/a11y-fixes.html` moves the floating colour
+--- document, and `common/html/a11y-document.html` moves the floating colour
 --- scheme toggle into it. A website carries its logo in the navbar or the
 --- sidebar, so its row starts empty.
 --- @param meta pandoc.Meta
@@ -85,7 +85,7 @@ local function tools_html(meta)
         .. '</div>'
     end
   end
-  return '<div class="atelier-title-tools">' .. images .. '</div>'
+  return '<div class="kit-title-tools">' .. images .. '</div>'
 end
 
 --- Answer the author display, with each photo as a file next to the page,

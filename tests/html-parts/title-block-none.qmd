@@ -12,7 +12,7 @@ _quarto:
       noErrors: true
       ensureFileRegexMatches:
         - ['<header id="title-block-header" class="quarto-title-block">', '<h1 class="title[^"]*">Page with no title block</h1>', '<p class="subtitle[^"]*">A subtitle</p>', 'A paragraph\.']
-        - ['<header[^>]*kit-title-block', 'class="kit-title-rule', 'class="kit-title-motif', 'class="atelier-title-tools']
+        - ['<header[^>]*kit-title-block', 'class="kit-title-rule', 'class="kit-title-motif', 'class="kit-title-tools']
 ---
 
 A paragraph.

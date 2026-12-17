@@ -4,6 +4,8 @@
 
 - fix: Leave the back-to-top button of Quarto 1.13 alone, as it has its own keyboard handling. The Quarto 1.12 link still gets a tab stop. (#236)
 - fix: Give a wide table in a Bootstrap `table-responsive` box the tab stop and name of a scroll box, and name a scrolling table box with no caption "Scrollable table", with no number that could repeat a Quarto table number. The `kit-table-scroll` language key replaces `atelier-table-scroll`. (#236)
+- fix: Keep focus on a search result that you take from the search overlay, so the next Tab goes on from the result. Focus goes back to the search button only when you close the overlay.
+- refactor: The row above the title, with the logo and the colour scheme toggle, now has the `kit-title-tools` class in place of `atelier-title-tools`. Update any site CSS that targets the old class. (#238)
 
 ## 0.18.0 (2026-12-13)
 

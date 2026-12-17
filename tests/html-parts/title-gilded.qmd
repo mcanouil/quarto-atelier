@@ -21,7 +21,7 @@ _quarto:
         description: The title block shows the kicker, the gilded rule by default, the corner motif, the authors under their label, and the published, modified and DOI groups with ARIA names.
     atelier-html:
       ensureFileRegexMatches:
-        - ['class="quarto-title-block kit-title-block', '<p class="kit-kicker">Report</p>', 'class="kit-title-rule kit-title-rule-gilded" aria-hidden="true"', '<div class="kit-title-motif" aria-hidden="true">', 'data-motif="steps"', 'aria-labelledby="kit-meta-authors"', 'id="kit-meta-authors">Author</div>', 'class="kit-author-name"', 'class="kit-orcid"', 'role="group" aria-labelledby="kit-meta-published"', 'role="group" aria-labelledby="kit-meta-modified"', 'role="group" aria-labelledby="kit-meta-doi"', 'href="https://doi.org/10.5555/12345678"', '<li class="kit-keyword">alpha</li>', '<div class="atelier-title-tools"></div>']
+        - ['class="quarto-title-block kit-title-block', '<p class="kit-kicker">Report</p>', 'class="kit-title-rule kit-title-rule-gilded" aria-hidden="true"', '<div class="kit-title-motif" aria-hidden="true">', 'data-motif="steps"', 'aria-labelledby="kit-meta-authors"', 'id="kit-meta-authors">Author</div>', 'class="kit-author-name"', 'class="kit-orcid"', 'role="group" aria-labelledby="kit-meta-published"', 'role="group" aria-labelledby="kit-meta-modified"', 'role="group" aria-labelledby="kit-meta-doi"', 'href="https://doi.org/10.5555/12345678"', '<li class="kit-keyword">alpha</li>', '<div class="kit-title-tools"></div>']
         - ['atelier-meta-', 'class="atelier-authors"']
 ---
 
