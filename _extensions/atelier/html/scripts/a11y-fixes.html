@@ -83,37 +83,21 @@
 			searchObserver.observe(host, { childList: true, subtree: true });
 		});
 
-		// The page title-block is also a <header>, which is a duplicate banner
-		// alongside the site navbar; demote it and label the site banner.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14375
-		// Remove when: the minimum Quarto version includes the fix.
-		// Not SCSS: ARIA roles and labels are attributes, which CSS cannot set.
+		// The site banner gets a name, so that a screen reader lists it with one.
+		// Remove when: never.
+		// Not SCSS: the accessible name is an attribute, which CSS cannot set.
 		const siteHeader = document.getElementById("quarto-header");
 		if (siteHeader && labels["site-banner"] && !siteHeader.getAttribute("aria-label")) {
 			siteHeader.setAttribute("aria-label", labels["site-banner"]);
 		}
-		const titleHeader = document.querySelector("header#title-block-header, header.quarto-title-block");
-		if (titleHeader) {
-			titleHeader.setAttribute("role", "presentation");
-		}
 
-		// Listing category sidebar: Quarto emits <h5>Categories</h5> after the page
-		// <h1>, breaking heading order. Re-tag to <h2> so the outline stays monotonic.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14384
-		// Remove when: the minimum Quarto version includes the fix.
-		// Not SCSS: changing the heading level is a change of tag name, which CSS cannot make.
-		document.querySelectorAll("h5.quarto-listing-category-title").forEach((h5) => {
-			const h2 = document.createElement("h2");
-			for (const attr of h5.attributes) h2.setAttribute(attr.name, attr.value);
-			h2.innerHTML = h5.innerHTML;
-			h5.replaceWith(h2);
-		});
-
-		// Wrap orphan listing landmarks so the region rule passes; skip nodes already
-		// inside a landmark, and the mobile sidebar-toggle clones (non-unique).
+		// A category list or a title meta strip outside every landmark becomes a
+		// named landmark, so the region rule passes. `common/html/a11y-document.html`
+		// already wraps a category list that follows its title, so this skips it,
+		// and it skips the copies in the sidebar toggle, which are not unique.
 		// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/14377
 		// Remove when: Quarto puts the listing landmarks inside a landmark.
-		// Not SCSS: adding a wrapper element and a role is a DOM change, which CSS cannot make.
+		// Not SCSS: a role is an attribute, which CSS cannot set.
 		const insideLandmark = (el) =>
 			el &&
 			el.closest(
@@ -126,17 +110,6 @@
 			if (label && !el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
 		};
 
-		document.querySelectorAll(".quarto-listing-category-title").forEach((title) => {
-			const next = title.nextElementSibling;
-			if (next && next.classList.contains("quarto-listing-category") && !insideLandmark(title.parentElement)) {
-				const wrap = document.createElement("div");
-				wrap.setAttribute("role", "complementary");
-				if (labels["listing-filters"]) wrap.setAttribute("aria-label", labels["listing-filters"]);
-				title.parentNode.insertBefore(wrap, title);
-				wrap.appendChild(title);
-				wrap.appendChild(next);
-			}
-		});
 		document.querySelectorAll(".quarto-listing-category").forEach((el) => {
 			if (inToggleClone(el)) return;
 			labelOnce(el, "complementary", labels["listing-filters"]);
