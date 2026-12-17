@@ -8,6 +8,7 @@
 - refactor: The row above the title, with the logo and the colour scheme toggle, now has the `kit-title-tools` class in place of `atelier-title-tools`. Update any site CSS that targets the old class. (#238)
 - fix: `$atelier-sidebar: page` no longer makes Dart Sass print a deprecation warning for the `if()` function.
 - fix: The focus ring of a breadcrumb link in the phone bar is no longer cut at its top and bottom edges when the bar shows the version pill.
+- fix: On a wide screen, the title text and the code tools button of a page with a table of contents end with the body column, so the table of contents card no longer covers them.
 
 ## 0.18.0 (2026-12-13)
 
