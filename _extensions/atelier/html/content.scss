@@ -164,8 +164,6 @@ html .callout > .callout-header a {
   }
 }
 
-$_atelier-orcid-cap-centre-nudge: -0.04em;
-
 // Authors of the title block, from `authors.html` of `common/lua/authors.lua`:
 // a grid of cards, each with the photo, the name, the ORCID badge, the email,
 // the affiliations and the note.
@@ -220,6 +218,8 @@ $_atelier-orcid-cap-centre-nudge: -0.04em;
     padding: 0;
     list-style: none;
   }
+
+  $_atelier-orcid-cap-centre-nudge: -0.04em;
 
   .kit-orcid {
     display: inline-grid;
