@@ -7,6 +7,7 @@
 - fix: Keep focus on a search result that you take from the search overlay, so the next Tab goes on from the result. Focus goes back to the search button only when you close the overlay.
 - refactor: The row above the title, with the logo and the colour scheme toggle, now has the `kit-title-tools` class in place of `atelier-title-tools`. Update any site CSS that targets the old class. (#238)
 - fix: `$atelier-sidebar: page` no longer makes Dart Sass print a deprecation warning for the `if()` function.
+- fix: The focus ring of a breadcrumb link in the phone bar is no longer cut at its top and bottom edges when the bar shows the version pill.
 
 ## 0.18.0 (2026-12-13)
 
