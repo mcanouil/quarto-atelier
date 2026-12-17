@@ -219,13 +219,15 @@ html .callout > .callout-header a {
     list-style: none;
   }
 
+  $_atelier-orcid-cap-centre-nudge: -0.04em;
+
   .kit-orcid {
     display: inline-grid;
     place-items: center;
     width: 24px;
     height: 24px;
     border-radius: var(--bs-border-radius-sm);
-    translate: 0 -0.04em;
+    translate: 0 $_atelier-orcid-cap-centre-nudge;
 
     &:hover {
       background: var(--atelier-surface-strong);
