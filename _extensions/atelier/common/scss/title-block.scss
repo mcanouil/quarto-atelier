@@ -56,13 +56,13 @@ body {
   }
 }
 
-// From the lg breakpoint, the table of contents sits in the margin column
-// beside the title block, so title text that runs to the screen edge, and the
-// code tools button at the end of the title row, go under it. The text ends
-// with the body there, and the motif is in the margin column, so the text
-// needs no float to keep clear of it.
-@include media-breakpoint-up(lg) {
-  body:has(#quarto-margin-sidebar #TOC) #title-block-header.kit-title-block > .kit-title-text {
+// From the md breakpoint, the table of contents card sits in the margin
+// column beside the title block. In a `main` page grid, the title text runs to
+// the screen edge, so its end and the code tools button go under the card.
+// There the text ends with the body, and the motif is in the margin column,
+// so the text needs no float to keep clear of it.
+@include media-breakpoint-up(md) {
+  body:has(#quarto-margin-sidebar #TOC) main.page-columns > #title-block-header.kit-title-block > .kit-title-text {
     grid-column: body-content-start / body-content-end;
     padding-inline-end: 0;
 
