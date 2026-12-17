@@ -8,6 +8,7 @@
 - refactor: The row above the title, with the logo and the colour scheme toggle, now has the `kit-title-tools` class in place of `atelier-title-tools`. Update any site CSS that targets the old class. (#238)
 - fix: The focus ring of a breadcrumb link in the phone bar is no longer cut at its top and bottom edges when the bar shows the version pill.
 - fix: On a wide screen, the title text and the code tools button of a page with a table of contents end with the body column, so the table of contents card no longer covers them.
+- fix: A click on the listing category title shows every item again, as in Quarto. The title keeps its tag and reads as a level 2 heading, the category list landmark takes the name of its title, and listing item titles read as the level after the page title on every page of a paged listing.
 
 ## 0.18.0 (2026-12-13)
 
