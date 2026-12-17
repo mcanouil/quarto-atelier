@@ -6,6 +6,7 @@
 - fix: Give a wide table in a Bootstrap `table-responsive` box the tab stop and name of a scroll box, and name a scrolling table box with no caption "Scrollable table", with no number that could repeat a Quarto table number. The `kit-table-scroll` language key replaces `atelier-table-scroll`. (#236)
 - fix: Keep focus on a search result that you take from the search overlay, so the next Tab goes on from the result. Focus goes back to the search button only when you close the overlay.
 - refactor: The row above the title, with the logo and the colour scheme toggle, now has the `kit-title-tools` class in place of `atelier-title-tools`. Update any site CSS that targets the old class. (#238)
+- fix: `$atelier-sidebar: page` no longer makes Dart Sass print a deprecation warning for the `if()` function.
 
 ## 0.18.0 (2026-12-13)
 
