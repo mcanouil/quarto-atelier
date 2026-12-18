@@ -364,6 +364,16 @@ test_sectioned_site() {
 	check "$([[ -f "${repo}/docs/get-started.qmd" && -f "${repo}/docs/guides/index.qmd" ]] && grep -q 'href: get-started.qmd' "${repo}/docs/_quarto.yml" && grep -q 'href: guides/index.qmd' "${repo}/docs/_quarto.yml" && grep -q 'atelier-preset: quarto' "${repo}/docs/_brand.yml" && ! grep -rq '%%[a-z_]*%%' "${repo}/docs" --include='*.qmd' --include='*.yml' && echo yes || echo no)" "a sectioned site gets its pages, its navbar entries and no placeholder"
 }
 
+test_sidebar_starts_collapsed() {
+	local repo shape
+	for shape in flat sectioned; do
+		repo="${WORK}/collapsed-${shape}"
+		mkdir -p "${repo}"
+		"${SCAFFOLD}" -p "${repo}" --profile generic --kind software --shape "${shape}" --repo owner/name -d Test >/dev/null 2>&1 || true
+		check "$(grep -q '^    collapse-level: 1$' "${repo}/docs/_quarto.yml" && ! grep -q 'collapse-level: [^1]' "${repo}/docs/_quarto.yml" && echo yes || echo no)" "a ${shape} site collapses the sidebar sections at the top level"
+	done
+}
+
 test_missing_description_warning() {
 	local repo="${WORK}/no-description" output
 	mkdir -p "${repo}"
@@ -396,6 +406,7 @@ test_keep_placeholders_leaves_the_owner_open
 test_card_wording_and_chrome
 test_extension_site_lists_the_icons
 test_sectioned_site
+test_sidebar_starts_collapsed
 test_missing_description_warning
 
 printf '\n%d passed, %d failed\n' "${passed}" "${failed}"

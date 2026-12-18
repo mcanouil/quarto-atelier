@@ -38,7 +38,7 @@ sidebar:
   search: true
   pinned: true
   align: center
-  collapse-level: 2
+  collapse-level: 1
   tools:
     - href: "#gitlink-widget"
       text: "GitHub"
@@ -83,7 +83,7 @@ navbar:
 sidebar:
   style: docked
   search: false
-  collapse-level: 2
+  collapse-level: 1
 ```
 
 There is no `search` block: atelier's own default puts the search in the navbar as an overlay, so `sidebar.search` is `false`.

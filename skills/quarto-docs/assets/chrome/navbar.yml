@@ -76,7 +76,7 @@ website:
     # and `foreground` are left out.
     style: docked
     search: false
-    collapse-level: 2
+    collapse-level: 1
     # Plain labels, no icons: Quarto expands no shortcode in a sidebar item's
     # text, and the raw web component leaks out of the sidebar into the
     # breadcrumbs, which reuse the same string.

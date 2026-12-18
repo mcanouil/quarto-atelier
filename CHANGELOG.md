@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`).
+
 ## 0.19.0 (2026-12-18)
 
 - fix: Leave the back-to-top button of Quarto 1.13 alone, as it has its own keyboard handling. The Quarto 1.12 link still gets a tab stop. (#236)
