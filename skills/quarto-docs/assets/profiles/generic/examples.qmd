@@ -1,0 +1,26 @@
+---
+title: "Examples"
+subtitle: "AGENT GUIDELINES: one line saying what these examples cover."
+description: "AGENT GUIDELINES: one sentence naming what this page shows, distinct from the other pages."
+---
+
+<!--
+AGENT GUIDELINES
+
+Show the project working, rather than describing it again. One section per task
+a reader actually has, each with the source alongside its result.
+
+Where the site can produce the result itself, produce it: a computation that
+Quarto can run belongs in an executable cell, so the page cannot drift from
+what the code does. Where it cannot, paste the real output of a real run rather
+than an idealised one, and say which version produced it.
+
+Realistic content, not lorem ipsum: the reader is deciding whether this is the
+tool for their problem, and made-up data hides whether it is.
+-->
+
+AGENT GUIDELINES: say where the configuration on this page comes from, so a reader can reproduce it.
+
+## AGENT GUIDELINES: one section per task
+
+AGENT GUIDELINES: the source, then the result.

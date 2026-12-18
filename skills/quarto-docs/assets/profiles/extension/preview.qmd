@@ -1,0 +1,33 @@
+---
+title: "AGENT GUIDELINES: the title of the rendered document."
+subtitle: "AGENT GUIDELINES: one line, or drop this key."
+format:
+  "%%name%%-%%formats%%": default
+---
+
+<!--
+AGENT GUIDELINES
+
+The format key is quoted in the template and unquoted once scaffolded, as
+`<name>-<format>: default`. The quotes are there so this file parses while the
+placeholders are still in it: the skill keeps the website's dependencies beside
+it, and updating those makes Quarto read every input file in this directory.
+The extension scaffolder strips them along with the placeholders.
+
+Format extensions only. This page is rendered by the extension it documents, so
+the site carries one real document produced by the format: preview.pdf for a
+Typst or PDF format, preview.html for an HTML one. `examples.qmd` links it, and
+that link replaces the rendered example the README used to point at.
+
+Write the smallest document that shows the format doing its job, with realistic
+content rather than lorem ipsum: the reader is deciding whether the output looks
+like something they would send.
+
+The front matter above carries whatever keys the format reads, so this page also
+serves as a worked example of the configuration `reference.qmd` lists.
+
+Delete this file for a shortcode, filter, metadata, brand, or revealjs-plugin
+extension: there is no format to render.
+-->
+
+AGENT GUIDELINES: the body of the document.

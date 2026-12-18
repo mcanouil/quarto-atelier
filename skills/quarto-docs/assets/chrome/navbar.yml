@@ -1,0 +1,143 @@
+project:
+  type: atelier
+  # Generates changelog.qmd from CHANGELOG.md, _atelier-version.yml and, in an
+  # extension repository, _variables.yml from the extension manifest, and
+  # removes all of them afterwards.
+  # Quarto starts a script with no known extension as a program, and Windows
+  # cannot start a .sh file as a program. The bash prefix makes Quarto start
+  # bash on every platform. On Windows, bash is Git Bash. The scripts live in
+  # _scripts/, whose leading underscore keeps Quarto from treating it as
+  # content.
+  pre-render: bash ./_scripts/pre-render.sh
+  post-render: bash ./_scripts/post-render.sh
+
+website:
+  title: "%%title%%"
+  description: "%%description%%"
+  site-url: &site-url %%site_url%%
+  repo-url: https://github.com/%%github_org%%/%%repo%%
+  # The Quarto project root is `docs/`, so without this every edit and issue
+  # link points at a path one level up from the page it was built for.
+  repo-subdir: docs
+  # The card is declared inside `open-graph` and `twitter-card`, not as
+  # `website.image`. Quarto harvests the first image on the page when nothing
+  # inside these blocks names one, and that harvest beats `website.image`: a
+  # page whose first inline image is a data URI then serves that data URI as
+  # `og:image`. Declaring it here is what wins.
+  # The path is project-relative, which Quarto turns into
+  # `<site-url>/assets/social/og-image.png` and measures to fill the image width
+  # and height tags. An absolute URL would emit neither: Quarto returns no size
+  # for one, then writes that over whatever the configuration set.
+  # %%card_source%%
+  # AGENT GUIDELINES: when a card was copied to assets/social/og-image.png,
+  # `image-alt` asks you to describe it. Replace it with what the card shows, in
+  # both blocks. When GitHub's card is fetched, the text is already accurate.
+  # Delete this comment either way.
+  open-graph:
+    image: assets/social/og-image.png
+    image-alt: "%%card_alt%%"
+  twitter-card:
+    image: assets/social/og-image.png
+    image-alt: "%%card_alt%%"
+  page-navigation: true
+  # No `search` block: atelier already puts the search in the navbar, as an
+  # overlay opened from a button. The sidebar below therefore carries no search
+  # field of its own, so the site offers one way in rather than two.
+  #
+  # Every section has an entry in the navbar, and the docked sidebar lists
+  # every page, with the guides grouped under their own heading. The navbar is
+  # how a reader moves between sections; the sidebar is how they move inside one.
+  navbar:
+    pinned: true
+    # Labels are plain text. An iconify shortcode does expand here, unlike in a
+    # sidebar item, but a navbar that mixes glyph-and-word items with bare words
+    # reads as an accident; glyphs belong in the footer and on the tools.
+    left:
+      - href: index.qmd
+        text: "Home"
+      - href: get-started.qmd
+        text: "Get started"
+      - href: guides/index.qmd
+        text: "Guides"
+      - href: reference.qmd
+        text: "Reference"
+      - href: examples.qmd
+        text: "Examples"
+      - href: changelog.qmd
+        text: "Changelog"
+    # The gitlink widget replaces this item wholesale, so the `text` and `icon`
+    # here are only what a reader sees if the filter never runs.
+    right:
+      - href: "#gitlink-widget"
+        text: "GitHub"
+        icon: github
+  sidebar:
+    # Atelier repaints a docked sidebar from the chrome palette, so `background`
+    # and `foreground` are left out.
+    style: docked
+    search: false
+    collapse-level: 2
+    # Plain labels, no icons: Quarto expands no shortcode in a sidebar item's
+    # text, and the raw web component leaks out of the sidebar into the
+    # breadcrumbs, which reuse the same string.
+    contents:
+      - href: index.qmd
+        text: "Home"
+      - href: get-started.qmd
+        text: "Get started"
+      - section: "Guides"
+        contents:
+          - href: guides/index.qmd
+            text: "Overview"
+      - href: reference.qmd
+        text: "Reference"
+      - href: examples.qmd
+        text: "Examples"
+      - text: "---"
+      - href: changelog.qmd
+        text: "Changelog"
+  page-footer:
+    left: |
+      Powered by [{{< iconify simple-icons:quarto aria-hidden='true' >}} Quarto](https://quarto.org).
+    center: |
+      &copy; []{#current-year} [%%author%%](%%author_url%%). [{{< iconify octicon:heart-fill-16 aria-hidden='true' >}} Sponsor](https://github.com/sponsors/%%github_org%%?o=esb).
+    right: |
+      Licence: [MIT](https://github.com/%%github_org%%/%%repo%%?tab=MIT-1-ov-file#readme).
+
+extensions:
+  # Quarto keeps the `website` block out of the metadata it hands to Lua
+  # filters, so the social-metadata filter cannot read `website.site-url` to
+  # build `og:url` and the canonical link. The anchor above republishes the same
+  # scalar here, without a second copy of the string.
+  atelier:
+    site-url: *site-url
+    # No `theme-color`: the filter falls back to the brand background of each
+    # mode, which is the colour the page is actually painted with.
+  gitlink:
+    # Widget only: the platform and repository come from `website.repo-url`, and
+    # in-text reference rewriting stays off so prose is left alone.
+    enabled: false
+    widget:
+      enabled: true
+      extra-links:
+        - text: "Ideas"
+          href: "/discussions/categories/ideas"
+          icon: discussion
+        - text: "Q&A"
+          href: "/discussions/categories/q-a"
+          icon: question
+      # Quoted, like every other placeholder here: a bare %% starts a YAML
+      # directive, and this file is parsed as it stands when the extensions
+      # under _extensions/ are updated in place.
+      sponsor: "%%github_org%%"
+      # The widget sits in the navbar beside Quarto's search button and
+      # colour-scheme toggle, so those two take its bordered pill as well;
+      # left at the default they would sit next to it as plain glyphs.
+      style-navbar-tools: true
+  code-window:
+    style: "macos"
+    # Atelier frames every code block in a window and shows its language once in
+    # the title bar; a block's `filename=` names the window. Set
+    # `auto-filename: false` here to frame only the blocks that have a filename.
+  # AGENT GUIDELINES: add the configuration of whatever this site documents
+  # here, when the pages need it, so the site demonstrates what it describes.

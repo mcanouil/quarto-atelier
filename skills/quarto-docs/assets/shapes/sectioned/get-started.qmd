@@ -1,0 +1,24 @@
+---
+title: "Get started"
+subtitle: "AGENT GUIDELINES: one line saying what a reader can do after this page."
+description: "AGENT GUIDELINES: one sentence naming what this page covers, distinct from the other pages."
+---
+
+<!--
+AGENT GUIDELINES
+
+This page takes a new reader from nothing to a first working result.
+Give the install step, the smallest example that runs, and where to go next.
+Write each command so it can be copied and run as it stands.
+Link to the guides and the reference rather than repeating them.
+-->
+
+AGENT GUIDELINES: say what the reader needs before they start, then give the steps in order.
+
+## AGENT GUIDELINES: install
+
+AGENT GUIDELINES: the command, and the version it was checked with.
+
+## AGENT GUIDELINES: a first example
+
+AGENT GUIDELINES: the smallest source that works, then its result.
