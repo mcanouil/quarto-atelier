@@ -17,6 +17,7 @@ website:
         href: reference.qmd
   sidebar:
     style: docked
+    collapse-level: 1
     contents:
       - index.qmd
       - get-started.qmd
