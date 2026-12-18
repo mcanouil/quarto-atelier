@@ -80,6 +80,8 @@ shots:
     kind: html
     target: "page"
     scheme: dark
+    steps:
+      - wait: 4500
   - name: formats-typst-compact
     source: samples/report-compact.typ
     kind: typst
@@ -341,6 +343,8 @@ shots:
     kind: revealjs
     target: "#/0"
     scheme: dark
+    steps:
+      - wait: 4500
   - name: preset-terminal-section-dark
     source: samples/preset-terminal-slides.html
     kind: revealjs
