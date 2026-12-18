@@ -1,0 +1,12 @@
+{
+  "name": "atelier",
+  "owner": { "name": "Mickaël Canouil" },
+  "description": "Skills for the atelier Quarto project type.",
+  "plugins": [
+    {
+      "name": "atelier",
+      "source": "./",
+      "description": "Build the documentation website of a GitHub repository on the atelier project type: scaffold docs/, chrome, changelog, social card and Pages deployment."
+    }
+  ]
+}

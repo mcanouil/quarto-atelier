@@ -1,0 +1,57 @@
+---
+title: "Reference"
+subtitle: "AGENT GUIDELINES: one line naming what this page is the reference for."
+description: "AGENT GUIDELINES: one sentence naming what this page covers, distinct from the other pages."
+---
+
+<!--
+AGENT GUIDELINES
+
+This page is the complete reference: every option, function, command, or
+endpoint the project exposes, with its type, its default, and what it does.
+Write it from the source, not from memory, and name the file each section was
+read out of so the next person can check it.
+
+Structure, keeping only the sections that apply:
+
+- Configuration: the file or block that configures it, then one table per
+  top-level key.
+- API: one section per public function or class, with its arguments.
+- Command line: one section per command, with its options.
+
+Then, where they apply:
+
+- Validation: what is rejected, what is dropped, and what is warned about.
+- Limitations: what it does not do, and known issues.
+
+Every table gets a caption and `{.striped .hover}`, and `tbl-colwidths` whenever
+the columns hold different amounts of text: left to itself Quarto gives a
+one-word `Type` column the same share as a column of full sentences.
+
+Use Quarto callout divs for warnings and cautions, not bare bold text and not
+GitHub's `> [!WARNING]` syntax, which Quarto renders as a plain blockquote:
+
+::: {.callout-caution}
+The caution text.
+:::
+-->
+
+## Configuration
+
+AGENT GUIDELINES: the configuration, with a realistic example rather than `option1: value1`.
+
+### Options
+
+| Option | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `option` | string | No | | AGENT GUIDELINES: one row per option, read from the source. |
+
+: %%title%% options. {.striped .hover tbl-colwidths="[15,13,10,10,52]"}
+
+## Validation
+
+AGENT GUIDELINES: what is rejected or dropped, and how it is reported. Remove this section if nothing is validated.
+
+## Limitations
+
+AGENT GUIDELINES: what this does not do, and any known issue. Remove this section if there are none.

@@ -18,3 +18,6 @@ scripts
 
 # The test runner, test cases and check hooks.
 tests
+
+# The Claude Code plugin: skills for building a site, not part of a project.
+skills

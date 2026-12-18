@@ -1,0 +1,58 @@
+name: Skill
+
+# The quarto-docs skill has its own shell scripts and a suite that runs offline,
+# so it is checked apart from the extension tests, which render documents. A
+# pull request runs it unless it is still a draft.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "skills/**"
+      - ".claude-plugin/**"
+      - "_extensions/atelier/_extension.yml"
+      - ".github/workflows/skill.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout the shashin plugin
+        uses: actions/checkout@v7
+        with:
+          repository: mcanouil/shashin
+          ref: 0.4.0
+          path: .shashin
+          persist-credentials: false
+
+      - name: Install shfmt
+        uses: mfinelli/setup-shfmt@v4
+
+      - name: Run shellcheck
+        run: shellcheck skills/quarto-docs/scripts/*.sh skills/quarto-docs/tests/run.sh
+
+      - name: Run shfmt
+        run: |
+          shfmt --diff -i 2 skills/quarto-docs/scripts/*.sh
+          shfmt --diff skills/quarto-docs/tests/run.sh
+
+      - name: Configure git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run the suite
+        env:
+          SHASHIN_PLUGIN_ROOT: ${{ github.workspace }}/.shashin
+        run: skills/quarto-docs/tests/run.sh

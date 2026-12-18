@@ -85,6 +85,19 @@ The [reference page](https://m.canouil.dev/quarto-atelier/reference.html) lists 
 If your project has its own copy of one of them under `_extensions/`, and names it in its `filters` list, the embedded filters of that extension do not run, and only your copy runs.
 A copy that the list does not name leaves the embedded filters on.
 
+## Claude Code plugin
+
+The repository is also a Claude Code plugin.
+Its `quarto-docs` skill scaffolds the documentation website under `docs/` for a repository, on this project type, with the atelier version that the plugin was released with.
+
+```bash
+claude plugin marketplace add mcanouil/quarto-atelier
+claude plugin install atelier@atelier
+```
+
+Three optional environment variables set defaults that belong to one person: `QUARTO_DOCS_SITE_URL_BASE`, `QUARTO_DOCS_AUTHOR_URL` and `QUARTO_DOCS_SOCIAL_CARDS_DIR`.
+The skill describes each of them.
+
 ## Documentation
 
 The full documentation lives at <https://m.canouil.dev/quarto-atelier/>, which is itself built with the project type.

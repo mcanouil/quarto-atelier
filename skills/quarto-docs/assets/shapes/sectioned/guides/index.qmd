@@ -1,0 +1,22 @@
+---
+title: "Guides"
+subtitle: "AGENT GUIDELINES: one line saying what the guides help a reader do."
+description: "AGENT GUIDELINES: one sentence naming what the guides cover, distinct from the other pages."
+---
+
+<!--
+AGENT GUIDELINES
+
+This page opens the guides section.
+Each guide is one task a reader has, written as a short walk through.
+List the guides here with one sentence each, and add each new guide as a page
+beside this one, then to the `Guides` group of the sidebar in `_quarto.yml`.
+Keep the reference for the complete list of options; a guide shows the few that
+the task needs.
+-->
+
+AGENT GUIDELINES: say who the guides are for and what they assume the reader knows.
+
+## AGENT GUIDELINES: the guides
+
+AGENT GUIDELINES: one link and one sentence for each guide.

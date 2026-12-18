@@ -1,0 +1,94 @@
+---
+title: "%%title%%"
+subtitle: "AGENT GUIDELINES: one line saying what this project does, in plain terms."
+description: "AGENT GUIDELINES: one sentence, distinct from every other page. Without a description or a subtitle the atelier social-metadata filter emits no description tag at all."
+# AGENT GUIDELINES: add `orcid` and `url` under `name`, both from the
+# author's identity notes, and leave them out when the author has neither. The hero replaces the
+# title block, so this page shows no byline; the block matches the atelier home
+# page. Quarto warns `Invalid URI` for anything that is not a real value.
+authors:
+  - name: "%%author%%"
+page-layout: full
+title-block-style: none
+toc: false
+anchor-sections: false
+---
+
+<!--
+AGENT GUIDELINES
+
+The homepage answers, in this order:
+
+1. What is it? The hero says it: the eyebrow names the kind of project (such as
+   "R package" or "Command line tool"), and the lead repeats the `subtitle` line
+   word for word.
+2. What problem does this solve? Open the first section below the hero with the
+   situation the reader is in, not with the project's name. Two or three
+   sentences.
+3. How is it installed, or otherwise obtained?
+4. What is the smallest thing that works? A copyable snippet, then what it
+   produces.
+5. Where does the reader go next?
+
+Keep the option and API tables on reference.qmd and the worked variations on
+examples.qmd. This page should be readable in under a minute.
+
+Use a definition list rather than a bullet list when each item is a term with an
+explanation; it reads better in the atelier theme.
+
+The hero below is the same as the hero in the sectioned home page of the skill
+(assets/shapes/sectioned/index.qmd). When you change one, change both.
+-->
+
+::: {.atelier-landing}
+
+::: {.atelier-hero .centred .gradient .glow}
+
+::: {.atelier-hero-text}
+
+[AGENT GUIDELINES: the kind of project]{.atelier-eyebrow}
+
+# %%title%%
+
+[AGENT GUIDELINES: the `subtitle` line, word for word.]{.atelier-lead}
+
+::: {.atelier-actions}
+
+[Get started](#quick-start){.btn .btn-primary .btn-lg}
+[See the examples](examples.qmd){.btn .btn-outline-primary .btn-lg}
+
+:::
+
+:::
+
+:::
+
+AGENT GUIDELINES: replace this with the opening, framed as the reader's problem.
+
+## Installation
+
+<!--
+AGENT GUIDELINES: write the real command for this project's ecosystem, and drop
+this section entirely for something that is not installed at all.
+
+Do not pin a version by hand here. A bare "X is the current release" in prose is
+rewritten by nothing and is wrong at the next release.
+-->
+
+```bash
+AGENT GUIDELINES: the install command.
+```
+
+## Quick start
+
+AGENT GUIDELINES: the smallest thing that works, then what it produces.
+
+See the [Reference](reference.qmd) for everything this project exposes, and the [Examples](examples.qmd) for it in use.
+
+## Links
+
+- [Reference](reference.qmd) for the full reference.
+- [Examples](examples.qmd) for worked examples.
+- [Changelog](changelog.qmd) for what each release changed.
+
+:::
