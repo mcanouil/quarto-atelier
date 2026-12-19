@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`).
+- fix: A code block with the `.visually-hidden` class no longer shows a Code Window title bar, so nothing of it shows on the page. Atelier now embeds Code Window 1.11.1.
 
 ## 0.19.0 (2026-12-18)
 
