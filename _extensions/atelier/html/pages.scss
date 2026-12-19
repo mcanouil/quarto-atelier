@@ -22,18 +22,18 @@ div[class*="quarto-about-"] {
     max-width: 100%;
     border: 1px solid var(--atelier-border);
   }
+
+  // An about template lays out its own title block, with no corner for the motif.
+  #title-block-header {
+    > .kit-title-motif,
+    .kit-motif-clear {
+      display: none;
+    }
+  }
 }
 
 div.quarto-about-trestles .about-contents {
   border-left-color: var(--atelier-border);
-}
-
-// An about template lays out its own title block, with no corner for the motif.
-div[class*="quarto-about-"] #title-block-header {
-  > .kit-title-motif,
-  .kit-motif-clear {
-    display: none;
-  }
 }
 
 // Where a template centres the title, its rule is centred too: jolla and
