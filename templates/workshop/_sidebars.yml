@@ -5,7 +5,6 @@ website:
       title: "My workshop"
       style: docked
       collapse-level: 1
-      search: true
       contents:
         - index.qmd
         - section: "Set-up"
