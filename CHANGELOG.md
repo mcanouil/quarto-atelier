@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-- feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`).
-- fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it.
-- fix: A Code Window that opens a callout no longer has extra space above its title bar.
-- fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides.
-- fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows.
-- fix: The sidebar of the workshop template no longer keeps an empty search box when the search moves to a navbar, so its contents start just under the header.
+- feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
+- fix: A code block with the `.visually-hidden` class no longer shows a Code Window title bar, so nothing of it shows on the page. Atelier now embeds Code Window 1.11.1. (#248)
+- fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it. (#247)
+- fix: A Code Window that opens a callout no longer has extra space above its title bar. (#247)
+- fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides. (#247)
+- fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows. (#247)
+- fix: The sidebar of the workshop template no longer keeps an empty search box when the search moves to a navbar, so its contents start just under the header. (#247)
 
 ## 0.19.0 (2026-12-18)
 
