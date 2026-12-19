@@ -5,6 +5,7 @@
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`).
 - fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it.
 - fix: A Code Window that opens a callout no longer has extra space above its title bar.
+- fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides.
 
 ## 0.19.0 (2026-12-18)
 
