@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`).
+- fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it.
 
 ## 0.19.0 (2026-12-18)
 

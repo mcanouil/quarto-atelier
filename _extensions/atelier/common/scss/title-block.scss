@@ -59,15 +59,14 @@ body {
 // From the md breakpoint, the table of contents card sits in the margin
 // column beside the title block. In a `main` page grid, the title text runs to
 // the screen edge, so its end and the code tools button go under the card.
-// There the text ends with the body, and the motif is in the margin column,
-// so the text needs no float to keep clear of it.
+// There the text and the motif end with the body, so the motif sits in the top
+// right corner of the body column. An absolutely positioned grid item takes
+// its grid area as its containing block (CSS Grid Layout, section 9.1).
 @include media-breakpoint-up(md) {
-  body:has(#quarto-margin-sidebar #TOC) main.page-columns > #title-block-header.kit-title-block > .kit-title-text {
-    grid-column: body-content-start / body-content-end;
-    padding-inline-end: 0;
-
-    > .kit-motif-clear {
-      display: none;
+  body:has(#quarto-margin-sidebar #TOC) main.page-columns > #title-block-header.kit-title-block {
+    > .kit-title-text,
+    > .kit-title-motif {
+      grid-column: body-content-start / body-content-end;
     }
   }
 }
