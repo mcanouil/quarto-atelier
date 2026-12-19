@@ -470,7 +470,13 @@ body.floating .sidebar.sidebar-navigation {
   }
 }
 
+// Quarto puts the toggle at the top of the side column it replaces, as a tab
+// with no top border. The toggle takes the place of a side card, so it keeps
+// the gap and the four borders of the card.
 #quarto-content .quarto-sidebar-toggle {
+  margin-top: var(--atelier-side-card-gap);
+  border-top-width: 1px;
+  border-radius: $border-radius;
   border-color: var(--atelier-toc-border);
   background: var(--atelier-toc-bg);
 }

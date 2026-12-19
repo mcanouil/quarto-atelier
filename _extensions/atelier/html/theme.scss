@@ -778,6 +778,14 @@ html .code-with-filename {
   border-radius: $border-radius-sm;
 }
 
+// Quarto pads the first block of a callout body, and moves that space to the
+// margin for its own code scaffold only. The window draws its frame, so the
+// padding would show inside the frame, above the title bar.
+.callout.callout-style-default .callout-body > .code-with-filename:first-child {
+  margin-top: 0.5rem;
+  padding-top: 0;
+}
+
 html .code-with-filename .code-with-filename-file {
   border-bottom-color: var(--atelier-code-border);
 }

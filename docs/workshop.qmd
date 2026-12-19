@@ -458,7 +458,8 @@ Each preset has its own motif:
 
 : The motif of each preset. {.striped .hover tbl-colwidths="[30,70]"}
 
-The motif shows in both modes, on every page.
+The motif shows in both modes, on every page except an about page.
+An about page has a layout of its own, with no corner for the motif.
 In HTML and in the deck, the text wraps around the shape of the motif.
 In the PDF, the title keeps clear of it.
 The motif takes its colour from the palette of the preset, and assistive technology skips it.

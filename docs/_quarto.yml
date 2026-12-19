@@ -50,7 +50,6 @@ website:
     - &docs
       id: docs
       style: docked
-      search: true
       pinned: true
       collapse-level: 1
       tools:
