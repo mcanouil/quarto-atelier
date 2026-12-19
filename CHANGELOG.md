@@ -6,6 +6,7 @@
 - fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it.
 - fix: A Code Window that opens a callout no longer has extra space above its title bar.
 - fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides.
+- fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows.
 
 ## 0.19.0 (2026-12-18)
 
