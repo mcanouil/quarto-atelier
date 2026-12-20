@@ -26,6 +26,17 @@
 // drawn, or none outside a terminal block.
 #let atelier-terminal-lines = state("atelier-terminal-lines", none)
 
+// Answer the text of a token with a break point after each punctuation mark
+// and every twelve characters. Typst breaks a line only at a space, so a long
+// token would run out of its window. The break point is a hidden zero-width
+// space: it adds no glyph, so copied text and the PDF tags stay unchanged.
+// - s: text of the token.
+#let atelier-breakable(s) = {
+  let marks = "_\\-/.,:;=?&#%"
+  let pieces = s.matches(regex("[^" + marks + "]{1,12}[" + marks + "]?|[" + marks + "]")).map(m => raw(m.text))
+  pieces.join(hide(sym.zws))
+}
+
 // Answer a highlighted token in the colour of its class on the current
 // surface. Each colour is held at 4.5:1 on that surface by the Lua filter.
 // - name: name of the token function, such as "KeywordTok".
@@ -34,11 +45,11 @@
   let ink = atelier-line-ink.get()
   let style = atelier-highlighting.at(atelier-code-scope.get()).at(name, default: none)
   if ink != none {
-    text(fill: ink, raw(s))
+    text(fill: ink, atelier-breakable(s))
   } else if style == none {
-    raw(s)
+    atelier-breakable(s)
   } else {
-    let token = text(fill: style.fill, weight: style.weight, style: style.style, raw(s))
+    let token = text(fill: style.fill, weight: style.weight, style: style.style, atelier-breakable(s))
     if style.underline { underline(token) } else { token }
   }
 }
