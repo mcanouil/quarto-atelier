@@ -37,7 +37,7 @@
 # `extensions.atelier.version`, so atelier shows the released version beside
 # the site title. The version comes from the extension manifest, or else from
 # the `version:` line of CITATION.cff at the repository root. With neither, the
-# script says so and writes no file.
+# script says so, writes no file, and removes the file of an earlier render.
 # A `{{< var >}}` shortcode does not work there, because atelier reads the
 # option as plain metadata. `_quarto.yml` loads the file through
 # `metadata-files`, and Quarto merges it into the `extensions.atelier` block
@@ -156,6 +156,7 @@ if [[ -n "${ATELIER_VERSION}" ]]; then
 
 	printf '[pre-render] _atelier-version.yml (%s)\n' "${ATELIER_VERSION}"
 else
+	rm -f "${DOCS_DIR}/_atelier-version.yml"
 	printf '[pre-render] No extension manifest or CITATION.cff version; not writing _atelier-version.yml\n'
 fi
 
