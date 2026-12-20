@@ -10,6 +10,10 @@
 - fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows. (#247)
 - fix: The sidebar of the workshop template no longer keeps an empty search box when the search moves to a navbar, so its contents start just under the header. (#247)
 - fix: Callout borders, and the border of the announcement bar, now have a contrast of 3:1 or more against the page in HTML, Reveal.js and Typst, in both colour schemes.
+- fix: The labels of a Mermaid diagram have a contrast of 4.5:1 on the page and on the node fill, and the node outline 3:1, in every preset and both colour schemes.
+- fix: In the terminal preset, a minimal callout keeps the solid bar on its left side.
+- fix: In the terminal preset, the closing links no longer show the "- " marker.
+- fix: In HTML, the title of a theorem is in the accent colour and the title of a proof is muted, and the text of both stays in the body colour.
 
 ## 0.19.0 (2026-12-18)
 

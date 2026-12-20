@@ -438,6 +438,13 @@ $link-hover-color: atelier-contrast-all(
   4.5
 ) !default;
 
+// Quarto paints a Mermaid label in `$primary` on a tint of `$primary`, which
+// falls under 4.5:1 for a light accent. The label takes the accent ink, held at
+// 4.6:1 on the soft accent, and the node outline the 3:1 accent mark.
+$mermaid-label-fg-color: $atelier-accent-ink !default;
+$mermaid-node-fg-color: $atelier-accent-mark !default;
+$mermaid-node-bg-color: $atelier-accent-soft !default;
+
 $atelier-code-accent-mark: atelier-contrast-all(
   $atelier-chrome-page-accent,
   (mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 95%), $atelier-accent-soft),

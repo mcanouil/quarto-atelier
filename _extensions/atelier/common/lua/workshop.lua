@@ -209,14 +209,11 @@ end
 
 --- Number the exercises in document order, and give each answer the number
 --- of the exercise that holds it, else of the last exercise before it.
---- The number is `<session>.<n>` when a session number is set, else `<n>`.
 --- When an exercise has more than one answer, each of its answers adds its
 --- position: `1.1`, `1.2`. It is the `kit-number` attribute, which `head` reads.
 --- @param blocks pandoc.Blocks
---- @param settings { session: string|nil }|nil
 --- @return pandoc.Blocks
-function M.number_exercises(blocks, settings)
-  local session = settings and settings.session or nil
+function M.number_exercises(blocks)
   local count = 0
   local current = nil
   local answers = {}
@@ -226,7 +223,7 @@ function M.number_exercises(blocks, settings)
         local kind = M.block_kind(block.classes)
         if kind == 'exercise' then
           count = count + 1
-          current = session and (session .. '.' .. count) or tostring(count)
+          current = tostring(count)
           block.attributes[NUMBER] = current
           answers[count] = {}
         elseif kind == 'answer' and current ~= nil then
