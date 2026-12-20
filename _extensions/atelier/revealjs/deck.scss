@@ -123,6 +123,41 @@ $code-block-font-size: 0.6em !default;
   border-color: var(--atelier-code-border);
 }
 
+// Quarto gives the footnotes of a slide a fixed grey that fails contrast on a
+// dark background, so they take the muted ink of the deck.
+// Remove when: never.
+.reveal .slide :is(aside, div.aside) {
+  color: var(--atelier-muted);
+}
+
+// Quarto draws the annotation markers in the comment colour of the page
+// highlighting, which a dark slide in a light deck keeps, and the active
+// marker from a fixed grey (#aaaaaa). Both take the accent fill with its
+// readable text, as the markers of the HTML page do.
+// Upstream: none filed (WCAG 1.4.3)
+// Remove when: Quarto derives the annotation colours from the theme.
+html .reveal .slides code.sourceCode .code-annotation-anchor,
+html .reveal .slides code.sourceCode .code-annotation-anchor.code-annotation-active {
+  border-color: var(--atelier-accent-fill);
+  background-color: var(--atelier-accent-fill);
+  color: var(--atelier-on-accent);
+}
+
+// Quarto builds the popup of a note from the light page colours, so on a dark
+// slide it is a white box. The popup sits inside its slide, where the tokens
+// of the slide apply.
+// Upstream: none filed (WCAG 1.4.3)
+// Remove when: Quarto derives the popup colours from the slide.
+.reveal .slides section.dark .tippy-box[data-theme~="light-border"] {
+  border-color: var(--atelier-border);
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+.reveal .slides section.dark .tippy-box[data-theme~="light-border"] .tippy-arrow {
+  color: var(--atelier-border);
+}
+
 // The title bar holds a `pre` for its label, which must not take the code
 // surface.
 .reveal .slides .code-with-filename .code-with-filename-file pre {
@@ -411,6 +446,17 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 // Remove when: never.
 .reveal.reveal .controls[data-controls-layout="bottom-right"] {
   right: var(--atelier-row-edge);
+  bottom: calc(var(--atelier-row-bottom) + var(--atelier-row-height) + var(--atelier-row-gap));
+}
+
+// The veil panel opens above the footer row, not over it, and uses the font
+// of the preset in place of the default of veil.
+// Remove when: never.
+html .veil-ui {
+  font-family: var(--atelier-font-base, var(--r-main-font));
+}
+
+html .veil-ui .veil-popover[class*="veil-bottom-"] {
   bottom: calc(var(--atelier-row-bottom) + var(--atelier-row-height) + var(--atelier-row-gap));
 }
 
@@ -781,7 +827,7 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   &::before {
     content: "";
     flex: none;
-    width: 2.8em;
+    width: 3.15em;
     height: 0.7em;
     background-image: radial-gradient(circle at 50% 50%, var(--atelier-terminal-dot) 0 0.35em, transparent 0.36em);
     background-size: 1.05em 100%;
@@ -800,6 +846,11 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   color: var(--atelier-terminal-muted);
 }
 
-.reveal .slides pre.kit-terminal code > span::before {
+.reveal .slides pre.kit-terminal code > span::before,
+.reveal .slides pre.kit-terminal code > span > a::after {
   color: var(--atelier-terminal-prompt);
+}
+
+.reveal .slides pre.kit-terminal code > span > a {
+  text-decoration: none;
 }

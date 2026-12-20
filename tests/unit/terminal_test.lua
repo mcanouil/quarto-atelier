@@ -66,6 +66,24 @@ cases['terminal-html-escapes-identifier'] = function()
   contains(result.css, '#\\31 a\\.b-1::before', 'escaped selector')
 end
 
+cases['terminal-revealjs-numbers-off-by-default'] = function()
+  local ctx = helpers.ctx()
+  local code = block('$ ls\nfile')
+  local result = terminal.revealjs(terminal.parse(code, ctx), { block = code, index = 1 })
+  equal(result.block.attributes['code-line-numbers'], 'false', 'numbers off')
+  contains(result.css, '#kit-terminal-1-1::before', 'prompt before the line')
+end
+
+cases['terminal-revealjs-prompt-follows-number'] = function()
+  local ctx = helpers.ctx()
+  local code = block('$ ls\nfile')
+  code.attributes['code-line-numbers'] = 'true'
+  local result = terminal.revealjs(terminal.parse(code, ctx), { block = code, index = 1 })
+  equal(result.block.attributes['code-line-numbers'], 'true', 'numbers kept')
+  contains(result.css, '#kit-terminal-1-1 > a::after { content: "$ "', 'prompt on the anchor')
+  equal(result.css:find('::before', 1, true), nil, 'no prompt before the number')
+end
+
 cases['terminal-typst-call'] = function()
   local ctx = helpers.ctx()
   local code = block('$ ls\nfile\n$ pwd')

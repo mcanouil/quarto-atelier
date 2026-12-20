@@ -14,6 +14,10 @@
 - fix: In the terminal preset, a minimal callout keeps the solid bar on its left side.
 - fix: In the terminal preset, the closing links no longer show the "- " marker.
 - fix: In HTML, the title of a theorem is in the accent colour and the title of a proof is muted, and the text of both stays in the body colour.
+- fix: In a Reveal.js deck, a terminal block shows no line numbers unless the block sets `code-line-numbers`, and with them on the prompt follows the number. The three dots of its title bar are as wide as three dots.
+- fix: In a Reveal.js deck, the footnotes of a slide have a contrast of 4.5:1 on a dark background.
+- fix: In a Reveal.js deck, the markers of code annotations have a contrast of 4.5:1 on the code, and the popup of a note on a dark slide takes the dark colours.
+- fix: In a Reveal.js deck, the veil panel opens above the footer row and uses the font of the preset.
 
 ## 0.19.0 (2026-12-18)
 
