@@ -146,6 +146,10 @@ $workshop-theme.typ()$
     guard: atelier-motif-guard,
     motif: atelier-motif(atelier-motif-data.ratio.large),
   )
+  show bibliography: it => {
+    if it.title != none { kit-back-matter-next.update(true) }
+    it
+  }
   show: kit-chapters.with(settings: (
     dividers: switches.dividers,
     chapter-contents: switches.chapter-contents,

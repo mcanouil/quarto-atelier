@@ -140,6 +140,10 @@ The HTML pages of a book also read `chapter-contents`.
 
 : The report switches of `atelier-typst`. {.striped .hover tbl-colwidths="[22,78]"}
 
+With `chapter-dividers`, a level-1 heading with the class `.unnumbered` also gets a divider page, with the label "Chapter" and no number.
+The end matter that Atelier adds gets no divider page: the funding, the author contributions, the bibliography, and the citation each start a new page with their heading.
+A level-1 heading just before a `::: {#refs}` div is the heading of the bibliography, so it also gets no divider page.
+
 The contents page of a chapter lists two heading levels under the chapter.
 Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels, such as `chapter-toc-depth: 1` for the sections only.
 
@@ -286,6 +290,8 @@ These steps show nothing new, and a PDF export prints the slide once for each st
 - The report switches have no effect in HTML and Reveal.js.
 - Typst cannot read WOFF2 fonts.
   Atelier holds static TrueType cuts of its fonts for this reason.
+- A Mermaid diagram in a PDF uses the light Mermaid colours, whatever the brand mode.
+  For a dark PDF, set `theme: dark` under `mermaid` in the front matter.
 - Typst uses an installed font before a font in the `fonts` folder of the extension.
   If your computer has a variable cut of an Atelier font, such as `AtkinsonHyperlegibleMono[wght].ttf`, the PDF can show the text in a very light weight.
   To use the fonts of the extension, set the environment variable `TYPST_IGNORE_SYSTEM_FONTS=true` before you render.

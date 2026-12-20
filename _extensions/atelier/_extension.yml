@@ -237,6 +237,8 @@ contributes:
         - atelier-typst.lua
         - path: bundled/typst-extras.lua
           at: post-quarto
+        - path: atelier-typst-bibliography.lua
+          at: post-quarto
         - path: atelier-typst-code.lua
           at: post-quarto
       template-partials:

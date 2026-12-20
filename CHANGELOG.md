@@ -23,6 +23,11 @@
 - fix: In a Reveal.js deck, the funding, author contributions and citation slides keep the type size of the other slides, with a smaller body, and scroll when they are long.
 - fix: In a Reveal.js deck, every content slide keeps a band at the bottom clear for the footer row.
 - fix: In a Reveal.js deck, the title of a theorem is in the accent colour and the title of a proof is muted.
+- fix: In a PDF, a `::: {#refs}` div holds the bibliography under its own heading, and the bibliography is not printed again at the end. A PDF with no citation, counting `nocite` and the answers of a workshop, has no bibliography.
+- fix: In a PDF with chapter dividers, the funding, the author contributions, the bibliography and the citation start a new page with no divider page. An unnumbered chapter keeps its divider.
+- fix: In a PDF, a `<footer>` at the end of a block quote is the attribution of the quote, and it stays on the page of the last paragraph.
+- fix: In a PDF, an image with a fixed width larger than the column, such as a Mermaid diagram, is scaled down to the column.
+- docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)
 

@@ -15,7 +15,8 @@
 --- partials; the abstract and keywords labels take the Quarto labels of the
 --- document language when the `language` metadata does not set them. The DOI and the keywords go into `atelier-doi` and
 --- `atelier-keywords` as Typst strings.
---- The filter also marks each callout with its type and appearance, marks
+--- The filter also writes the `<footer>` that ends a block quote as the
+--- attribution of the quote, marks each callout with its type and appearance, marks
 --- the chapters, the parts and the nested level-1 headings with
 --- `common/lua/chapters.lua`. `atelier-typst-code.lua` writes the inline code.
 
@@ -429,6 +430,80 @@ local function publish(meta)
   return meta
 end
 
+--- Answer whether a block is the raw HTML tag `tag`.
+--- @param block pandoc.Block
+--- @param tag string
+--- @return boolean
+local function is_html_tag(block, tag)
+  return block.t == 'RawBlock' and block.format == 'html' and block.text:match('^%s*(.-)%s*$') == tag
+end
+
+--- Answer inlines with each `<cite>` span as emphasis and no other change.
+--- @param inlines pandoc.Inlines
+--- @return pandoc.Inlines
+local function cite_as_emphasis(inlines)
+  local result = pandoc.Inlines({})
+  local cited = nil
+  for _, inline in ipairs(inlines) do
+    local tag = inline.t == 'RawInline' and inline.format == 'html' and inline.text or nil
+    if tag == '<cite>' then
+      cited = pandoc.Inlines({})
+    elseif tag == '</cite>' and cited ~= nil then
+      result:insert(pandoc.Emph(cited))
+      cited = nil
+    elseif cited ~= nil then
+      cited:insert(inline)
+    else
+      result:insert(inline)
+    end
+  end
+  if cited ~= nil then
+    result:extend(cited)
+  end
+  return result
+end
+
+--- Write a block quote that ends with a `<footer>` as a Typst quote with the
+--- content of the footer as its attribution.
+--- @param quote pandoc.BlockQuote
+--- @return pandoc.Blocks|nil
+local function quote_attribution(quote)
+  local blocks = quote.content
+  if #blocks < 3 or not is_html_tag(blocks[#blocks], '</footer>') then
+    return nil
+  end
+  local open = nil
+  for index = #blocks - 1, 1, -1 do
+    if is_html_tag(blocks[index], '<footer>') then
+      open = index
+      break
+    end
+  end
+  if open == nil or open == 1 then
+    return nil
+  end
+  local attribution = pandoc.Inlines({})
+  for index = open + 1, #blocks - 1 do
+    local block = blocks[index]
+    if block.t ~= 'Plain' and block.t ~= 'Para' then
+      return nil
+    end
+    if #attribution > 0 then
+      attribution:insert(pandoc.Space())
+    end
+    attribution:extend(block.content)
+  end
+  local head = pandoc.Inlines({ pandoc.RawInline('typst', '#quote(block: true, attribution: [') })
+  head:extend(cite_as_emphasis(attribution))
+  head:insert(pandoc.RawInline('typst', '])['))
+  local result = pandoc.Blocks({ pandoc.Plain(head) })
+  for index = 1, open - 1 do
+    result:insert(blocks[index])
+  end
+  result:insert(pandoc.RawBlock('typst', ']'))
+  return result
+end
+
 --- Mark the parts, the nested level-1 headings and the chapters. Atelier
 --- dividers have no introduction line.
 --- @param doc pandoc.Pandoc
@@ -444,6 +519,7 @@ return {
   { Meta = ctx.guard(publish) },
   {
     Callout = typst_pdfua.mark_callout,
+    BlockQuote = quote_attribution,
   },
   { Pandoc = mark_chapters },
 }

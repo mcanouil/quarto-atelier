@@ -278,6 +278,23 @@
   align(left, atelier-callout-box(spec + (title: title, titled: true)))
 }
 
+// Answer the body of a quote with its attribution, with the last paragraph
+// and the attribution on the same page.
+// - body: the body of the quote.
+// - attribution: the attribution of the quote.
+#let atelier-quote-body(body, attribution) = {
+  let children = if body.func() == [].func() { body.children } else { (body,) }
+  let end = children.len()
+  while end > 0 and children.at(end - 1).func() in (parbreak, [ ].func()) { end -= 1 }
+  let last = range(end).rev().find(i => children.at(i).func() == parbreak)
+  let start = if last == none { 0 } else { last + 1 }
+  if last != none { children.slice(0, last).join() }
+  block(breakable: false, {
+    children.slice(start, end).join()
+    block(above: 0.6em, text(size: 0.9em, [— #attribution]))
+  })
+}
+
 // Answer a block quote: the muted text after a bar in the accent mark colour.
 // - it: the quote.
 #let atelier-quote(it) = {
@@ -289,12 +306,23 @@
     stroke: (left: 0.2em + atelier-colour("accent-mark")),
     {
       set text(fill: atelier-colour("muted"))
-      it.body
-      if it.attribution != none {
-        block(above: 0.6em, text(size: 0.9em, [— #it.attribution]))
-      }
+      if it.attribution == none { it.body } else { atelier-quote-body(it.body, it.attribution) }
     },
   )
+}
+
+// Quarto gives a Mermaid image, and other images, a fixed width that can be
+// wider than the column, so this rule scales such an image down to the column.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/8543
+// Remove when: the minimum Quarto version includes the fix.
+// - it: the image.
+#let atelier-image-fit(it) = {
+  let fixed = type(it.width) == length or type(it.width) == relative and it.width.ratio == 0%
+  if not fixed { return it }
+  layout(size => {
+    let width = measure(it).width
+    if width <= size.width { it } else { scale(size.width / width * 100%, reflow: true, it) }
+  })
 }
 
 #let atelier-theorem-kinds = ("theorem", "lemma", "corollary", "proposition", "conjecture", "definition", "example", "exercise", "algorithm")
@@ -360,6 +388,7 @@
     width: 100%,
   )
   show quote: atelier-quote
+  show image: atelier-image-fit
   show heading.where(level: 2): atelier-terminal-chapter
   set list(marker: ([•], [–]))
   set list(marker: atelier-terminal-mark("-", "accent-ink")) if atelier-terminal-decoration

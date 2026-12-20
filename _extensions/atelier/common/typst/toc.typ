@@ -24,6 +24,10 @@
 // Whether the next level-1 heading is a book part.
 #let kit-part-next = state("kit-part-next", false)
 
+// Whether the next level-1 heading starts back matter that the document
+// generates, such as the funding or the bibliography, which gets no divider.
+#let kit-back-matter-next = state("kit-back-matter-next", false)
+
 // The introduction line of the next chapter divider, or none.
 #let kit-chapter-intro = state("kit-chapter-intro", none)
 
@@ -329,7 +333,8 @@
 // listed, or a nested heading, stays as it is. With `dividers`, a part starts
 // a part divider, a numbered chapter starts a chapter divider, and an
 // unnumbered chapter starts a new page, or a divider with the `unnumbered`
-// divider setting. With `chapter-contents` only, a
+// divider setting. Back matter after a kit-back-matter-next update starts a
+// new page with no divider. With `chapter-contents` only, a
 // chapter starts a new page.
 // Set the settings with kit-chapter-settings.update() first.
 // - it: the heading.
@@ -337,8 +342,10 @@
   let settings = kit-chapter-settings.get()
   if not kit-is-chapter(it) or not (settings.dividers or settings.chapter-contents) { return it }
   let divider = kit-divider-defaults + (rule: settings.rule) + settings.divider
+  let back-matter = kit-back-matter-next.get()
   pagebreak(weak: true)
-  if not settings.dividers {
+  if back-matter { kit-back-matter-next.update(false) }
+  if not settings.dividers or back-matter {
     it
   } else if kit-part-next.get() {
     kit-part-divider(it.body, settings: (rule: settings.rule) + settings.part)
