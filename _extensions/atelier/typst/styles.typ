@@ -31,10 +31,9 @@
 // token would run out of its window. The break point is a hidden zero-width
 // space: it adds no glyph, so copied text and the PDF tags stay unchanged.
 // - s: text of the token.
+#let atelier-break-piece = regex("[^_\\-/.,:;=?&#%]{1,12}[_\\-/.,:;=?&#%]?|[_\\-/.,:;=?&#%]")
 #let atelier-breakable(s) = {
-  let marks = "_\\-/.,:;=?&#%"
-  let pieces = s.matches(regex("[^" + marks + "]{1,12}[" + marks + "]?|[" + marks + "]")).map(m => raw(m.text))
-  pieces.join(hide(sym.zws))
+  s.matches(atelier-break-piece).map(m => raw(m.text)).join(hide(sym.zws))
 }
 
 // Answer a highlighted token in the colour of its class on the current
