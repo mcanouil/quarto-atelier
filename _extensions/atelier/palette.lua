@@ -201,7 +201,7 @@ local function mix_rendered(c1, c2, weight)
   return rendered(M.mix(c1, c2, weight))
 end
 
---- The relative luminance, as Quarto's `luminance()` computes it.
+--- The WCAG relative luminance, as `atelier-luminance()` computes it.
 --- @param c Colour
 --- @return number
 local function luminance(c)
@@ -215,7 +215,7 @@ local function luminance(c)
   return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
 end
 
---- Quarto's `quarto-contrast()`: the WCAG contrast ratio of two colours.
+--- The WCAG contrast ratio of two colours, as `atelier-ratio()` computes it.
 --- @param a Colour
 --- @param b Colour
 --- @return number
@@ -339,7 +339,7 @@ local function on(fill, bg, fg, goal)
 end
 
 local function hue_border(hue, bg)
-  return M.mix(hue, bg, 0.6)
+  return contrast(M.mix(hue, bg, 0.6), bg, 3)
 end
 
 local function hue_ink(hue, fg, bg)

@@ -9,6 +9,7 @@
 - fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides. (#247)
 - fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows. (#247)
 - fix: The sidebar of the workshop template no longer keeps an empty search box when the search moves to a navbar, so its contents start just under the header. (#247)
+- fix: Callout borders, and the border of the announcement bar, now have a contrast of 3:1 or more against the page in HTML, Reveal.js and Typst, in both colour schemes.
 
 ## 0.19.0 (2026-12-18)
 
