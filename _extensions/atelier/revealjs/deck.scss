@@ -270,6 +270,19 @@ html.print-pdf:root {
 }
 
 // THE FOOTER
+// Every slide but a section slide keeps the band of the button and footer row
+// clear at the bottom, so no content, nor the scroll area of a scrollable
+// slide, reaches the footer. A section slide is centred, and its motif guard
+// measures its float without the padding.
+:root {
+  --atelier-band: calc(var(--atelier-row-bottom) + var(--atelier-row-height));
+}
+
+.reveal .slides section.slide:not(.kit-section) {
+  box-sizing: border-box;
+  padding-bottom: var(--atelier-band);
+}
+
 // The menu button, the chalkboard buttons and the three slots of the footer
 // sit in one row: each item is a box of the row height at the same bottom,
 // so all items have the same centre line. The row inside the footer holds
@@ -789,12 +802,8 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   font-size: 0.8em;
 }
 
-.reveal .slides .kit-credit {
-  font-size: 0.5em;
-}
-
-.reveal .slides .kit-funding {
-  font-size: 0.6em;
+.reveal .slides .kit-end-matter > :not(h2) {
+  font-size: 0.7em;
 }
 
 .reveal .slides .kit-credit table {
@@ -853,4 +862,21 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
 
 .reveal .slides pre.kit-terminal code > span > a {
   text-decoration: none;
+}
+
+.reveal .slides .theorem .theorem-title strong {
+  color: var(--atelier-accent-text);
+}
+
+.reveal .slides .proof .proof-title em {
+  color: var(--atelier-muted);
+}
+
+.reveal #TOC nav > ul:has(> li:nth-child(9)) {
+  column-count: 2;
+  column-gap: 2em;
+}
+
+.reveal #TOC nav > ul > li {
+  break-inside: avoid;
 }

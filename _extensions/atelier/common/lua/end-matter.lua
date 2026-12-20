@@ -318,8 +318,13 @@ end
 --- @param level integer Heading level
 --- @return pandoc.Div
 local function part(name, title, content, format, level)
+  local heading_classes = { 'unnumbered' }
+  if format == 'revealjs' then
+    heading_classes[#heading_classes + 1] = 'unlisted'
+    heading_classes[#heading_classes + 1] = 'scrollable'
+  end
   local blocks = pandoc.Blocks({
-    pandoc.Header(level, pandoc.Inlines(title), pandoc.Attr('kit-' .. name, { 'unnumbered' })),
+    pandoc.Header(level, pandoc.Inlines(title), pandoc.Attr('kit-' .. name, heading_classes)),
   })
   blocks:extend(content)
   local classes = { 'kit-end-matter', 'kit-' .. name }

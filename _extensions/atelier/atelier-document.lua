@@ -143,7 +143,7 @@ local function finish_deck(doc)
   local cites, refs = references(doc)
   if cites and not refs then
     doc.blocks:insert(pandoc.Header(2, pandoc.Inlines(ctx.label('section-title-references')),
-      pandoc.Attr('atelier-references', { 'unnumbered' })))
+      pandoc.Attr('atelier-references', { 'unnumbered', 'unlisted' })))
     doc.blocks:insert(pandoc.Div({}, pandoc.Attr('refs')))
   end
   doc.blocks = end_matter.place(doc.blocks, matter)

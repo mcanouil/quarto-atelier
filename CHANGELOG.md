@@ -18,6 +18,11 @@
 - fix: In a Reveal.js deck, the footnotes of a slide have a contrast of 4.5:1 on a dark background.
 - fix: In a Reveal.js deck, the markers of code annotations have a contrast of 4.5:1 on the code, and the popup of a note on a dark slide takes the dark colours.
 - fix: In a Reveal.js deck, the veil panel opens above the footer row and uses the font of the preset.
+- fix: In a Reveal.js deck, the table of contents leaves out the end matter slides and shows two columns above eight entries, so it no longer runs into the footer.
+- fix: In a Reveal.js deck, a level-1 heading with content under it makes a content slide with a slide number, not a section slide.
+- fix: In a Reveal.js deck, the funding, author contributions and citation slides keep the type size of the other slides, with a smaller body, and scroll when they are long.
+- fix: In a Reveal.js deck, every content slide keeps a band at the bottom clear for the footer row.
+- fix: In a Reveal.js deck, the title of a theorem is in the accent colour and the title of a proof is muted.
 
 ## 0.19.0 (2026-12-18)
 
