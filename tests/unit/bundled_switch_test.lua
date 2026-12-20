@@ -184,7 +184,7 @@ cases['bundled-switch-formats'] = function()
     equal(formats ~= nil, true, name .. ' is listed by a format')
   end
   for name in pairs(formats_of) do
-    equal(switches[name] ~= nil or name == 'clip', true, name .. ' is switchable')
+    equal(switches[name] ~= nil, true, name .. ' is switchable')
   end
 end
 
