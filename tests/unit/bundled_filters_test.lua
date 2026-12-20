@@ -33,11 +33,10 @@ local function read(path)
   return text
 end
 
---- Answer the metadata of a YAML file.
---- @param path string
+--- Parse YAML text into Pandoc metadata.
+--- @param text string
 --- @return table
-local function yaml_file(path)
-  local text = assert(read(path), path .. ': cannot open the file')
+local function parse(text)
   return pandoc.read('---\n' .. text .. '\n---\n', 'markdown').meta
 end
 
@@ -87,7 +86,8 @@ local function problems(ext_dir, skip)
   end
 
   local positions_of = {}
-  local formats = yaml_file(ext_dir .. '/_extension.yml').contributes.formats or {}
+  local manifest = assert(read(ext_dir .. '/_extension.yml'), ext_dir .. '/_extension.yml: cannot open the file')
+  local formats = parse(manifest).contributes.formats or {}
   for format, config in pairs(formats) do
     for _, entry in ipairs(config.filters or {}) do
       local path, at = filter_entry(entry)
@@ -96,51 +96,47 @@ local function problems(ext_dir, skip)
     end
   end
 
+  --- Record the problems of one filter of a tool.
+  --- @param target string The filter, as `<tool>/<file>`
+  --- @param at string The position that the tool manifest gives
+  local function check_filter(target, at)
+    if skip[target] then
+      return
+    end
+    local wrapper = wrapper_of[target]
+    if not wrapper then
+      found[#found + 1] = target .. ': no wrapper in bundled/ runs this filter'
+      return
+    end
+    if not positions_of[wrapper] then
+      found[#found + 1] = target .. ': no format names ' .. wrapper
+      return
+    end
+    for format, format_at in pairs(positions_of[wrapper]) do
+      if format_at ~= at then
+        found[#found + 1] = ('%s: the %s format runs %s at %s, but the tool asks for %s'):format(
+          target,
+          format,
+          wrapper,
+          format_at,
+          at
+        )
+      end
+    end
+  end
+
   local tools_dir = ext_dir .. '/_extensions/mcanouil'
   for _, tool in ipairs(entries(tools_dir)) do
-    local manifest_path = tools_dir .. '/' .. tool .. '/_extension.yml'
-    local contributes = read(manifest_path) and yaml_file(manifest_path).contributes or {}
+    local tool_manifest = read(tools_dir .. '/' .. tool .. '/_extension.yml')
+    local contributes = tool_manifest and parse(tool_manifest).contributes or {}
     for _, entry in ipairs(contributes.filters or {}) do
       local path, at = filter_entry(entry)
-      local target = tool .. '/' .. path
-      local wrapper = wrapper_of[target]
-      if skip[target] then
-        goto next_filter
-      end
-      if not wrapper then
-        found[#found + 1] = target .. ': no wrapper in bundled/ runs this filter'
-      elseif not positions_of[wrapper] then
-        found[#found + 1] = target .. ': no format names ' .. wrapper
-      else
-        for format, format_at in pairs(positions_of[wrapper]) do
-          if format_at ~= at then
-            found[#found + 1] = target
-              .. ': the '
-              .. format
-              .. ' format runs '
-              .. wrapper
-              .. ' at '
-              .. format_at
-              .. ', but the tool asks for '
-              .. at
-          end
-        end
-      end
-      ::next_filter::
+      check_filter(tool .. '/' .. path, at)
     end
   end
 
   table.sort(found)
   return found
-end
-
---- Answer the only extension directory under `_extensions/` of the repository.
---- @return string
-local function extension_dir()
-  local root = here .. '../../_extensions/'
-  local names = entries(root)
-  assert(#names == 1, root .. ': expected one extension directory, found ' .. #names)
-  return root .. names[1]
 end
 
 --- Write a file, with its directories.
@@ -180,9 +176,10 @@ local function manifest_with(alpha_entry)
 end
 
 local ALPHA_RIGHT = '        - path: bundled/alpha.lua\n          at: post-quarto\n'
+local SKIP_BETA = { ['beta/beta.lua'] = 'test' }
 
 cases['bundled-filters-run'] = function()
-  local found = problems(extension_dir(), skipped)
+  local found = problems(helpers.loader.common_dir() .. '..', skipped)
   if #found > 0 then
     error('bundled filter problems:\n' .. table.concat(found, '\n'), 0)
   end
@@ -194,17 +191,17 @@ cases['bundled-filters-flags-a-filter-with-no-wrapper'] = function()
 end
 
 cases['bundled-filters-skips-a-listed-filter'] = function()
-  local found = fixture_problems(manifest_with(ALPHA_RIGHT), { ['beta/beta.lua'] = 'test' })
+  local found = fixture_problems(manifest_with(ALPHA_RIGHT), SKIP_BETA)
   equal(#found, 0, 'problems with beta skipped:\n' .. table.concat(found, '\n'))
 end
 
 cases['bundled-filters-flags-a-wrapper-no-format-names'] = function()
-  local found = fixture_problems(manifest_with('        - other.lua\n'), { ['beta/beta.lua'] = 'test' })
+  local found = fixture_problems(manifest_with('        - other.lua\n'), SKIP_BETA)
   equal(table.concat(found, '\n'), 'alpha/alpha.lua: no format names bundled/alpha.lua', 'problems')
 end
 
 cases['bundled-filters-flags-a-wrong-position'] = function()
-  local found = fixture_problems(manifest_with('        - bundled/alpha.lua\n'), { ['beta/beta.lua'] = 'test' })
+  local found = fixture_problems(manifest_with('        - bundled/alpha.lua\n'), SKIP_BETA)
   equal(
     table.concat(found, '\n'),
     'alpha/alpha.lua: the common format runs bundled/alpha.lua at default, but the tool asks for post-quarto',
