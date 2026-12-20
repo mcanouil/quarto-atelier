@@ -17,8 +17,7 @@
 --- `atelier-keywords` as Typst strings.
 --- The filter also marks each callout with its type and appearance, marks
 --- the chapters, the parts and the nested level-1 headings with
---- `common/lua/chapters.lua`, and writes inline code with no language with
---- the Atelier code colours.
+--- `common/lua/chapters.lua`. `atelier-typst-code.lua` writes the inline code.
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
@@ -35,7 +34,6 @@ local typst_pdfua = loader.common('typst-pdfua')
 local logo = loader.common('logo')
 local authors = loader.common('authors')
 local escape = loader.common('escape')
-local terminal = loader.common('terminal')
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
 local furniture = require(quarto.utils.resolve_path('furniture.lua'):gsub('%.lua$', ''))
 local slots = loader.common('slots')
@@ -364,6 +362,27 @@ local function publish_furniture(meta, people, has_logo)
   meta['atelier-page-line'] = page_line
 end
 
+--- Give the icons of the document the foreground colour, unless the document
+--- sets `extensions.iconify.color`. An icon with no colour is drawn in black,
+--- which is unreadable on a dark page.
+--- @param meta table
+--- @param colour string The colour as a hex string.
+local function publish_icon_colour(meta, colour)
+  local extensions = meta.extensions
+  if extensions == nil or pandoc.utils.type(extensions) ~= 'table' then
+    extensions = {}
+  end
+  local iconify = extensions.iconify
+  if iconify == nil or pandoc.utils.type(iconify) ~= 'table' then
+    iconify = {}
+  end
+  if iconify.color == nil and iconify.colour == nil then
+    iconify.color = colour
+  end
+  extensions.iconify = iconify
+  meta.extensions = extensions
+end
+
 --- Write the document data into `atelier-typst-data`.
 --- @param meta table
 --- @return table
@@ -405,6 +424,7 @@ local function publish(meta)
   meta['atelier-typst-data'] = pandoc.MetaBlocks({ pandoc.RawBlock('typst', table.concat(lines, '\n')) })
   meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(typst_labels(meta)))
   publish_strings(meta)
+  publish_icon_colour(meta, palette.hex(tokens.fg, tokens.bg))
   publish_furniture(meta, people, logo_typst ~= 'none')
   return meta
 end
@@ -420,22 +440,10 @@ local function mark_chapters(doc)
   return doc
 end
 
---- Write inline code with the Atelier code colours. Code with a language
---- that Pandoc highlights keeps that highlighting, in the same box.
---- @param code pandoc.Code
---- @return pandoc.RawInline|pandoc.Inlines
-local function inline_code(code)
-  if terminal.highlighted(code) then
-    return pandoc.Inlines({ pandoc.RawInline('typst', '#atelier-inline-box['), code, pandoc.RawInline('typst', ']') })
-  end
-  return pandoc.RawInline('typst', '#atelier-inline-code(' .. typst_string(code.text) .. ')')
-end
-
 return {
   { Meta = ctx.guard(publish) },
   {
     Callout = typst_pdfua.mark_callout,
-    Code = inline_code,
   },
   { Pandoc = mark_chapters },
 }

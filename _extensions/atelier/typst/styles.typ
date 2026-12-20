@@ -300,6 +300,23 @@
 #let atelier-theorem-kinds = ("theorem", "lemma", "corollary", "proposition", "conjecture", "definition", "example", "exercise", "algorithm")
 #let atelier-proof-kinds = ("proof", "remark", "solution")
 
+// Answer a theorem or proof figure with its title in a colour. The title is
+// the first strong (theorem) or emphasis (proof) of the figure body, so the
+// strong and emphasised words of the body keep their own ink.
+// - it: the figure.
+// - kind: `strong` or `emph`.
+// - fill: the colour of the title.
+#let atelier-title-ink(it, kind, fill) = {
+  let children = if it.body.has("children") { it.body.children } else { (it.body,) }
+  let title = children.find(child => child.func() == kind)
+  if title == none {
+    it
+  } else {
+    show kind.where(body: title.body): set text(fill: fill)
+    it
+  }
+}
+
 // Answer a marker of the terminal decoration: text in a colour, as an artefact.
 // - mark: the text of the marker.
 // - ink: name of the colour token.
@@ -344,6 +361,7 @@
   )
   show quote: atelier-quote
   show heading.where(level: 2): atelier-terminal-chapter
+  set list(marker: ([•], [–]))
   set list(marker: atelier-terminal-mark("-", "accent-ink")) if atelier-terminal-decoration
   show figure: it => {
     if type(it.kind) != str {
@@ -351,11 +369,9 @@
     } else if it.kind.starts-with("quarto-callout-") {
       atelier-callout-figure(it)
     } else if it.kind in atelier-theorem-kinds {
-      show strong: set text(fill: atelier-colour("accent-text"))
-      it
+      atelier-title-ink(it, strong, atelier-colour("accent-text"))
     } else if it.kind in atelier-proof-kinds {
-      show emph: set text(fill: atelier-colour("muted"))
-      it
+      atelier-title-ink(it, emph, atelier-colour("muted"))
     } else {
       it
     }
@@ -368,7 +384,7 @@
   set table.hline(stroke: 1.25pt + atelier-colour("control-border"))
   show table.cell.where(y: 0): set text(weight: "bold")
   set highlight(fill: atelier-colour("accent-soft"))
-  show highlight: set text(fill: atelier-colour("fg"))
+  show highlight.where(fill: atelier-colour("accent-soft")): set text(fill: atelier-colour("fg"))
   set line(stroke: 0.75pt + atelier-colour("border"))
   set footnote.entry(separator: line(length: 30%, stroke: 0.75pt + atelier-colour("border")))
   show footnote.entry: set text(fill: atelier-colour("fg"))
