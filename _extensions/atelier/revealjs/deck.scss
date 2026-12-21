@@ -123,6 +123,52 @@ $code-block-font-size: 0.6em !default;
   border-color: var(--atelier-code-border);
 }
 
+// Quarto gives the footnotes of a slide a fixed grey that fails contrast on a
+// dark background, so they take the muted ink of the deck.
+// Remove when: never.
+.reveal .slide :is(aside, div.aside) {
+  color: var(--atelier-muted);
+}
+
+// Quarto draws the annotation markers in the comment colour of the page
+// highlighting, which a dark slide in a light deck keeps, and the active
+// marker from a fixed grey (#aaaaaa). Both take the accent fill with its
+// readable text, as the markers of the HTML page do.
+// Upstream: none filed (WCAG 1.4.3)
+// Remove when: Quarto derives the annotation colours from the theme.
+html .reveal .slides code.sourceCode .code-annotation-anchor,
+html .reveal .slides code.sourceCode .code-annotation-anchor.code-annotation-active {
+  border-color: var(--atelier-accent-fill);
+  background-color: var(--atelier-accent-fill);
+  color: var(--atelier-on-accent);
+}
+
+// Quarto builds the popup of a note from the light page colours, so in a dark
+// deck, and on a dark slide of a light deck, it is a white box. The popup sits
+// inside its slide, where the tokens of the deck and of the slide apply.
+// Upstream: none filed (WCAG 1.4.3)
+// Remove when: Quarto derives the popup colours from the slide.
+.reveal .slides .tippy-box[data-theme~="light-border"] {
+  border-color: var(--atelier-border);
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+.reveal .slides .tippy-box[data-theme~="light-border"] > .tippy-arrow::before {
+  border-color: transparent;
+  border-top-color: var(--atelier-bg);
+  border-right-color: var(--atelier-bg);
+  border-bottom-color: var(--atelier-bg);
+  border-left-color: var(--atelier-bg);
+}
+
+.reveal .slides .tippy-box[data-theme~="light-border"] > .tippy-arrow::after {
+  border-top-color: var(--atelier-border);
+  border-right-color: var(--atelier-border);
+  border-bottom-color: var(--atelier-border);
+  border-left-color: var(--atelier-border);
+}
+
 // The title bar holds a `pre` for its label, which must not take the code
 // surface.
 .reveal .slides .code-with-filename .code-with-filename-file pre {
@@ -235,6 +281,19 @@ html.print-pdf:root {
 }
 
 // THE FOOTER
+// Every slide but a section slide keeps the band of the button and footer row
+// clear at the bottom, so no content, nor the scroll area of a scrollable
+// slide, reaches the footer. A section slide is centred, and its motif guard
+// measures its float without the padding.
+:root {
+  --atelier-band: calc(var(--atelier-row-bottom) + var(--atelier-row-height));
+}
+
+.reveal .slides section.slide:not(.kit-section) {
+  box-sizing: border-box;
+  padding-bottom: var(--atelier-band);
+}
+
 // The menu button, the chalkboard buttons and the three slots of the footer
 // sit in one row: each item is a box of the row height at the same bottom,
 // so all items have the same centre line. The row inside the footer holds
@@ -411,6 +470,17 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
 // Remove when: never.
 .reveal.reveal .controls[data-controls-layout="bottom-right"] {
   right: var(--atelier-row-edge);
+  bottom: calc(var(--atelier-row-bottom) + var(--atelier-row-height) + var(--atelier-row-gap));
+}
+
+// The veil panel opens above the footer row, not over it, and uses the font
+// of the preset in place of the default of veil.
+// Remove when: never.
+html .veil-ui {
+  font-family: var(--atelier-font-base, var(--r-main-font));
+}
+
+html .veil-ui .veil-popover[class*="veil-bottom-"] {
   bottom: calc(var(--atelier-row-bottom) + var(--atelier-row-height) + var(--atelier-row-gap));
 }
 
@@ -743,12 +813,8 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   font-size: 0.8em;
 }
 
-.reveal .slides .kit-credit {
-  font-size: 0.5em;
-}
-
-.reveal .slides .kit-funding {
-  font-size: 0.6em;
+.reveal .slides .kit-end-matter > :not(h2) {
+  font-size: 0.7em;
 }
 
 .reveal .slides .kit-credit table {
@@ -781,7 +847,7 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   &::before {
     content: "";
     flex: none;
-    width: 2.8em;
+    width: 3.15em;
     height: 0.7em;
     background-image: radial-gradient(circle at 50% 50%, var(--atelier-terminal-dot) 0 0.35em, transparent 0.36em);
     background-size: 1.05em 100%;
@@ -800,6 +866,28 @@ html.print-pdf .reveal .pdf-page .footer.kit-footer .kit-slot-right > .slide-num
   color: var(--atelier-terminal-muted);
 }
 
-.reveal .slides pre.kit-terminal code > span::before {
+.reveal .slides pre.kit-terminal code > span::before,
+.reveal .slides pre.kit-terminal code > span > a::after {
   color: var(--atelier-terminal-prompt);
+}
+
+.reveal .slides pre.kit-terminal code > span > a {
+  text-decoration: none;
+}
+
+.reveal .slides .theorem .theorem-title strong {
+  color: var(--atelier-accent-text);
+}
+
+.reveal .slides .proof .proof-title em {
+  color: var(--atelier-muted);
+}
+
+.reveal #TOC nav > ul:has(> li:nth-child(9)) {
+  column-count: 2;
+  column-gap: 2em;
+}
+
+.reveal #TOC nav > ul > li {
+  break-inside: avoid;
 }

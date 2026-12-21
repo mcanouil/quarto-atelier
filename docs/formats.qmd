@@ -221,6 +221,12 @@ It shows the slide number as "n/total" and a progress bar.
   A long title gets a smaller size.
 - Each level-1 heading makes a section slide, painted with the chrome colours of the site.
   With `slide-level: 1`, a level-1 heading makes a content slide instead.
+  A level-1 heading that has content under it, before the next heading, makes a content slide too, with a slide number and no motif.
+  For a reference list, add a `::: {#refs}` div under the heading, because Quarto fills a bare `# References` after the filters run, so Atelier makes it a section slide.
+- A table of contents slide (`toc: true`) shows two columns when it has more than eight entries.
+  It leaves out the slides of the end matter (references, funding, author contributions and citation).
+  Each of these slides keeps the type size of the other slides, with its body at 0.7em, and scrolls if it is longer than the slide.
+- Each content slide keeps a band at the bottom clear for the footer row, so content does not reach the footer.
 - A slide with the class `.dark` uses the dark colours.
 - The menu button and the chalkboard buttons sit at the bottom left of each slide, and the footer comes after them, on the same centre line.
 - The footer has three slots.

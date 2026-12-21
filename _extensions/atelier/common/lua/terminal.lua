@@ -107,15 +107,17 @@ end
 --- accessible text and out of a copy.
 --- @param identifier string Identifier of the code block
 --- @param lines KitTerminalLine[]
+--- @param numbered boolean|nil Draw the prompt after the line number, on its anchor
 --- @return string CSS, empty when no line has a prompt
-local function prompt_css(identifier, lines)
+local function prompt_css(identifier, lines, numbered)
   local rules = {}
   local prefix = '#' .. M.css_identifier(identifier) .. '-'
+  local target = numbered and ' > a::after' or '::before'
   for number, line in ipairs(lines) do
     if line.prompt ~= nil then
       local content = '"' .. line.prompt:gsub('\\', '\\\\'):gsub('"', '\\"') .. ' "'
       rules[#rules + 1] = string.format(
-        '%s%d::before { content: %s; content: %s / ""; }', prefix, number, content, content)
+        '%s%d%s { content: %s; content: %s / ""; }', prefix, number, target, content, content)
     end
   end
   return table.concat(rules, '\n')
@@ -126,9 +128,10 @@ end
 --- The glue adds the style to the page head. A block with no identifier gets
 --- `kit-terminal-<index>`, so the style can name its lines.
 --- @param lines KitTerminalLine[] Lines of `terminal.parse`
---- @param settings { block: pandoc.CodeBlock, index: integer, label: string|nil }
+--- @param settings { block: pandoc.CodeBlock, index: integer, label: string|nil, numbered: boolean|nil }
 --- `block` is the code block, `index` its position among the terminals of the
---- page, and `label` the title of its code window.
+--- page, and `label` the title of its code window. `numbered` (the deck sets
+--- it) draws the prompt after the line number.
 --- @return { block: pandoc.CodeBlock, css: string }
 function M.html(lines, settings)
   local block = settings.block
@@ -140,14 +143,20 @@ function M.html(lines, settings)
   if settings.label ~= nil and (block.attributes['code-window-auto-label'] or '') == '' then
     block.attributes['code-window-auto-label'] = settings.label
   end
-  return { block = block, css = prompt_css(block.identifier, lines) }
+  return { block = block, css = prompt_css(block.identifier, lines, settings.numbered) }
 end
 
---- Write a terminal for Reveal.js. The deck draws the lines as HTML does.
+--- Write a terminal for Reveal.js. The deck draws the lines as HTML does, with
+--- line numbers off unless the block sets `code-line-numbers`.
 --- @param lines KitTerminalLine[] Lines of `terminal.parse`
 --- @param settings { block: pandoc.CodeBlock, index: integer, label: string|nil } See `terminal.html`.
 --- @return { block: pandoc.CodeBlock, css: string }
 function M.revealjs(lines, settings)
+  local block = settings.block
+  if block.attributes['code-line-numbers'] == nil then
+    block.attributes['code-line-numbers'] = 'false'
+  end
+  settings.numbered = block.attributes['code-line-numbers'] ~= 'false'
   return M.html(lines, settings)
 end
 
