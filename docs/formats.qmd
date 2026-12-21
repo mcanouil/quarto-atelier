@@ -60,8 +60,41 @@ By default, the PDF has a compact layout:
 
 The defaults are an A4 page, margins of 20 mm and 25 mm, and PDF/UA-1, so the PDF is tagged for assistive technology.
 Typst reads the fonts from the `fonts` folder of the extension.
-A page with margin content, such as a `.column-margin` block or a margin reference, keeps these margins and adds a note column of 40 mm, with a gap of 8 mm, on the right.
-The text column is then about 122 mm wide.
+
+### Margin content
+
+Margin content does not change the width of the page.
+A `.column-margin` block, an `.aside`, a margin figure or table, a margin caption, a margin reference and a margin citation all sit beside the paragraph that comes after them or that holds them.
+Only that paragraph gets narrower: its text column is about 122 mm wide, the note is 40 mm wide, and the gap is 8 mm.
+Every other paragraph, and the header and the footer, keep the full width of the page.
+Set `grid.margin-width` and `grid.gutter-width` in the front matter to change the width and the gap.
+
+If a block has no room for a note beside it, the note shows in place, under the block, in small muted text with a rule at its left.
+This happens for a code block, a table, a heading, a table cell, a page column and a `layout-ncol` cell, and for any block narrower than 60 mm.
+
+The `column-*` classes grow a block into the page margins, by a share of the margin on each side:
+
+| Class | Growth on each side |
+| --- | --- |
+| `.column-body-outset` | 25% of the margin (5 mm on A4) |
+| `.column-page-inset` | 37.5% of the margin (7.5 mm on A4) |
+| `.column-page`, `.column-screen`, `.column-screen-inset` | 50% of the margin (10 mm on A4) |
+| `.column-screen-inset-shaded` | 50% of the margin, with a tinted fill |
+
+The `-left` and `-right` forms of a class grow one side only.
+A block inside a page column, a callout or a grid keeps the width of its container.
+
+To get a note column on every page, as Quarto does, set `margin-geometry` yourself.
+Atelier then keeps Quarto's layout, and fills each key that you leave out:
+
+```yaml
+margin-geometry:
+  outer:
+    width: 40mm
+    separation: 8mm
+```
+
+The `alignment`, `dy` and `shift` attributes of a note have no effect when `margin-geometry` is not set.
 
 ### Page frame
 

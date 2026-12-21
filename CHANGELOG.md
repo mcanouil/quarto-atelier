@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
+- feat: Set `margin-geometry` in the front matter of a PDF to keep Quarto's note column on every page. Atelier fills each key that you leave out.
 - fix: A code block with the `.visually-hidden` class no longer shows a Code Window title bar, so nothing of it shows on the page. Atelier now embeds Code Window 1.11.1. (#248)
 - fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it. (#247)
 - fix: A Code Window that opens a callout no longer has extra space above its title bar. (#247)
@@ -35,8 +36,9 @@
 - fix: In a PDF, a code line with a long token, such as a URL or a path, wraps inside its code window and is no longer cut off.
 - fix: In a Reveal.js deck with numbered sections, a slide that continues after `---` keeps the section number of the slide it continues, and the table of contents lists the section once. Atelier now embeds Cascade 2.2.1.
 - fix: In a dark PDF, inline code no longer has a light box around it, and a code window with a long annotated line lays out in one pass, with its annotation marker on its line. Atelier now embeds Code Window 1.12.0.
-- fix: A PDF page with margin content keeps the margins of Atelier, 20 mm at the left and 25 mm at the top and bottom, and adds only the note column on the right. (#256)
+- fix: In a PDF, margin content no longer narrows the whole document. A margin note, figure, table, caption, reference or citation sits beside its own paragraph, and the other paragraphs, the header and the footer keep the full width of the page. (#256)
 - fix: The header and footer of a PDF page, and the rights line of the cover and of a chapter divider, keep the document margins when the document has margin content.
+- fix: In a PDF, the `column-body-outset`, `column-page`, `column-page-inset`, `column-screen` and `column-screen-inset` classes, and their `-left` and `-right` forms, grow a block into the page margins by a share of the margin, and a block in a page column keeps its width.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)
