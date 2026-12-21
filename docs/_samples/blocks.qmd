@@ -53,7 +53,7 @@ Write this in `notes.qmd`.
 
 ```{.bash .terminal}
 $ quarto --version
-1.12.1
+1.12.4
 ```
 
 {{< pagebreak >}}
@@ -62,7 +62,7 @@ $ quarto --version
 
 ::: {.prerequisites title="Before you start" duration="5 min"}
 
-- Quarto 1.12.1 or later.
+- Quarto 1.12.4 or later.
 - A text editor.
 
 :::
@@ -73,6 +73,6 @@ $ quarto --version
 
 ::: {.checkpoint duration="5 min"}
 
-The command `quarto --version` shows 1.12.1 or later.
+The command `quarto --version` shows 1.12.4 or later.
 
 :::

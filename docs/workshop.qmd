@@ -9,7 +9,7 @@ The pages in workshop mode get the workshop chrome.
 
 The [live demo workshop](demos/workshop-sidebar/index.html) uses each part that this page describes.
 The [workshop template](templates.qmd) gives you a workshop site to start from.
-Workshop mode needs Quarto 1.12.1 or later.
+Workshop mode needs Quarto 1.12.4 or later.
 
 ## Set the mode
 
@@ -252,7 +252,7 @@ It stays dark in both colour schemes.
 ````markdown
 ```{.bash .terminal}
 $ quarto --version
-1.12.1
+1.12.4
 ```
 ````
 
@@ -282,7 +282,7 @@ The default title is "Prerequisites".
 ```markdown
 ::: {.prerequisites title="Before you start" duration="5 min"}
 
-- Quarto 1.12.1 or later.
+- Quarto 1.12.4 or later.
 - A text editor.
 
 :::
@@ -297,7 +297,7 @@ The `title` and `duration` attributes are optional.
 ```markdown
 ::: {.checkpoint duration="5 min"}
 
-The command `quarto --version` shows 1.12.1 or later.
+The command `quarto --version` shows 1.12.4 or later.
 
 :::
 ```

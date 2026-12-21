@@ -11,7 +11,7 @@ Workshop mode changes the wording, the page duration and the course chrome of a 
 
 ## Installation
 
-Atelier needs Quarto 1.12.1 or later.
+Atelier needs Quarto 1.12.4 or later.
 Older releases drop the project's `extensions` options from any page that sets `extensions` in its own front matter, which breaks workshop mode.
 They also draw the announcement dismiss control so that the keyboard cannot reach it.
 

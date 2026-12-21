@@ -8,7 +8,7 @@ license: MIT
 metadata:
   author: Mickaël Canouil
 compatibility: >
-  Requires Quarto CLI 1.12.1 or later, Bash, and Git.
+  Requires Quarto CLI 1.12.4 or later, Bash, and Git.
   The social card and the published site assume a public GitHub repository.
 ---
 
