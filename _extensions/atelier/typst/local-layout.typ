@@ -15,16 +15,7 @@
 #let atelier-note-width = $if(atelier-note.width)$$atelier-note.width$$else$40mm$endif$
 #let atelier-note-gap = $if(atelier-note.gap)$$atelier-note.gap$$else$8mm$endif$
 #let atelier-note-depth = state("atelier-note-depth", 0)
-#let atelier-note-mute = state("atelier-note-mute", false)
 #let atelier-notes = state("atelier-notes", ())
-
-// Answer content whose notes show nothing: the contents and the page header,
-// so that a note in a heading shows once, under the heading.
-#let atelier-mute(body) = {
-  atelier-note-mute.update(true)
-  body
-  atelier-note-mute.update(false)
-}
 
 // Answer content with every note in it shown in place, so that a note in a
 // note, an aside or a page-foot footnote does not wait for a note cell. The
