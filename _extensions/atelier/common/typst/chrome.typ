@@ -136,10 +136,8 @@
   ),
 )))
 
-// Answer the header or the footer content, padded so that it spans the
-// header and footer frame. The pad comes from where the content starts and how
-// wide it is, so it works with any page margins, and it is negative when the
-// page is wider than the text area, for example with a note column.
+// Answer the header or the footer content, padded from where it starts to
+// the header and footer frame. The pad is negative over a note column.
 // - frame: auto to keep the width of the text area, or (left: length,
 //   right: length), the distances of the content from the page edges.
 // - body: the content of the header or of the footer.
@@ -154,8 +152,7 @@
 // Set up the pages of a document.
 // - paper: paper size.
 // - margin: page margins, or auto to keep the margins that the page has.
-// - frame: header and footer frame, auto or (left: length, right: length),
-//   as kit-page-frame() reads it.
+// - frame: header and footer frame, see kit-page-frame().
 // - header: content of the header of body pages, from kit-slots(), or none.
 // - footer: content of the footer of body pages, or none.
 // - edge: "gilded" for the gilded left edge of body pages, or none.

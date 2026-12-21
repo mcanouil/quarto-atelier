@@ -12,22 +12,11 @@
 --- (`margin.left`, `margin.x`, `margin.top`, `margin.bottom`, `margin.y`), so
 --- the page adds only the note column of Quarto on the right. It runs after
 --- the layout filters of Quarto, which write `margin-geometry`. It also
---- writes `atelier-frame`, the left and right document margins, so the
---- template keeps the header and the footer on them and not on the narrower
---- text area. A page without margin content has no `margin-geometry` and is
---- not touched.
+--- writes `atelier-frame`, the left and right margins, for the header and the
+--- footer. A page without margin content has no `margin-geometry` and is not
+--- touched.
 
 local DEFAULT_SIDE = '20mm'
-
---- Answer a margin value as a string, or the Atelier side margin when unset.
---- @param value any|nil
---- @return string
-local function side(value)
-  if value == nil then
-    return DEFAULT_SIDE
-  end
-  return pandoc.utils.stringify(value)
-end
 
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta
@@ -37,8 +26,8 @@ local function write_frame(meta)
   end
   local margin = type(meta.margin) == 'table' and meta.margin or {}
   meta['atelier-frame'] = pandoc.MetaMap({
-    left = side(margin.left or margin.x),
-    right = side(margin.right or margin.x),
+    left = pandoc.utils.stringify(margin.left or margin.x or DEFAULT_SIDE),
+    right = pandoc.utils.stringify(margin.right or margin.x or DEFAULT_SIDE),
   })
   return meta
 end
