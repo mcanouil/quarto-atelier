@@ -136,6 +136,9 @@ $workshop-theme.typ()$
   }
   show: kit-page.with(
     paper: meta.paper,
+$if(atelier-frame)$
+    frame: (left: $atelier-frame.left$, right: $atelier-frame.right$),
+$endif$
     header: if meta.header-shown { kit-slots(..meta.header) },
     footer: footer,
   )

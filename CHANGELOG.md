@@ -36,6 +36,7 @@
 - fix: In a Reveal.js deck with numbered sections, a slide that continues after `---` keeps the section number of the slide it continues, and the table of contents lists the section once. Atelier now embeds Cascade 2.2.1.
 - fix: In a dark PDF, inline code no longer has a light box around it, and a code window with a long annotated line lays out in one pass, with its annotation marker on its line. Atelier now embeds Code Window 1.12.0.
 - fix: A PDF page with margin content keeps the margins of Atelier, 20 mm at the left and 25 mm at the top and bottom, and adds only the note column on the right. (#256)
+- fix: The header and footer of a PDF page, and the rights line of the cover and of a chapter divider, keep the document margins when the document has margin content.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)
