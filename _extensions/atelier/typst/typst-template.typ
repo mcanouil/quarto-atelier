@@ -42,6 +42,7 @@ $if(margin-geometry)$
 #let atelier-mute(body) = body
 #let atelier-in-place(body) = body
 #let atelier-notes-flush() = none
+#let atelier-caption-beside(body) = body
 $else$
 $local-layout.typ()$
 $endif$
@@ -141,6 +142,9 @@ $endif$
   // Typst lays a footnote entry out with the styles in force where the page
   // is set, so this rule comes before `kit-page`.
   show footnote.entry: atelier-in-place
+$if(atelier-margin-captions)$
+  show: atelier-caption-beside
+$endif$
   show heading.where(level: 1): atelier-terminal-chapter
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }

@@ -82,6 +82,9 @@ local function render_mark(div)
   if classes:includes('atelier-notes-flush') then
     return pandoc.Blocks({ raw('#atelier-notes-flush()') })
   end
+  if classes:includes('atelier-caption-beside') then
+    return call('#atelier-caption-beside[', div.content)
+  end
   if classes:includes('atelier-margin-block') then
     return call('#atelier-margin-block[', div.content)
   end

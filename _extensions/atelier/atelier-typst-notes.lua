@@ -23,6 +23,7 @@
 --- Remove when: never. The local layout is Atelier design.
 
 local MARGIN_CLASSES = { 'column-margin', 'aside' }
+local CAPTION_KEYS = { 'cap-location', 'fig-cap-location', 'tbl-cap-location' }
 
 --- The identifier prefixes of Quarto's cross-reference types: floats,
 --- callouts, theorems, proofs, equations and sections. `crossref.custom`
@@ -56,20 +57,41 @@ local function in_margin(el)
   return false
 end
 
---- Whether a block is an image alone, as a paragraph or a figure.
+--- Answer the image of a block that is an image alone, as a paragraph or a
+--- figure, or nil.
 --- @param block pandoc.Block
---- @return boolean
+--- @return pandoc.Image|nil
 local function lone_image(block)
   if block.t == 'Para' then
-    return #block.content == 1 and block.content[1].t == 'Image'
+    if #block.content == 1 and block.content[1].t == 'Image' then
+      return block.content[1]
+    end
+    return nil
   end
-  return block.t == 'Figure'
+  if block.t == 'Figure' then
+    local found = nil
+    block:walk({
+      Image = function(image)
+        found = found or image
+      end,
+    })
+    return found
+  end
+  return nil
 end
 
+--- A margin block is a margin div, or a lone image that has a margin class.
 --- @param block pandoc.Block|nil
 --- @return boolean
 local function margin_block(block)
-  return block ~= nil and block.t == 'Div' and in_margin(block)
+  if block == nil then
+    return false
+  end
+  if block.t == 'Div' then
+    return in_margin(block)
+  end
+  local image = lone_image(block)
+  return image ~= nil and in_margin(image)
 end
 
 --- Whether an identifier names a cross-reference target.
@@ -122,6 +144,43 @@ end
 --- @return boolean
 local function is_float(div)
   return is_crossref(div.identifier)
+end
+
+--- Remove the margin value of a caption location key from the attributes of an
+--- element.
+--- @param el pandoc.Div|pandoc.Image
+--- @return boolean found
+local function strip_caption_location(el)
+  local found = false
+  for _, key in ipairs(CAPTION_KEYS) do
+    if el.attributes[key] == 'margin' then
+      el.attributes[key] = nil
+      found = true
+    end
+  end
+  return found
+end
+
+--- Answer a float whose caption goes beside it, with the margin value removed,
+--- or nil when the block has none.
+--- @param block pandoc.Block
+--- @return pandoc.Block|nil
+local function caption_beside(block)
+  local found = false
+  if block.t == 'Div' then
+    found = strip_caption_location(block)
+  elseif block.t == 'Para' or block.t == 'Figure' then
+    block = block:walk({
+      Image = function(image)
+        found = strip_caption_location(image) or found
+        return image
+      end,
+    })
+  end
+  if found then
+    return block
+  end
+  return nil
 end
 
 local place
@@ -189,6 +248,10 @@ place = function(blocks)
   local index = 1
   while index <= #blocks do
     local block = blocks[index]
+    local captioned = nil
+    if not margin_block(block) then
+      captioned = caption_beside(block)
+    end
     if margin_block(block) then
       local run = pandoc.Blocks({ block })
       while margin_block(blocks[index + 1]) do
@@ -196,13 +259,15 @@ place = function(blocks)
         run:insert(blocks[index])
       end
       local following = blocks[index + 1]
-      if following ~= nil and following.t == 'Para' and not lone_image(following) then
+      if following ~= nil and following.t == 'Para' and lone_image(following) == nil then
         out:insert(mark('atelier-beside', { mark('atelier-beside-note', run), following }))
         index = index + 1
       else
         out:insert(mark('atelier-margin-block', run))
       end
-    elseif (block.t == 'Para' or block.t == 'Plain') and not lone_image(block) and holds_inline_note(block) then
+    elseif captioned ~= nil then
+      out:insert(mark('atelier-caption-beside', { captioned }))
+    elseif (block.t == 'Para' or block.t == 'Plain') and lone_image(block) == nil and holds_inline_note(block) then
       out:insert(mark('atelier-beside', { block }))
     elseif block.t == 'Header' then
       local header, moved = heading_notes(block)
@@ -257,6 +322,12 @@ local function mark_notes(doc)
   end
   if margin.references then
     doc.meta['atelier-margin-references'] = true
+  end
+  for _, key in ipairs(CAPTION_KEYS) do
+    if doc.meta[key] ~= nil and pandoc.utils.stringify(doc.meta[key]) == 'margin' then
+      doc.meta[key] = nil
+      doc.meta['atelier-margin-captions'] = true
+    end
   end
   doc.blocks = place(doc.blocks)
   return doc

@@ -88,6 +88,22 @@
   )
 }
 
+// Answer the figures in a body with the body on the left and the caption on
+// the right, top aligned, in the note width. A figure with no room for both
+// keeps its caption under or over it.
+#let atelier-caption-beside(body) = {
+  show figure: it => layout(size => {
+    if it.caption == none or size.width < 3 * atelier-note-width { return it }
+    grid(
+      columns: (1fr, atelier-note-width),
+      column-gutter: atelier-note-gap,
+      it.body,
+      align(left + top, atelier-note-text(it.caption)),
+    )
+  })
+  body
+}
+
 // Answer a wide block as it is: placeholders for the names that Quarto calls.
 #let wideblock(side: "both", body) = body
 #let column-body-outset(side: "both", body) = body
