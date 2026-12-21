@@ -11,8 +11,26 @@
 --- filter keeps the left margin and the top and bottom margins of the document
 --- (`margin.left`, `margin.x`, `margin.top`, `margin.bottom`, `margin.y`), so
 --- the page adds only the note column of Quarto on the right. It runs after
---- the layout filters of Quarto, which write `margin-geometry`. A page
---- without margin content has no `margin-geometry` and is not touched.
+--- the layout filters of Quarto, which write `margin-geometry`. It also
+--- writes `atelier-frame`, the left and right margins, for the header and the
+--- footer. A page without margin content has no `margin-geometry` and is not
+--- touched.
+
+local DEFAULT_SIDE = '20mm'
+
+--- @param meta pandoc.Meta
+--- @return pandoc.Meta
+local function write_frame(meta)
+  if meta['margin-geometry'] == nil then
+    return meta
+  end
+  local margin = type(meta.margin) == 'table' and meta.margin or {}
+  meta['atelier-frame'] = pandoc.MetaMap({
+    left = pandoc.utils.stringify(margin.left or margin.x or DEFAULT_SIDE),
+    right = pandoc.utils.stringify(margin.right or margin.x or DEFAULT_SIDE),
+  })
+  return meta
+end
 
 -- Quarto ignores `margin.y` and gives a one-sided page an inner column when the
 -- document has margin content, so this filter writes the margins back.
@@ -38,5 +56,6 @@ local function keep_margins(meta)
 end
 
 return {
+  { Meta = write_frame },
   { Meta = keep_margins },
 }
