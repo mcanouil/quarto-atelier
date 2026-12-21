@@ -253,11 +253,9 @@ place = function(blocks)
   local index = 1
   while index <= #blocks do
     local block = blocks[index]
-    local captioned = nil
-    if not margin_block(block) then
-      captioned = caption_beside(block)
-    end
-    if margin_block(block) then
+    local is_margin = margin_block(block)
+    local captioned = not is_margin and caption_beside(block) or nil
+    if is_margin then
       local run = pandoc.Blocks({ block })
       while margin_block(blocks[index + 1]) do
         index = index + 1
