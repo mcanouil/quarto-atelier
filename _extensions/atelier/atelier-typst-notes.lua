@@ -300,8 +300,8 @@ end
 -- this reads them from Quarto's internal `param`, as `palette.lua` does for
 -- the brand. Without `param`, margin references and citations are not
 -- marked, and show as an aside at the end of the document.
--- Upstream: none filed.
--- Remove when: Quarto gives filters the values of `reference-location` and `citation-location`.
+-- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15559
+-- Remove when: the minimum Quarto version includes the fix.
 local function read_locations()
   if type(_G.param) ~= 'function' then
     return

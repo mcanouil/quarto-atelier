@@ -65,7 +65,8 @@ end
 -- `atelier-note-column` holds, wins, and the others come from the margins.
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15400 (margin.y ignored)
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14573 (margin.x mapped to the inner column)
--- Remove when: the minimum Quarto version includes both fixes.
+-- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15558 (partial margin-geometry)
+-- Remove when: the minimum Quarto version includes all three fixes.
 
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta
