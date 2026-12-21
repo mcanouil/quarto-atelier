@@ -24,6 +24,17 @@
 
 local MARGIN_CLASSES = { 'column-margin', 'aside' }
 
+--- The identifier prefixes of Quarto's cross-reference types: floats,
+--- callouts, theorems, proofs, equations and sections. `crossref.custom`
+--- adds the keys of the custom types of a document.
+local CROSSREF_PREFIXES = {
+  'fig', 'tbl', 'lst', 'nte', 'wrn', 'cau', 'tip', 'imp', 'prf', 'rem', 'sol',
+  'thm', 'lem', 'cor', 'prp', 'cnj', 'def', 'exm', 'exr', 'alg', 'eq', 'sec',
+}
+
+--- @type table<string, boolean>
+local crossref_prefixes = {}
+
 --- @type { references: boolean, citations: boolean }
 local margin = { references = false, citations = false }
 
@@ -61,6 +72,27 @@ local function margin_block(block)
   return block ~= nil and block.t == 'Div' and in_margin(block)
 end
 
+--- Whether an identifier names a cross-reference target.
+--- @param identifier string
+--- @return boolean
+local function is_crossref(identifier)
+  local prefix = identifier:match('^(%a+)%-')
+  return prefix ~= nil and crossref_prefixes[prefix] == true
+end
+
+--- Whether a citation is a citation and not a cross-reference, which is a
+--- `Cite` too at `pre-ast`.
+--- @param cite pandoc.Cite
+--- @return boolean
+local function cites_a_source(cite)
+  for _, citation in ipairs(cite.citations) do
+    if not is_crossref(citation.id) then
+      return true
+    end
+  end
+  return false
+end
+
 --- Whether a block holds an inline note. The body of a footnote is not read:
 --- a note in it shows in the footnote.
 --- @param block pandoc.Block
@@ -77,19 +109,19 @@ local function holds_inline_note(block)
     Span = function(span)
       found = found or in_margin(span)
     end,
-    Cite = function()
-      found = found or margin.citations
+    Cite = function(cite)
+      found = found or (margin.citations and cites_a_source(cite))
     end,
   })
   return found
 end
 
 --- Whether the filter keeps the inside of a div as it is: a cross-reference
---- float, whose caption must stay its caption.
+--- target, such as a float, whose caption must stay its caption.
 --- @param div pandoc.Div
 --- @return boolean
 local function is_float(div)
-  return div.identifier:match('^%a+%-') ~= nil
+  return is_crossref(div.identifier)
 end
 
 local place
@@ -212,6 +244,17 @@ end
 --- @return pandoc.Pandoc
 local function mark_notes(doc)
   read_locations()
+  for _, prefix in ipairs(CROSSREF_PREFIXES) do
+    crossref_prefixes[prefix] = true
+  end
+  local crossref = doc.meta.crossref
+  if type(crossref) == 'table' and type(crossref.custom) == 'table' then
+    for _, custom in ipairs(crossref.custom) do
+      if type(custom) == 'table' and custom.key ~= nil then
+        crossref_prefixes[pandoc.utils.stringify(custom.key)] = true
+      end
+    end
+  end
   if margin.references then
     doc.meta['atelier-margin-references'] = true
   end

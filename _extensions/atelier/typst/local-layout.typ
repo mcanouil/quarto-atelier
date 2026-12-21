@@ -14,7 +14,7 @@
 
 #let atelier-note-width = $if(atelier-note.width)$$atelier-note.width$$else$40mm$endif$
 #let atelier-note-gap = $if(atelier-note.gap)$$atelier-note.gap$$else$8mm$endif$
-#let atelier-note-open = state("atelier-note-open", false)
+#let atelier-note-depth = state("atelier-note-depth", 0)
 #let atelier-note-mute = state("atelier-note-mute", false)
 #let atelier-notes = state("atelier-notes", ())
 
@@ -27,11 +27,12 @@
 }
 
 // Answer content with every note in it shown in place, so that a note in a
-// note, an aside or a page-foot footnote does not wait for a note cell.
+// note, an aside or a page-foot footnote does not wait for a note cell. The
+// calls nest.
 #let atelier-in-place(body) = {
-  atelier-note-open.update(true)
+  atelier-note-depth.update(depth => depth + 1)
   body
-  atelier-note-open.update(false)
+  atelier-note-depth.update(depth => depth - 1)
 }
 
 #let atelier-note-text(body) = {
@@ -56,7 +57,7 @@
 // `shift` arguments have no effect with no note column.
 #let note(..args, body) = context {
   if atelier-note-mute.get() { return }
-  if atelier-note-open.get() or args.named().at("keep-order", default: false) {
+  if atelier-note-depth.get() > 0 or args.named().at("keep-order", default: false) {
     body
   } else {
     atelier-notes.update(notes => notes + (body,))
@@ -67,7 +68,7 @@
 // body as a note, or the number and the body in parentheses in place.
 #let column-sidenote(body) = context {
   let number = counter(footnote).display("1")
-  if atelier-note-open.get() {
+  if atelier-note-depth.get() > 0 {
     [ (#super(number) #body)]
   } else {
     super(number)
@@ -79,7 +80,12 @@
 // and the caption that Quarto passes, so that a reference to it resolves.
 #let notefigure(..args, body) = {
   let named = args.named()
-  figure(body, caption: named.at("caption", default: none), kind: named.kind, supplement: named.supplement)
+  figure(
+    body,
+    caption: named.at("caption", default: none),
+    kind: named.at("kind", default: auto),
+    supplement: named.at("supplement", default: auto),
+  )
 }
 
 // Answer a wide block as it is: placeholders for the names that Quarto calls.

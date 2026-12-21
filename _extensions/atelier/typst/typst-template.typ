@@ -138,6 +138,9 @@ $if(atelier-margin-references)$
   set footnote.entry(separator: none)
 $endif$
   show outline: atelier-mute
+  // Typst lays a footnote entry out with the styles in force where the page
+  // is set, so this rule comes before `kit-page`.
+  show footnote.entry: atelier-in-place
   show heading.where(level: 1): atelier-terminal-chapter
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
@@ -227,7 +230,6 @@ $endif$
     kit-contents(depth: meta.toc-depth, title: meta.toc-title)
     if switches.contents { pagebreak() }
   }
-  show footnote.entry: atelier-in-place
   body
   atelier-notes-flush()
   kit-citation-section()

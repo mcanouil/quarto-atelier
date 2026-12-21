@@ -11,9 +11,11 @@
 --- to `atelier-note`. It also turns the marks of `atelier-typst-notes.lua`
 --- into the calls of `typst/local-layout.typ`. It runs at `post-render`,
 --- after the layout filters of Quarto, which write `margin-geometry` and the
---- `note` calls. A document with `atelier-note-column` keeps its
---- `margin-geometry` and its margins; this filter writes `atelier-frame`, the
---- left and right margins, for the header and the footer.
+--- `note` calls. A document that keeps Quarto's note column, which the
+--- `atelier-note-column` metadata marks, keeps its `margin-geometry`; for it,
+--- this filter writes the margins back and writes `atelier-frame`, the left
+--- and right margins, for the header and the footer. No filter writes
+--- `atelier-note-column` yet, so every document has the local layout.
 
 local DEFAULT_SIDE = '20mm'
 
@@ -48,8 +50,9 @@ local function write_frame(meta)
   return meta
 end
 
--- Quarto ignores `margin.y` and gives a one-sided page an inner column when the
--- document has margin content, so this filter writes the margins back.
+-- With the note column, Quarto ignores `margin.y` and gives a one-sided page an
+-- inner column, so this filter writes the margins back. It applies only to a
+-- document that keeps the note column.
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15400 (margin.y ignored)
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14573 (margin.x mapped to the inner column)
 -- Remove when: the minimum Quarto version includes both fixes.
@@ -100,7 +103,8 @@ local function render_mark(div)
 end
 
 --- Copy the note width and gap of `margin-geometry` to `atelier-note`, and
---- delete `margin-geometry`, unless the document keeps the note column.
+--- delete `margin-geometry`, unless `atelier-note-column` marks a document
+--- that keeps the note column.
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta
 local function drop_geometry(meta)
