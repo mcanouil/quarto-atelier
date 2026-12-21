@@ -518,7 +518,6 @@ end
 return {
   { Meta = ctx.guard(publish) },
   {
-    Callout = typst_pdfua.mark_callout,
     BlockQuote = quote_attribution,
   },
   { Pandoc = mark_chapters },
