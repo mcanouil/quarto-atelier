@@ -803,7 +803,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   margin-top: calc(-1 * var(--atelier-slide-top, 0px));
   margin-right: calc(-1 * var(--atelier-slide-right, 0px));
   pointer-events: none;
-  shape-outside: var(--kit-motif);
+  shape-outside: var(--atelier-motif-shape, var(--kit-motif));
   shape-margin: 16px;
 }
 

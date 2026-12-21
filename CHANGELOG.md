@@ -39,6 +39,7 @@
 - fix: In a PDF, margin content no longer narrows the whole document. A margin note, figure, table, caption, reference or citation sits beside its own paragraph, and the other paragraphs, the header and the footer keep the full width of the page. (#256)
 - fix: The header and footer of a PDF page, and the rights line of the cover and of a chapter divider, keep the document margins when the document has margin content.
 - fix: In a PDF, the `column-body-outset`, `column-page`, `column-page-inset`, `column-screen` and `column-screen-inset` classes, and their `-left` and `-right` forms, grow a block into the page margins by a share of the margin, and a block in a page column keeps its width.
+- fix: In a Reveal.js deck, a long section heading wraps around the whole corner motif, so its second line no longer runs under the lowest dots of the terminal preset.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)
