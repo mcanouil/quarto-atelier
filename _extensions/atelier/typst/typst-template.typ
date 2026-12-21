@@ -39,7 +39,31 @@ $styles.typ()$
 $workshop-theme.typ()$
 
 $if(margin-geometry)$
-#let atelier-mute(body) = body
+// A document with Quarto's note column: the contents and the page header show
+// no note, so that a note in a heading shows once, under the heading. The
+// wrappers take the names that Quarto's filters call and keep its helpers.
+#let atelier-note-mute = state("atelier-note-mute", false)
+#let atelier-mute(body) = {
+  atelier-note-mute.update(true)
+  body
+  atelier-note-mute.update(false)
+}
+#let note = {
+  let quarto-note = note
+  (..args, body) => context {
+    if not atelier-note-mute.get() { quarto-note(..args, body) }
+  }
+}
+#let column-sidenote = {
+  let quarto-sidenote = column-sidenote
+  body => context {
+    if atelier-note-mute.get() {
+      super(counter(footnote).display("1"))
+    } else {
+      quarto-sidenote(body)
+    }
+  }
+}
 #let atelier-in-place(body) = body
 #let atelier-notes-flush() = none
 #let atelier-caption-beside(body) = body

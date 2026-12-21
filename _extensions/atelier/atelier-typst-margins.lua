@@ -13,9 +13,8 @@
 --- after the layout filters of Quarto, which write `margin-geometry` and the
 --- `note` calls. A document that keeps Quarto's note column, which the
 --- `atelier-note-column` metadata marks, keeps its `margin-geometry`; for it,
---- this filter writes the margins back and writes `atelier-frame`, the left
---- and right margins, for the header and the footer. No filter writes
---- `atelier-note-column` yet, so every document has the local layout.
+--- this filter completes the geometry, writes the margins back and writes
+--- `atelier-frame`, the left and right margins, for the header and the footer.
 
 local DEFAULT_SIDE = '20mm'
 
@@ -50,9 +49,20 @@ local function write_frame(meta)
   return meta
 end
 
--- With the note column, Quarto ignores `margin.y` and gives a one-sided page an
--- inner column, so this filter writes the margins back. It applies only to a
--- document that keeps the note column.
+--- @param value pandoc.MetaValue|nil
+--- @param default string
+--- @return string
+local function text(value, default)
+  if value == nil then
+    return default
+  end
+  return pandoc.utils.stringify(value)
+end
+
+-- With the note column, Quarto ignores `margin.y`, gives a one-sided page an
+-- inner column, and leaves a partial `margin-geometry` that does not compile.
+-- This writes every key of the geometry: a key that the user gave, which
+-- `atelier-note-column` holds, wins, and the others come from the margins.
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15400 (margin.y ignored)
 -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14573 (margin.x mapped to the inner column)
 -- Remove when: the minimum Quarto version includes both fixes.
@@ -61,16 +71,27 @@ end
 --- @return pandoc.Meta
 local function keep_margins(meta)
   local geometry = meta['margin-geometry']
-  local margin = meta.margin
-  if geometry == nil or type(margin) ~= 'table' then
+  if geometry == nil then
     return meta
   end
-  local left = margin.left or margin.x
-  if left ~= nil then
-    geometry.inner = { far = pandoc.utils.stringify(left), width = '0pt', separation = '0pt' }
-  end
+  local margin = type(meta.margin) == 'table' and meta.margin or {}
+  local given = type(meta['atelier-note-column']) == 'table' and meta['atelier-note-column'] or {}
+  local inner = type(given.inner) == 'table' and given.inner or {}
+  local outer = type(given.outer) == 'table' and given.outer or {}
+  geometry.inner = {
+    far = text(inner.far, text(margin.left or margin.x, DEFAULT_SIDE)),
+    width = text(inner.width, '0pt'),
+    separation = text(inner.separation, '0pt'),
+  }
+  geometry.outer = {
+    far = text(outer.far, text(margin.right or margin.x, DEFAULT_SIDE)),
+    width = text(outer.width, '40mm'),
+    separation = text(outer.separation, '8mm'),
+  }
+  geometry.clearance = text(given.clearance, '12pt')
   margin.top = margin.top or margin.y
   margin.bottom = margin.bottom or margin.y
+  meta.margin = margin
   return meta
 end
 

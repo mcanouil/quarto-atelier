@@ -20,6 +20,11 @@
 --- An inline note is a `.column-margin` or `.aside` span, a footnote under
 --- `reference-location: margin`, or a citation under
 --- `citation-location: margin`.
+---
+--- A document that sets `margin-geometry` keeps Quarto's note column instead.
+--- The filter copies the keys that the user gave to `atelier-note-column`, so
+--- that `atelier-typst-margins.lua` can tell them from the keys that Quarto
+--- computes, and it marks nothing, the caption keys included.
 --- Remove when: never. The local layout is Atelier design.
 
 local MARGIN_CLASSES = { 'column-margin', 'aside' }
@@ -305,9 +310,35 @@ local function read_locations()
   margin.citations = _G.param('citation-location', 'document') == 'margin'
 end
 
+--- Answer the geometry keys that the user gave as plain strings.
+--- @param geometry pandoc.MetaValue
+--- @return table
+local function given_geometry(geometry)
+  local given = {}
+  if type(geometry) ~= 'table' then
+    return given
+  end
+  for _, side in ipairs({ 'inner', 'outer' }) do
+    if type(geometry[side]) == 'table' then
+      given[side] = {}
+      for key, value in pairs(geometry[side]) do
+        given[side][key] = pandoc.utils.stringify(value)
+      end
+    end
+  end
+  if geometry.clearance ~= nil then
+    given.clearance = pandoc.utils.stringify(geometry.clearance)
+  end
+  return given
+end
+
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function mark_notes(doc)
+  if doc.meta['margin-geometry'] ~= nil then
+    doc.meta['atelier-note-column'] = pandoc.MetaMap(given_geometry(doc.meta['margin-geometry']))
+    return doc
+  end
   read_locations()
   for _, prefix in ipairs(CROSSREF_PREFIXES) do
     crossref_prefixes[prefix] = true
