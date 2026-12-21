@@ -162,20 +162,17 @@
 // A page with a kit-page-surface() mark takes the header, footer and
 // background of the mark. The header and the footer only decorate, so they
 // are artefacts. PDF/UA-1 forbids a link in an artefact, so a link in their
-// text shows as its text. Typst 0.15 makes a citation, a cross-reference and
-// a footnote a link that no `show link` rule reaches, so they show nothing.
-// A hidden footnote still steps the footnote counter, so the counter is put
-// back after the furniture.
+// text shows as its text. In Typst 0.15 a citation, a cross-reference and a
+// footnote are links that no `show link` rule reaches, so they are hidden. A
+// hidden footnote still steps the footnote counter, so it steps it back.
 #let kit-page(paper: "a4", margin: auto, frame: auto, header: none, footer: none, edge: none, background: none, body) = {
   assert(edge in (none, "gilded"), message: "kit-page: edge must be \"gilded\" or none, not " + repr(edge) + ".")
-  let furniture(content) = pdf.artifact(context {
-    let footnotes = counter(footnote).get()
+  let furniture(content) = pdf.artifact({
     show link: it => it.body
     show cite: none
     show ref: none
-    show footnote: none
+    show footnote: it => counter(footnote).update(n => n - 1)
     text(size: 8pt, fill: kit-paint("muted"), content)
-    counter(footnote).update(footnotes)
   })
   let surface() = {
     let own = kit-page-surface-at(here().page())
