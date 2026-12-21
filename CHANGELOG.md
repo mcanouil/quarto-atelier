@@ -35,6 +35,7 @@
 - fix: In a PDF, a code line with a long token, such as a URL or a path, wraps inside its code window and is no longer cut off.
 - fix: In a Reveal.js deck with numbered sections, a slide that continues after `---` keeps the section number of the slide it continues, and the table of contents lists the section once. Atelier now embeds Cascade 2.2.1.
 - fix: In a dark PDF, inline code no longer has a light box around it, and a code window with a long annotated line lays out in one pass, with its annotation marker on its line. Atelier now embeds Code Window 1.12.0.
+- fix: A PDF page with margin content keeps the margins of Atelier, 20 mm at the left and 25 mm at the top and bottom, and adds only the note column on the right. (#256)
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)

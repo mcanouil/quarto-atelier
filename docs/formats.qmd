@@ -60,6 +60,8 @@ By default, the PDF has a compact layout:
 
 The defaults are an A4 page, margins of 20 mm and 25 mm, and PDF/UA-1, so the PDF is tagged for assistive technology.
 Typst reads the fonts from the `fonts` folder of the extension.
+A page with margin content, such as a `.column-margin` block or a margin reference, keeps these margins and adds a note column of 40 mm, with a gap of 8 mm, on the right.
+The text column is then about 122 mm wide.
 
 ### Page frame
 
