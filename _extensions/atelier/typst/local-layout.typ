@@ -1,0 +1,136 @@
+// Atelier - Typst local layout
+// Margin content with no note column on the page. A margin note sits beside
+// the paragraph that follows it, in a grid cell of `atelier-note-width`, or in
+// an aside in place when no paragraph follows or the text is too narrow. The
+// template includes this partial only when the document has no
+// `margin-geometry`: then Quarto defines none of its margin helpers, and the
+// helpers here take the names that Quarto's filters call (`note`,
+// `notefigure`, `column-sidenote`, `wideblock` and the `column-*` helpers).
+// Remove when: never. The local layout is Atelier design.
+//
+// @license MIT
+// @copyright 2026 Mickaël Canouil
+// @author Mickaël Canouil
+
+#let atelier-note-width = $if(atelier-note.width)$$atelier-note.width$$else$40mm$endif$
+#let atelier-note-gap = $if(atelier-note.gap)$$atelier-note.gap$$else$8mm$endif$
+#let atelier-note-open = state("atelier-note-open", false)
+#let atelier-note-mute = state("atelier-note-mute", false)
+#let atelier-notes = state("atelier-notes", ())
+
+// Answer content whose notes show nothing: the contents and the page header,
+// so that a note in a heading shows once, under the heading.
+#let atelier-mute(body) = {
+  atelier-note-mute.update(true)
+  body
+  atelier-note-mute.update(false)
+}
+
+// Answer content with every note in it shown in place, so that a note in a
+// note, an aside or a page-foot footnote does not wait for a note cell.
+#let atelier-in-place(body) = {
+  atelier-note-open.update(true)
+  body
+  atelier-note-open.update(false)
+}
+
+#let atelier-note-text(body) = {
+  set text(size: 0.85em, fill: atelier-colour("muted"))
+  set par(justify: false)
+  show figure: set block(width: 100%)
+  body
+}
+
+// Answer notes as a block as wide as its container, with a rule on the left.
+#let atelier-aside(body) = block(
+  width: 100%,
+  inset: (left: 0.8em, y: 0.2em),
+  stroke: (left: 1.5pt + atelier-colour("control-border")),
+  atelier-note-text(body),
+)
+
+// Answer a margin note: in place in an open note cell, or under the
+// `keep-order` argument that Quarto passes only for a margin table caption;
+// nothing in the contents and the page header; else the note waits for the
+// next `atelier-beside` or `atelier-notes-flush`. The `alignment`, `dy` and
+// `shift` arguments have no effect with no note column.
+#let note(..args, body) = context {
+  if atelier-note-mute.get() { return }
+  if atelier-note-open.get() or args.named().at("keep-order", default: false) {
+    body
+  } else {
+    atelier-notes.update(notes => notes + (body,))
+  }
+}
+
+// Answer a footnote under `reference-location: margin`: its number, and its
+// body as a note, or the number and the body in parentheses in place.
+#let column-sidenote(body) = context {
+  let number = counter(footnote).display("1")
+  if atelier-note-open.get() {
+    [ (#super(number) #body)]
+  } else {
+    super(number)
+    atelier-notes.update(notes => notes + ([#super(number) #body],))
+  }
+}
+
+// Answer a margin figure as a figure in place, with the kind, the supplement
+// and the caption that Quarto passes, so that a reference to it resolves.
+#let notefigure(..args, body) = {
+  let named = args.named()
+  figure(body, caption: named.at("caption", default: none), kind: named.kind, supplement: named.supplement)
+}
+
+// Answer a wide block as it is: placeholders for the names that Quarto calls.
+#let wideblock(side: "both", body) = body
+#let column-body-outset(side: "both", body) = body
+#let column-page-inset(side: "both", body) = body
+#let column-screen-inset(side: "both", body) = body
+#let column-screen-inset-shaded(body) = body
+
+// Answer block margin content that has no paragraph to sit beside, as an
+// aside in place.
+#let atelier-margin-block(body) = atelier-in-place(atelier-aside(body))
+
+// Answer the notes that wait, shown in place, after `before`, or nothing.
+#let atelier-pending(before: none) = context {
+  let pending = atelier-notes.get()
+  if pending.len() > 0 {
+    before
+    atelier-in-place(pending.join(parbreak()))
+  }
+}
+
+// Answer a block with its notes beside it: `note`, the block margin content
+// before it, then the notes that its body stores. When the text cell would be
+// narrower than one and a half note widths, the notes stack around the block.
+// The note cell reads the stored notes after the block in document order,
+// with no query, so the layout converges for a citation in a margin footnote.
+#let atelier-beside(note: none, body) = {
+  layout(size => {
+    if size.width - atelier-note-width - atelier-note-gap < 1.5 * atelier-note-width {
+      if note != none { atelier-margin-block(note) }
+      body
+      context if atelier-notes.get().len() > 0 { atelier-aside(atelier-pending()) }
+    } else {
+      grid(
+        columns: (1fr, atelier-note-width),
+        column-gutter: atelier-note-gap,
+        body,
+        atelier-note-text({
+          if note != none { atelier-in-place(note) }
+          atelier-pending(before: if note != none { parbreak() })
+        }),
+      )
+    }
+  })
+  atelier-notes.update(())
+}
+
+// Answer the notes that no block took, as an aside, so that no note is lost.
+#let atelier-notes-flush() = context {
+  let pending = atelier-notes.get()
+  if pending.len() > 0 { atelier-margin-block(pending.join(parbreak())) }
+  atelier-notes.update(())
+}

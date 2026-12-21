@@ -38,6 +38,14 @@ $styles.typ()$
 
 $workshop-theme.typ()$
 
+$if(margin-geometry)$
+#let atelier-mute(body) = body
+#let atelier-in-place(body) = body
+#let atelier-notes-flush() = none
+$else$
+$local-layout.typ()$
+$endif$
+
 #let atelier-body-font = state("atelier-body-font", ())
 
 // Answer the corner motif of the preset, placed in the top right corner of
@@ -124,6 +132,12 @@ $workshop-theme.typ()$
   atelier-document-fonts.update(fonts)
   kit-kicker-tracking.update(0.08em)
   show: atelier-elements
+$if(atelier-margin-references)$
+  // Quarto hides the footnote entries under `reference-location: margin`, so
+  // the page foot would show an empty separator.
+  set footnote.entry(separator: none)
+$endif$
+  show outline: atelier-mute
   show heading.where(level: 1): atelier-terminal-chapter
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
@@ -139,7 +153,7 @@ $workshop-theme.typ()$
 $if(atelier-frame)$
     frame: (left: $atelier-frame.left$, right: $atelier-frame.right$),
 $endif$
-    header: if meta.header-shown { kit-slots(..meta.header) },
+    header: if meta.header-shown { atelier-mute(kit-slots(..meta.header)) },
     footer: footer,
   )
   let divider = (
@@ -213,7 +227,9 @@ $endif$
     kit-contents(depth: meta.toc-depth, title: meta.toc-title)
     if switches.contents { pagebreak() }
   }
+  show footnote.entry: atelier-in-place
   body
+  atelier-notes-flush()
   kit-citation-section()
   context if kit-citation-data.final() != none { kit-chapter-end() }
   if switches.closing {
