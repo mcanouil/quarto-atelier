@@ -16,14 +16,10 @@
 			// So the dark bundle counts as active only when the alternate (dark)
 			// sheets are enabled and the body is dark.
 			var darkSheets = document.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate");
-			var darkBundleInactive = function () {
-				return darkSheets.length > 0 && !(
-					document.body.classList.contains("quarto-dark") &&
-					[].every.call(darkSheets, function (sheet) { return sheet.rel === "stylesheet"; })
-				);
-			};
-			var needsToggle = darkBundleInactive();
-			if (needsToggle) {
+			var darkBundleActive =
+				document.body.classList.contains("quarto-dark") &&
+				[].every.call(darkSheets, function (sheet) { return sheet.rel === "stylesheet"; });
+			if (darkSheets.length > 0 && !darkBundleActive) {
 				applyDarkScheme();
 			}
 		}
