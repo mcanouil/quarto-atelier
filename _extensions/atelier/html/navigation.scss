@@ -1113,14 +1113,6 @@ $atelier-icon-reader: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000
   padding-block: 0.4rem;
 }
 
-// The title of that bar is an h6, which takes the heading ink and so reads
-// dark on a dark bar. It takes the ink of the bar.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15306
-// Remove when: the minimum Quarto version includes the fix.
-#quarto-embed-header h6 {
-  color: inherit;
-}
-
 // Glightbox paints the backdrop at 0.7 black from a rule of the same weight, so the
 // selector is one element heavier.
 body .goverlay {
