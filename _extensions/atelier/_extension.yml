@@ -238,6 +238,8 @@ contributes:
       font-paths: fonts
       pdf-standard: ua-1
       filters:
+        - path: atelier-typst-notes.lua
+          at: pre-ast
         - atelier-typst.lua
         - path: bundled/typst-extras.lua
           at: post-quarto
@@ -260,6 +262,7 @@ contributes:
         - typst/data.typ
         - typst/styles.typ
         - typst/workshop-theme.typ
+        - typst/local-layout.typ
         - typst/typst-template.typ
         - typst/typst-show.typ
     revealjs:

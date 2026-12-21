@@ -38,6 +38,41 @@ $styles.typ()$
 
 $workshop-theme.typ()$
 
+// Answer content whose notes show nothing: the contents and the page header,
+// so that a note in a heading shows once, under the heading.
+#let atelier-note-mute = state("atelier-note-mute", false)
+#let atelier-mute(body) = {
+  atelier-note-mute.update(true)
+  body
+  atelier-note-mute.update(false)
+}
+
+$if(margin-geometry)$
+// A document with Quarto's note column: the wrapper takes the name that
+// Quarto's filters call and keeps its helper.
+#let note = {
+  let quarto-note = note
+  (..args, body) => context {
+    if not atelier-note-mute.get() { quarto-note(..args, body) }
+  }
+}
+#let column-sidenote = {
+  let quarto-sidenote = column-sidenote
+  body => context {
+    if atelier-note-mute.get() {
+      super(counter(footnote).display("1"))
+    } else {
+      quarto-sidenote(body)
+    }
+  }
+}
+#let atelier-in-place(body) = body
+#let atelier-notes-flush() = none
+#let atelier-caption-beside(body) = body
+$else$
+$local-layout.typ()$
+$endif$
+
 #let atelier-body-font = state("atelier-body-font", ())
 
 // Answer the corner motif of the preset, placed in the top right corner of
@@ -124,6 +159,18 @@ $workshop-theme.typ()$
   atelier-document-fonts.update(fonts)
   kit-kicker-tracking.update(0.08em)
   show: atelier-elements
+$if(atelier-margin-references)$
+  // Quarto hides the footnote entries under `reference-location: margin`, so
+  // the page foot would show an empty separator.
+  set footnote.entry(separator: none)
+$endif$
+  show outline: atelier-mute
+  // Typst lays a footnote entry out with the styles in force where the page
+  // is set, so this rule comes before `kit-page`.
+  show footnote.entry: atelier-in-place
+$if(atelier-margin-captions)$
+  show: atelier-caption-beside
+$endif$
   show heading.where(level: 1): atelier-terminal-chapter
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
@@ -136,7 +183,10 @@ $workshop-theme.typ()$
   }
   show: kit-page.with(
     paper: meta.paper,
-    header: if meta.header-shown { kit-slots(..meta.header) },
+$if(atelier-frame)$
+    frame: (left: $atelier-frame.left$, right: $atelier-frame.right$),
+$endif$
+    header: if meta.header-shown { atelier-mute(kit-slots(..meta.header)) },
     footer: footer,
   )
   let divider = (
@@ -211,6 +261,7 @@ $workshop-theme.typ()$
     if switches.contents { pagebreak() }
   }
   body
+  atelier-notes-flush()
   kit-citation-section()
   context if kit-citation-data.final() != none { kit-chapter-end() }
   if switches.closing {
