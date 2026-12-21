@@ -470,9 +470,34 @@ local function publish(meta)
   return meta
 end
 
+--- The class that marks a level-1 heading with content, so `mark_slide`
+--- makes it a content slide. `mark_slide` takes it off again.
+local CONTENT_CLASS = 'atelier-content-heading'
+
+--- Mark each level-1 heading that a block other than a heading follows,
+--- before the next heading. A `Div#refs` counts as content. A bare heading,
+--- whose slide Pandoc fills later, stays a section slide.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc
+local function mark_content_headings(doc)
+  local current
+  for _, block in ipairs(doc.blocks) do
+    if block.t == 'Header' then
+      current = block.level == 1 and block or nil
+    elseif current ~= nil then
+      if deck_base.is_section(current, SLIDE_LEVEL) then
+        current.classes:insert(CONTENT_CLASS)
+      end
+      current = nil
+    end
+  end
+  return doc
+end
+
 --- Turn a heading into its slide type. A level-1 heading starts a section
 --- slide when the slides are deeper: flat, with no number, on the section
---- colour of its scheme, and with the motif. A heading with the `dark` class
+--- colour of its scheme, and with the motif, unless content follows it (see
+--- `mark_content_headings`), which makes it a content slide. A heading with the `dark` class
 --- starts a dark slide. Reveal.js paints the background of a slide on its own
 --- layer, so each one gets its colour.
 --- @param header pandoc.Header
@@ -483,7 +508,11 @@ local function mark_slide(header)
   end
   local dark = header.classes:includes(deck_base.DARK_CLASS)
   deck_base.merge_state(header.attr)
-  if deck_base.is_section(header, SLIDE_LEVEL) then
+  local content, position = header.classes:find(CONTENT_CLASS)
+  if content ~= nil then
+    header.classes:remove(position)
+  end
+  if content == nil and deck_base.is_section(header, SLIDE_LEVEL) then
     if header.attributes['background-color'] == nil then
       header.attributes['background-color'] = dark and deck.dark_section_bg or deck.section_bg
     end
@@ -549,5 +578,6 @@ end
 
 return {
   { Meta = atelier.ctx.guard(publish) },
+  { Pandoc = mark_content_headings },
   { Header = mark_slide, Div = fill_footer },
 }

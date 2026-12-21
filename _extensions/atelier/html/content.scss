@@ -18,6 +18,14 @@
 
 /*-- scss:rules --*/
 
+.theorem .theorem-title strong {
+  color: var(--atelier-accent-text);
+}
+
+.proof .proof-title em {
+  color: var(--atelier-muted);
+}
+
 $_atelier-callout-hues: (
   "note": $callout-color-note,
   "tip": $callout-color-tip,

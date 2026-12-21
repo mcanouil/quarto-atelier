@@ -152,6 +152,7 @@
 #let kit-citation-section() = context {
   let data = kit-citation-data.final()
   if data != none {
+    kit-back-matter-next.update(true)
     heading(level: 1, numbering: none, data.title)
     block(below: 0.6em, text(fill: kit-surface-at("muted"), data.label))
     data.body
@@ -188,6 +189,7 @@
       grid-table
     })
   } else {
+    kit-back-matter-next.update(true)
     heading(level: 1, numbering: none, title)
     grid-table
   }

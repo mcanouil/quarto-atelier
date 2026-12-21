@@ -9,6 +9,34 @@
 - fix: When content covers the table of contents or the sidebar, the toggle that Quarto shows in its place keeps the gap under the header, with a border on all four sides. (#247)
 - fix: On an about page, the title rule lines up with the title when the template centres it, and the motif no longer shows. (#247)
 - fix: The sidebar of the workshop template no longer keeps an empty search box when the search moves to a navbar, so its contents start just under the header. (#247)
+- fix: Callout borders, and the border of the announcement bar, now have a contrast of 3:1 or more against the page in HTML, Reveal.js and Typst, in both colour schemes.
+- fix: The labels of a Mermaid diagram have a contrast of 4.5:1 on the page and on the node fill, and the node outline 3:1, in every preset and both colour schemes.
+- fix: In the terminal preset, a minimal callout keeps the solid bar on its left side.
+- fix: In the terminal preset, the closing links no longer show the "- " marker.
+- fix: In HTML, the title of a theorem is in the accent colour and the title of a proof is muted, and the text of both stays in the body colour.
+- fix: In a Reveal.js deck, a terminal block shows no line numbers unless the block sets `code-line-numbers`, and with them on the prompt follows the number. The three dots of its title bar are as wide as three dots.
+- fix: In a Reveal.js deck, the footnotes of a slide have a contrast of 4.5:1 on a dark background.
+- fix: In a Reveal.js deck, the markers of code annotations have a contrast of 4.5:1 on the code, and the popup of a note on a dark slide takes the dark colours.
+- fix: In a Reveal.js deck, the veil panel opens above the footer row and uses the font of the preset.
+- fix: In a Reveal.js deck, the table of contents leaves out the end matter slides and shows two columns above eight entries, so it no longer runs into the footer.
+- fix: In a Reveal.js deck, a level-1 heading with content under it makes a content slide with a slide number, not a section slide.
+- fix: In a Reveal.js deck, the funding, author contributions and citation slides keep the type size of the other slides, with a smaller body, and scroll when they are long.
+- fix: In a Reveal.js deck, every content slide keeps a band at the bottom clear for the footer row.
+- fix: In a Reveal.js deck, the title of a theorem is in the accent colour and the title of a proof is muted.
+- fix: In a PDF, only the highlight marks that Atelier draws set the text colour, so a highlight from another source, such as a highlighted span on a dark page, keeps its own colour.
+- fix: In a PDF, an icon takes the colour of the text by default, so it stays visible on a dark page.
+- fix: In a PDF, inline code and a key written with the `kbd` shortcode have the same chip, and the colour swatch of a colour value sits inside the chip.
+- fix: In a PDF, the bullets of a list use glyphs from the bundled fonts, so no glyph comes from a fallback font.
+- fix: In a PDF, the title of a theorem is in the accent colour and the title of a proof is muted, and the text of both stays in the body colour.
+- fix: In a PDF, a `::: {#refs}` div holds the bibliography under its own heading, and the bibliography is not printed again at the end. A PDF with no citation, counting `nocite` and the answers of a workshop, has no bibliography.
+- fix: In a PDF with chapter dividers, the funding, the author contributions, the bibliography and the citation start a new page with no divider page. An unnumbered chapter keeps its divider.
+- fix: In a PDF, a `<footer>` at the end of a block quote is the attribution of the quote, and it stays on the page of the last paragraph.
+- fix: In a PDF, an image with a fixed width larger than the column, such as a Mermaid diagram, is scaled down to the column.
+- fix: In a PDF, a code line with a long token, such as a URL or a path, wraps inside its code window and is no longer cut off.
+- fix: In a Reveal.js deck with numbered sections, a slide that continues after `---` keeps the section number of the slide it continues, and the table of contents lists the section once. Atelier now embeds Cascade 2.2.1.
+- fix: In a dark PDF, inline code no longer has a light box around it, and a code window with a long annotated line lays out in one pass, with its annotation marker on its line. Atelier now embeds Code Window 1.12.0.
+- fix: A PDF page with margin content keeps the margins of Atelier, 20 mm at the left and 25 mm at the top and bottom, and adds only the note column on the right. (#256)
+- docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 
 ## 0.19.0 (2026-12-18)
 

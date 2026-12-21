@@ -155,7 +155,7 @@ Run it with `--check` to find a difference between the `.theme` files and these 
 Atelier targets WCAG 2.2 AA in both colour schemes, for each brand.
 
 - Text has a contrast of 4.5:1 or more against its background.
-- Borders of controls, the progress fill, and the focus ring have a contrast of 3:1 or more.
+- Borders of controls and callouts, the progress fill, and the focus ring have a contrast of 3:1 or more.
 
 Atelier moves a brand colour towards black or white until it has this contrast.
 A colour that already has the contrast does not change.

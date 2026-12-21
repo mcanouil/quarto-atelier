@@ -60,6 +60,8 @@ By default, the PDF has a compact layout:
 
 The defaults are an A4 page, margins of 20 mm and 25 mm, and PDF/UA-1, so the PDF is tagged for assistive technology.
 Typst reads the fonts from the `fonts` folder of the extension.
+A page with margin content, such as a `.column-margin` block or a margin reference, keeps these margins and adds a note column of 40 mm, with a gap of 8 mm, on the right.
+The text column is then about 122 mm wide.
 
 ### Page frame
 
@@ -139,6 +141,10 @@ The HTML pages of a book also read `chapter-contents`.
 | `closing-page`     | A closing page at the end, with the closing text and a colophon.                             |
 
 : The report switches of `atelier-typst`. {.striped .hover tbl-colwidths="[22,78]"}
+
+With `chapter-dividers`, a level-1 heading with the class `.unnumbered` also gets a divider page, with the label "Chapter" and no number.
+The end matter that Atelier adds gets no divider page: the funding, the author contributions, the bibliography, and the citation each start a new page with their heading.
+A level-1 heading just before a `::: {#refs}` div is the heading of the bibliography, so it also gets no divider page.
 
 The contents page of a chapter lists two heading levels under the chapter.
 Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels, such as `chapter-toc-depth: 1` for the sections only.
@@ -221,6 +227,12 @@ It shows the slide number as "n/total" and a progress bar.
   A long title gets a smaller size.
 - Each level-1 heading makes a section slide, painted with the chrome colours of the site.
   With `slide-level: 1`, a level-1 heading makes a content slide instead.
+  A level-1 heading that has content under it, before the next heading, makes a content slide too, with a slide number and no motif.
+  For a reference list, add a `::: {#refs}` div under the heading, because Quarto fills a bare `# References` after the filters run, so Atelier makes it a section slide.
+- A table of contents slide (`toc: true`) shows two columns when it has more than eight entries.
+  It leaves out the slides of the end matter (references, funding, author contributions and citation).
+  Each of these slides keeps the type size of the other slides, with its body at 0.7em, and scrolls if it is longer than the slide.
+- Each content slide keeps a band at the bottom clear for the footer row, so content does not reach the footer.
 - A slide with the class `.dark` uses the dark colours.
 - The menu button and the chalkboard buttons sit at the bottom left of each slide, and the footer comes after them, on the same centre line.
 - The footer has three slots.
@@ -280,6 +292,8 @@ These steps show nothing new, and a PDF export prints the slide once for each st
 - The report switches have no effect in HTML and Reveal.js.
 - Typst cannot read WOFF2 fonts.
   Atelier holds static TrueType cuts of its fonts for this reason.
+- A Mermaid diagram in a PDF uses the light Mermaid colours, whatever the brand mode.
+  For a dark PDF, set `theme: dark` under `mermaid` in the front matter.
 - Typst uses an installed font before a font in the `fonts` folder of the extension.
   If your computer has a variable cut of an Atelier font, such as `AtkinsonHyperlegibleMono[wght].ttf`, the PDF can show the text in a very light weight.
   To use the fonts of the extension, set the environment variable `TYPST_IGNORE_SYSTEM_FONTS=true` before you render.
