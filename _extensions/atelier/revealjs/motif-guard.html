@@ -12,19 +12,20 @@
 	// distances from the corner to the content box of the slide, in slide
 	// pixels. The script then centres the slide again, as Reveal.js does,
 	// because the content can wrap to more lines around the float.
-	// CSS Shapes sizes a `shape-outside` image as a background image of
-	// `background-size: auto` in the margin box of the float. The mask SVG has
-	// a `viewBox` but no `width` and `height`, so a float that is lower than it
-	// is wide gets a smaller motif in its top left corner. The script gives the
-	// float a copy of the mask with the width of the float as its size.
 	(() => {
 		const SELECTOR = "section.kit-section.kit-motif";
 		const ROUNDS = 3;
-		const SVG_START = "%3Csvg%20";
+		const shapeSizes = new WeakMap();
 
-		const sizedMask = (slide, size) => {
+		// CSS Shapes contain-fits an image with no natural size into the margin
+		// box of the float, so a float cut short would get a smaller motif.
+		const sizeShape = (slide) => {
+			const size = Math.round(parseFloat(getComputedStyle(slide, "::before").width));
+			if (shapeSizes.get(slide) === size) return;
+			shapeSizes.set(slide, size);
 			const mask = getComputedStyle(slide).getPropertyValue("--kit-motif").trim();
-			return mask.replace(SVG_START, `${SVG_START}width=%22${size}%22%20height=%22${size}%22%20`);
+			const sized = mask.replace("%3Csvg%20", `%3Csvg%20width=%22${size}%22%20height=%22${size}%22%20`);
+			slide.style.setProperty("--atelier-motif-shape", sized);
 		};
 
 		const contentBottom = (slide) => {
@@ -46,6 +47,7 @@
 		const place = (slide, height) => {
 			const layer = slide.slideBackgroundElement;
 			if (!layer || slide.offsetWidth === 0) return;
+			sizeShape(slide);
 			for (let round = 0; round < ROUNDS; round += 1) {
 				const box = slide.getBoundingClientRect();
 				const corner = layer.getBoundingClientRect();
@@ -57,7 +59,6 @@
 				slide.style.setProperty("--atelier-slide-right", `${right}px`);
 				slide.style.setProperty("--atelier-motif-cut", "0px");
 				const size = parseFloat(getComputedStyle(slide, "::before").width);
-				slide.style.setProperty("--atelier-motif-shape", sizedMask(slide, size));
 				const floatBottom = parseFloat(style.paddingTop) - top + size;
 				const cut = Math.min(contentBottom(slide) - floatBottom, 0);
 				slide.style.setProperty("--atelier-motif-cut", `${cut}px`);

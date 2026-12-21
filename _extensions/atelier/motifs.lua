@@ -54,10 +54,7 @@ local function data_url(markup)
 end
 
 --- Answer the CSS value that draws a motif as a mask. The SVG has no natural
---- size, so a box contain-fits it. `revealjs/motif-guard.html` gives the deck
---- float a copy with the width of the float as its size, so that the motif
---- keeps its width and its top right corner in a float that ends at the bottom
---- of the slide content.
+--- size: `revealjs/motif-guard.html` gives the deck float a sized copy.
 --- @param name string A motif name of `M.name`
 --- @return string Such as `url("data:image/svg+xml,...")`
 function M.mask(name)
