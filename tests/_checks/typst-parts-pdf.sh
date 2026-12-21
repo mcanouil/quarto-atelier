@@ -5,7 +5,8 @@ set -euo pipefail
 # Check hook: the PDF text of the typst-parts cases.
 #
 # Usage: typst-parts-pdf.sh <case>
-#   <case> nested-heading, running-header, appendix-letters, title-block,
+#   <case> nested-heading, running-header, running-header-marks,
+#          appendix-letters, title-block,
 #          cover, cover-terminal, dividers, chapter-contents, slots,
 #          slots-default, slots-no-rights or slots-empty-centre.
 #
@@ -125,6 +126,15 @@ running_gamma() {
 	[ -n "${page}" ] && header_ends_with "${page}" Gamma
 }
 
+# Succeed when the page after a chapter heading ends its header with a text.
+# $1 extended regular expression of the heading line in the body.
+# $2 text that ends the header.
+running_mark() {
+	local page
+	page="$(first_page_with "$1")"
+	[ -n "${page}" ] && header_ends_with $((page + 1)) "$2"
+}
+
 # Succeed when the affiliation shows its name only.
 affiliation_name() {
 	pdf_has '^[[:space:]]*Riverlab[[:space:]]*$' && pdf_lacks 'Lyon'
@@ -214,6 +224,16 @@ running-header)
 		running_closing
 	expect "running-top-margin" "Gamma on its own page, under a 40 mm top margin" \
 		running_gamma
+	;;
+running-header-marks)
+	expect "running-cite" "Alpha with no citation in the header after the Alpha heading" \
+		running_mark '^[[:space:]]*1[[:space:]]+Alpha' Alpha
+	expect "running-footnote" "Beta with no footnote mark in the header after the Beta heading" \
+		running_mark '^[[:space:]]*2[[:space:]]+Beta' Beta
+	expect "running-footnote-number" "the footnote of the Beta heading numbered 1, not counted again in the header" \
+		pdf_has '^[[:space:]]*2[[:space:]]+Beta1[[:space:]]*$'
+	expect "running-ref" "Gamma after, with no cross-reference, in the header after the Gamma heading" \
+		running_mark '^[[:space:]]*3[[:space:]]+Gamma' 'Gamma after'
 	;;
 appendix-letters)
 	expect "appendix-letter-in-contents" "the letter A in the number column of the appendix entry" \

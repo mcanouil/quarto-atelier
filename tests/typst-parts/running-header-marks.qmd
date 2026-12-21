@@ -1,0 +1,32 @@
+---
+title: Survival analysis
+number-sections: true
+bibliography: running-header-marks.bib
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A citation, a footnote and a cross-reference in a chapter heading leave the heading text in the running header, and the PDF passes PDF/UA-1, which forbids links in the header.
+        check: bash _checks/typst-parts-pdf.sh running-header-marks
+    atelier-typst:
+      noErrors: true
+---
+
+# Alpha [@quill2026] {#sec-alpha}
+
+{{< lipsum 7 >}}
+
+{{< pagebreak >}}
+
+# Beta^[A note in the heading.]
+
+{{< lipsum 7 >}}
+
+{{< pagebreak >}}
+
+# Gamma after @sec-alpha
+
+{{< lipsum 7 >}}
