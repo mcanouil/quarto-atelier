@@ -225,6 +225,10 @@ contributes:
         # takes its TeX source.
         typst-extras:
           math-alt-fallback: tex
+        # Atelier styles inline code itself, so the code-window box would add a
+        # light halo behind it in a dark PDF.
+        code-window:
+          inline-code-background: false
       papersize: a4
       margin:
         x: 20mm
@@ -283,6 +287,8 @@ contributes:
       filters:
         - path: bundled/cascade.lua
           at: pre-ast
+        - path: bundled/cascade-continuation-number.lua
+          at: post-quarto
         - bundled/codefrag.lua
         - path: bundled/tabset.lua
           at: pre-ast
