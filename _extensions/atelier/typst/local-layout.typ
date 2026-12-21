@@ -104,12 +104,47 @@
   body
 }
 
-// Answer a wide block as it is: placeholders for the names that Quarto calls.
-#let wideblock(side: "both", body) = body
-#let column-body-outset(side: "both", body) = body
-#let column-page-inset(side: "both", body) = body
-#let column-screen-inset(side: "both", body) = body
-#let column-screen-inset-shaded(body) = body
+// Answer a side margin of the page, in points: `key` is `left` or `right`.
+// `auto` and relative values resolve as in `kit-page-top-margin`.
+#let atelier-side-margin(key) = {
+  let margin = page.margin
+  let value = if type(margin) == dictionary {
+    margin.at(key, default: margin.at("x", default: margin.at("rest", default: auto)))
+  } else {
+    margin
+  }
+  if value == auto { return calc.min(page.width, page.height) * 2.5 / 21 }
+  if type(value) == ratio { return value * page.width }
+  if type(value) == relative { return value.length.to-absolute() + value.ratio * page.width }
+  value.to-absolute()
+}
+
+// Answer a block grown into the side margins by a share of each margin. The
+// block grows only when its container is the full text width, so it keeps the
+// width of a page column, a callout or a grid. `side` is `both`, `left`,
+// `right`, `inner` or `outer`; the page has one parity, so `inner` is the left.
+#let atelier-wide(side, share, body) = layout(size => {
+  let left = atelier-side-margin("left")
+  let right = atelier-side-margin("right")
+  if calc.abs(page.width - left - right - size.width) > 0.5pt { return body }
+  let grow-left = if side in ("both", "left", "inner") { share * left } else { 0pt }
+  let grow-right = if side in ("both", "right", "outer") { share * right } else { 0pt }
+  pad(left: -grow-left, right: -grow-right, body)
+})
+
+// Answer a wide block. Quarto calls `wideblock` for `column-page` and
+// `column-screen` alike, so both grow by half of the margin: text nearer to
+// the edge leaves the safe print area, which is 10 mm from the edge on A4.
+#let wideblock(side: "both", body) = atelier-wide(side, 50%, body)
+#let column-body-outset(side: "both", body) = atelier-wide(side, 25%, body)
+#let column-page-inset(side: "both", body) = atelier-wide(side, 37.5%, body)
+#let column-screen-inset(side: "both", body) = atelier-wide(side, 50%, body)
+#let column-screen-inset-shaded(body) = atelier-wide("both", 50%, block(
+  width: 100%,
+  fill: atelier-colour("accent-soft"),
+  inset: 1em,
+  body,
+))
 
 // Answer block margin content that has no paragraph to sit beside, as an
 // aside in place.
