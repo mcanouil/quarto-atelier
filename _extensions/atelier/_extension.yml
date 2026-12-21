@@ -243,6 +243,8 @@ contributes:
           at: post-quarto
         - path: atelier-typst-bibliography.lua
           at: post-quarto
+        - path: atelier-typst-margins.lua
+          at: post-render
         - path: atelier-typst-code.lua
           at: post-quarto
       template-partials:
