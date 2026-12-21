@@ -28,19 +28,12 @@ local function keep_margins(meta)
   if geometry == nil or type(margin) ~= 'table' then
     return meta
   end
-  local function length(...)
-    for _, key in ipairs({ ... }) do
-      if margin[key] ~= nil then
-        return pandoc.utils.stringify(margin[key])
-      end
-    end
-  end
-  local left = length('left', 'x')
+  local left = margin.left or margin.x
   if left ~= nil then
-    geometry.inner = { far = left, width = '0pt', separation = '0pt' }
+    geometry.inner = { far = pandoc.utils.stringify(left), width = '0pt', separation = '0pt' }
   end
-  margin.top = margin.top or length('y')
-  margin.bottom = margin.bottom or length('y')
+  margin.top = margin.top or margin.y
+  margin.bottom = margin.bottom or margin.y
   return meta
 end
 
