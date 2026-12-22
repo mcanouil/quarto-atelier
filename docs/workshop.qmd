@@ -527,7 +527,7 @@ Quarto shortcodes in `text` and in the file do not expand.
 Put `closing` in the front matter of the one page that ends the workshop.
 Do not set it in `_quarto.yml`.
 There it reaches every page, and each page repeats the closing, the funding and the CRediT table.
-A deck that cites sources shows a references slide before the closing slide.
+A deck that cites sources shows a references slide after its last slide, and before the closing slide when it has one.
 
 These pictures show the closing in each format.
 The PDF and the deck also show the CRediT table.

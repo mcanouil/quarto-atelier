@@ -42,7 +42,7 @@
 - fix: In a Reveal.js deck, a long section heading wraps around the whole corner motif, so its second line no longer runs under the lowest dots of the terminal preset.
 - fix: A PDF with a citation, a cross-reference or a footnote in a chapter heading now passes the PDF/UA-1 check. The page header shows the heading without them.
 - fix: In a Reveal.js deck, a section heading followed by `---`, by speaker notes or by the end of the deck keeps the look of a section slide.
-- fix: In a Reveal.js deck, the bibliography of a section goes on a slide of its own after the section slide, with or without a `#refs` div.
+- fix: In a Reveal.js deck, the bibliography goes on a slide of its own, with or without a `#refs` div, so it no longer shrinks the section slide or the last content slide.
 - fix: In a Reveal.js deck, no focus ring shows around a whole slide after the arrow keys go through a tabset. Links, tabs and buttons keep their ring.
 - fix: In HTML, a display equation no longer shows a vertical scroll bar. A wide equation still scrolls sideways.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
