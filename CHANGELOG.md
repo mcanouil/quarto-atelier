@@ -40,6 +40,7 @@
 - fix: The header and footer of a PDF page, and the rights line of the cover and of a chapter divider, keep the document margins when the document has margin content.
 - fix: In a PDF, the `column-body-outset`, `column-page`, `column-page-inset`, `column-screen` and `column-screen-inset` classes, and their `-left` and `-right` forms, grow a block into the page margins by a share of the margin, and a block in a page column keeps its width.
 - fix: In a Reveal.js deck, a long section heading wraps around the whole corner motif, so its second line no longer runs under the lowest dots of the terminal preset.
+- fix: A PDF with a citation, a cross-reference or a footnote in a chapter heading now passes the PDF/UA-1 check. The page header shows the heading without them.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.
