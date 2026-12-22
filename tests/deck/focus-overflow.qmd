@@ -10,7 +10,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: In a headless browser, the slide number, the menu button and a link on a slide show a focus ring with a contrast of 3:1 or more, no text or image of a probed slide passes the edge of the slide, and axe-core finds no violation in the deck.
+        description: In a headless browser, the slide number, the menu button and a link on a slide show a focus ring with a contrast of 3:1 or more, a slide that holds the focus shows none, no text or image of a probed slide passes the edge of the slide, and axe-core finds no violation in the deck.
         check: bash _checks/deck-probe.sh
     atelier-revealjs:
       noErrors: true

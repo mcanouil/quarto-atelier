@@ -1,0 +1,24 @@
+---
+title: References with no division
+format: atelier-revealjs
+bibliography: references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck that cites sources and ends on a section heading, with no refs division, gets a references slide after the section slide.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="references" class="[^"]*kit-section[^"]*"'
+          - '<section id="atelier-references" class="[^"]*level2[^"]*smaller scrollable[^"]*">\s*<h2>References</h2>\s*<div id="refs"'
+        - - '<section id="references" class="[^"]*(smaller|scrollable)'
+---
+
+# Evidence
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+# References

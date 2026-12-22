@@ -41,6 +41,10 @@
 - fix: In a PDF, the `column-body-outset`, `column-page`, `column-page-inset`, `column-screen` and `column-screen-inset` classes, and their `-left` and `-right` forms, grow a block into the page margins by a share of the margin, and a block in a page column keeps its width.
 - fix: In a Reveal.js deck, a long section heading wraps around the whole corner motif, so its second line no longer runs under the lowest dots of the terminal preset.
 - fix: A PDF with a citation, a cross-reference or a footnote in a chapter heading now passes the PDF/UA-1 check. The page header shows the heading without them.
+- fix: In a Reveal.js deck, a section heading followed by `---`, by speaker notes or by the end of the deck keeps the look of a section slide.
+- fix: In a Reveal.js deck, the bibliography of a section goes on a slide of its own after the section slide, with or without a `#refs` div.
+- fix: In a Reveal.js deck, no focus ring shows around a whole slide after the arrow keys go through a tabset. Links, tabs and buttons keep their ring.
+- fix: In HTML, a display equation no longer shows a vertical scroll bar. A wide equation still scrolls sideways.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.

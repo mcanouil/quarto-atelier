@@ -63,6 +63,12 @@ $code-block-font-size: 0.6em !default;
   outline-offset: 2px;
 }
 
+// revealjs-a11y moves the focus to the new slide. A slide is not a control, so
+// it draws no ring.
+.reveal .slides section[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 .reveal .slides section li::marker {
   color: var(--atelier-accent-text);
 }

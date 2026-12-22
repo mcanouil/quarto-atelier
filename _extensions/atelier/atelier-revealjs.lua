@@ -474,30 +474,41 @@ end
 --- makes it a content slide. `mark_slide` takes it off again.
 local CONTENT_CLASS = 'atelier-content-heading'
 
---- Mark each level-1 heading that a block other than a heading follows,
---- before the next heading. A `Div#refs` counts as content. A bare heading,
---- whose slide Pandoc fills later, stays a section slide.
+--- Mark each section heading that has content on its slide, and give the
+--- bibliography of a section a slide of its own, with the title of the
+--- section. Quarto shrinks the slide that holds `Div#refs`, so the
+--- bibliography cannot stay on the section slide.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
-local function mark_content_headings(doc)
-  local current
+local function arrange_sections(doc)
+  local blocks = pandoc.Blocks({})
+  local section, on_slide = nil, false
   for _, block in ipairs(doc.blocks) do
     if block.t == 'Header' then
-      current = block.level == 1 and block or nil
-    elseif current ~= nil then
-      if deck_base.is_section(current, SLIDE_LEVEL) then
-        current.classes:insert(CONTENT_CLASS)
+      section = deck_base.is_section(block, SLIDE_LEVEL) and block or nil
+      on_slide = true
+    elseif section ~= nil and block.t == 'Div' and block.identifier == 'refs' then
+      blocks:insert(pandoc.Header(SLIDE_LEVEL, section.content:clone(),
+        pandoc.Attr(section.identifier .. '-list', { 'unnumbered', 'unlisted' })))
+      section = nil
+    elseif section ~= nil and deck_base.shows_on_slide(block) then
+      if on_slide then
+        section.classes:insert(CONTENT_CLASS)
       end
-      current = nil
+      section = nil
+    elseif block.t == 'HorizontalRule' then
+      on_slide = false
     end
+    blocks:insert(block)
   end
+  doc.blocks = blocks
   return doc
 end
 
 --- Turn a heading into its slide type. A level-1 heading starts a section
 --- slide when the slides are deeper: flat, with no number, on the section
 --- colour of its scheme, and with the motif, unless content follows it (see
---- `mark_content_headings`), which makes it a content slide. A heading with the `dark` class
+--- `arrange_sections`), which makes it a content slide. A heading with the `dark` class
 --- starts a dark slide. Reveal.js paints the background of a slide on its own
 --- layer, so each one gets its colour.
 --- @param header pandoc.Header
@@ -578,6 +589,6 @@ end
 
 return {
   { Meta = atelier.ctx.guard(publish) },
-  { Pandoc = mark_content_headings },
+  { Pandoc = arrange_sections },
   { Header = mark_slide, Div = fill_footer },
 }

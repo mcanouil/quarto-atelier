@@ -5,7 +5,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: Section slides are flat with no number and keep a long title at its size; a dark section and a dark slide take the dark state, an author state is merged, and the deck script is linked once.
+        description: Section slides are flat with no number and keep a long title at its size; a dark section and a dark slide take the dark state, an author state is merged, and the deck script is linked once. A slide break, speaker notes or the end of the deck after a heading leaves a section slide, and text makes a content slide.
     atelier-revealjs:
       noErrors: true
       ensureFileRegexMatches:
@@ -14,9 +14,13 @@ _quarto:
           - '<section id="dark-part" class="[^"]*dark kit-section[^"]*has-dark-background[^"]*" data-background-color="#[0-9a-f]+" data-state="atelier-no-number-state kit-dark">'
           - '<section id="after-dark" class="[^"]*has-dark-background[^"]*" data-background-color="#[0-9a-f]+" data-state="kit-dark">'
           - '<section id="own-state" class="slide level2" data-state="mine">'
+          - '<section id="slide-break" class="[^"]*kit-section[^"]*"'
+          - '<section id="speaker-notes" class="[^"]*kit-section[^"]*"'
+          - '<section id="last-part" class="[^"]*kit-section[^"]*"'
           - 'kit-deck-1\.0\.0/deck\.js'
         - - 'class="kit-section-number"'
           - '<section id="own-state"[^>]* state='
+          - '<section id="with-text" class="[^"]*kit-section'
 ---
 
 # First
@@ -32,3 +36,21 @@ A paragraph.
 ## After dark {.dark}
 
 A paragraph.
+
+# Slide break
+
+---
+
+A paragraph on the next slide.
+
+# Speaker notes
+
+::: {.notes}
+A note for the speaker.
+:::
+
+# With text
+
+A paragraph.
+
+# Last part

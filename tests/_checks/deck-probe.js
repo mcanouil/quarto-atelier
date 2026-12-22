@@ -11,6 +11,8 @@
  *   read with the control focused as a keyboard user focuses it, against the
  *   background around the control, and the ratio it needs (3:1, WCAG 2.2
  *   success criterion 1.4.11). A control with no ring reads 0.
+ * - "<slide> slidefocus <style>": the outline style of the slide itself when it
+ *   holds the keyboard focus.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -122,6 +124,20 @@
     element.blur();
   }
 
+  // Focus the slide as revealjs-a11y does on a change of slide.
+  function measureSlideFocus(slide, section) {
+    var tabindex = section.getAttribute("tabindex");
+    section.setAttribute("tabindex", "-1");
+    section.focus({ focusVisible: true, preventScroll: true });
+    if (section.matches(":focus-visible")) {
+      lines.push([slide, "slidefocus", getComputedStyle(section).outlineStyle].join(" "));
+    } else {
+      lines.push([slide, "error", "slide_not_focus_visible"].join(" "));
+    }
+    section.blur();
+    if (tabindex === null) { section.removeAttribute("tabindex"); } else { section.setAttribute("tabindex", tabindex); }
+  }
+
   // Each line box of text and each image of the slide, in slide pixels from
   // the top left corner of the slide area, against the width and height of
   // the slide in the Reveal.js configuration.
@@ -159,6 +175,7 @@
   function measureSlide(slide) {
     var section = document.getElementById(slide);
     measureOverflow(slide, section);
+    measureSlideFocus(slide, section);
     var controls = [
       ["menu-button-ring", ".reveal .slide-menu-button a"],
       ["slide-number-ring", ".reveal .slide-number a"],
