@@ -109,8 +109,8 @@ html .callout > .callout-header > .callout-btn-toggle[aria-expanded] {
 // `div.sourceCode` around it and the copy button beside it. The copy button
 // would then float over the text as a Tab stop for code that is not on screen.
 // Hide both with the block.
-// Upstream: none filed (WCAG 2.4.3)
-// Remove when: Quarto hides the frame and the copy button of a hidden code block.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15562
+// Remove when: the minimum Quarto version includes the fix.
 html div.sourceCode:has(> pre.visually-hidden) {
   border: none;
 }
