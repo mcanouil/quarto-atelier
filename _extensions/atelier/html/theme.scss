@@ -1261,16 +1261,6 @@ $atelier-icon-moon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/s
   margin-top: 1em;
 }
 
-// In the sidebar tools row, Quarto sizes the tool icons from the font size of
-// the row, but the toggle glyph from the root font size, so the toggle is
-// larger than the icons beside it. Size the glyph from the row instead.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15179
-// Remove when: the minimum Quarto version includes the fix.
-.sidebar-navigation .quarto-color-scheme-toggle .bi::before {
-  width: 1em;
-  height: 1em;
-}
-
 $scrollbar-track: body-mix(94%);
 $scrollbar-thumb: body-mix(72%);
 

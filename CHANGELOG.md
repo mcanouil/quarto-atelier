@@ -41,6 +41,8 @@
 - fix: In a PDF, the `column-body-outset`, `column-page`, `column-page-inset`, `column-screen` and `column-screen-inset` classes, and their `-left` and `-right` forms, grow a block into the page margins by a share of the margin, and a block in a page column keeps its width.
 - fix: In a Reveal.js deck, a long section heading wraps around the whole corner motif, so its second line no longer runs under the lowest dots of the terminal preset.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
+- build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
+  Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.
 
 ## 0.19.0 (2026-12-18)
 

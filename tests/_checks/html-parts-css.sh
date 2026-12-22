@@ -25,8 +25,8 @@ fi
 
 expect "annotation-marker-accent" "markers on var(--kit-accent) with var(--kit-on-accent)" \
 	has "${css}" 'background-color:var(--kit-accent);color:var(--kit-on-accent)'
-expect "annotation-gutter-code-bg" "the gutter backing on var(--kit-code-bg)" \
-	has "${css}" '.code-annotation-gutter-bg{background-color:var(--kit-code-bg)}'
+expect "annotation-gutter-clear" "the gutter cleared over the code surface" \
+	has "${css}" 'html .code-annotation-gutter{background-color:rgba(0,0,0,0)}'
 expect "copy-icon-mask" "the copy icon drawn as a mask" \
 	grep -qE '\.code-copy-button>\.bi::before\{[^}]*mask:' "${css}"
 expect "mermaid-subgraph-paper" "the Mermaid subgraph fill mixed from var(--kit-paper)" \

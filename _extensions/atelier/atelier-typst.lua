@@ -16,8 +16,7 @@
 --- document language when the `language` metadata does not set them. The DOI and the keywords go into `atelier-doi` and
 --- `atelier-keywords` as Typst strings.
 --- The filter also writes the `<footer>` that ends a block quote as the
---- attribution of the quote, marks each callout with its type and appearance, marks
---- the chapters, the parts and the nested level-1 headings with
+--- attribution of the quote, and marks the chapters, the parts and the nested level-1 headings with
 --- `common/lua/chapters.lua`. `atelier-typst-code.lua` writes the inline code.
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
@@ -31,7 +30,6 @@ local fonts = loader.common('fonts')
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local common_motifs = loader.common('motifs')
 local chapters = loader.common('chapters')
-local typst_pdfua = loader.common('typst-pdfua')
 local logo = loader.common('logo')
 local authors = loader.common('authors')
 local escape = loader.common('escape')
@@ -518,7 +516,6 @@ end
 return {
   { Meta = ctx.guard(publish) },
   {
-    Callout = typst_pdfua.mark_callout,
     BlockQuote = quote_attribution,
   },
   { Pandoc = mark_chapters },

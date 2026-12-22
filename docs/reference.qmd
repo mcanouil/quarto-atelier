@@ -228,7 +228,7 @@ Atelier contains twenty-one extensions, so you do not install them yourself.
 The `atelier-html`, `atelier-typst` and `atelier-revealjs` formats run the filters and shortcodes of each extension that supports the format.
 Each shortcode works in all three formats.
 The last column of the table lists the formats that run each extension.
-Atelier needs Quarto 1.12.1 or later.
+Atelier needs Quarto 1.12.4 or later.
 Older releases remove the `extensions` options of the project from a page that sets `extensions` in its front matter.
 They also draw the dismiss control of the announcement bar so that the keyboard cannot reach it.
 
@@ -446,7 +446,6 @@ language:
 | `atelier-home`                   | `Home`                               | `Accueil`                                   |
 | `atelier-logo-link`              | `{site} — home`                      | `{site} — accueil`                          |
 | `atelier-version`                | `Version`                            | `Version`                                   |
-| `atelier-opens-in-new-tab`       | ` (opens in a new tab)`            | ` (s'ouvre dans un nouvel onglet)`        |
 
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
@@ -481,9 +480,7 @@ To change one of these texts, set its key under `language`, as for an `atelier-*
 | `kit-toc-link-copied`      | `Link copied`                                | `Lien copié`                                               |
 | `kit-code-window`          | `Code`                                       | `Code`                                                     |
 | `kit-footnote-back`        | `Back to note {n} in the text`               | `Retour à la note {n} dans le texte`                       |
-| `kit-toc-title`            | `On this page`                               | `Sur cette page`                                           |
 | `kit-table-scroll`         | `Scrollable table`                           | `Tableau défilant`                                         |
-| `kit-navigation-toggle`    | `Toggle navigation`                          | `Afficher ou masquer la navigation`                        |
 | `kit-task-done`            | `Done`                                       | `Fait`                                                     |
 | `kit-task-open`            | `Not done`                                   | `À faire`                                                  |
 

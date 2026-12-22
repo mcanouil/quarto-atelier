@@ -43,8 +43,6 @@ expect "a11y-focus-forced" "the Highlight focus ring in forced colours" \
 	css_matches 'forced-colors: *active\)\{[^}]*focus-visible[^}]*\{outline-color:Highlight'
 expect "a11y-common-rules" "the common accessibility rules in the theme" \
 	css_matches '\.footnote-back\{[^}]*min-width:24px'
-expect "a11y-back-to-top" "the patched back-to-top link kept in reach, transparent until it has focus" \
-	css_matches '#quarto-back-to-top\[data-kit-focusable\][^{]*\{display:inline-block ?!important'
 expect "a11y-table-scroll" "a scroll box of its own for each table" \
 	css_matches '\.kit-table-scroll\{[^}]*overflow-x:auto'
 
