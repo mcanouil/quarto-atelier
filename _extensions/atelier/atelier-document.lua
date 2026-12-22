@@ -131,15 +131,15 @@ end
 --- @param doc pandoc.Pandoc
 --- @return boolean
 local function ends_on_section(doc)
-  local bare = false
-  for _, block in ipairs(doc.blocks) do
+  for index = #doc.blocks, 1, -1 do
+    local block = doc.blocks[index]
     if block.t == 'Header' then
-      bare = deck_base.is_section(block, PANDOC_WRITER_OPTIONS.slide_level or 2)
+      return deck_base.is_section(block, PANDOC_WRITER_OPTIONS.slide_level or 2)
     elseif deck_base.shows_on_slide(block) then
-      bare = false
+      return false
     end
   end
-  return bare
+  return false
 end
 
 --- Finish a deck: a references slide when the deck cites the bibliography
