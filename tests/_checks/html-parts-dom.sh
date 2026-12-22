@@ -22,7 +22,7 @@ find_browser
 
 dom="$(mktemp)"
 trap 'rm -f "${dom}"' EXIT
-"${browser_bin}" --headless=new --disable-gpu --no-first-run --virtual-time-budget=3000 \
+"${browser_bin}" --headless=new --disable-gpu --no-first-run --use-mock-keychain --virtual-time-budget=3000 \
 	--dump-dom "file://${output}" >"${dom}" 2>/dev/null
 
 case "$1" in

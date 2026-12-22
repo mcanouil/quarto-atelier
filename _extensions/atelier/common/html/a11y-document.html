@@ -101,6 +101,15 @@
 			floatingToggle.remove();
 		}
 
+		// Navbar menus: Quarto gives each dropdown toggle role="button", but the
+		// toggle is still a link, and Space does not press a link. Add the Space
+		// key of a button.
+		// Upstream: none filed (WCAG 2.1.1)
+		// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
+		// Remove when: Quarto toggles are <button> elements, or open on Space.
+		// Not SCSS: a key handler is a DOM change, which CSS cannot make.
+		document.querySelectorAll("a.dropdown-toggle").forEach(pressOnEnterAndSpace);
+
 		// Search overlay: Quarto opens it as a plain <div> over the page. Screen
 		// readers and Tab still reach the page behind it, the result count is not
 		// announced, the magnifier is a Tab stop that only closes the overlay, and
