@@ -4,7 +4,8 @@ set -euo pipefail
 
 # Check hook: a deck read in a headless browser. The slide number, the menu
 # button and each link of a probed slide show a focus ring of 3:1 or more, no
-# text or image passes the edge of a probed slide, and axe-core finds no
+# text or image passes the edge of a probed slide, a slide that holds the
+# focus shows no ring, and axe-core finds no
 # violation in the deck, other than the findings that
 # tests/_axe-baseline.json accepts.
 #
@@ -84,10 +85,20 @@ ring_readable() {
 	} END { exit (bad || !found) }' <<<"${probe_lines}"
 }
 
+# Succeed when the probe read the focus style of a slide and no slide draws a
+# ring around itself.
+slide_without_ring() {
+	awk '$2 == "slidefocus" {
+		found = 1
+		if ($3 != "none") { print "# " $0; bad = 1 }
+	} END { exit (bad || !found) }' <<<"${probe_lines}"
+}
+
 expect "deck-probe-complete" "text read on every probed slide, with no probe error" probe_complete
 expect "deck-overflow" "no text or image past the edge of a slide" inside_slides
 expect "deck-focus-slide-number" "a focus ring of 3:1 or more on the slide number" ring_readable slide-number-ring
 expect "deck-focus-menu-button" "a focus ring of 3:1 or more on the menu button" ring_readable menu-button-ring
 expect "deck-focus-link" "a focus ring of 3:1 or more on a link of a slide" ring_readable link-ring
+expect "deck-focus-slide" "no focus ring around a slide that holds the keyboard focus" slide_without_ring
 expect "deck-axe" "no axe-core finding at 1440 and 320 pixels" axe_clean
 tap_done

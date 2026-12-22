@@ -23,6 +23,7 @@ local loader = atelier.loader
 local check = loader.vendor('schema-check')
 local authors = loader.common('authors')
 local closing = loader.common('closing')
+local deck_base = loader.common('deck')
 local end_matter = loader.common('end-matter')
 
 --- @type table The options check, built once for the render.
@@ -125,19 +126,37 @@ local function references(doc)
   return cites, refs
 end
 
+--- Answer whether a deck ends on a section heading with no content on its
+--- slide.
+--- @param doc pandoc.Pandoc
+--- @return boolean
+local function ends_on_section(doc)
+  for index = #doc.blocks, 1, -1 do
+    local block = doc.blocks[index]
+    if block.t == 'Header' then
+      return deck_base.is_section(block, PANDOC_WRITER_OPTIONS.slide_level or 2)
+    elseif deck_base.shows_on_slide(block) then
+      return false
+    end
+  end
+  return false
+end
+
 --- Finish a deck: a references slide when the deck cites the bibliography
 --- and has no `#refs` div, then one slide for each part of the end matter
 --- (funding, CRediT table, citation), then the closing slide, so the
 --- closing is the last slide. The footer of every slide shows the
 --- copyright and the licence, so the closing slide leaves them out. A deck
---- with no closing and no end matter gets no slide from Atelier.
+--- with no closing and no end matter gets no slide from Atelier, unless it
+--- ends on a section heading, where Pandoc would add the bibliography to the
+--- section slide.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function finish_deck(doc)
   local list = authors.collect(doc.meta, ctx)
   local model = atelier.closing(doc.meta, { authors = list, shown = { copyright = true, licence = true } })
   local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
-  if model == nil and #matter == 0 then
+  if model == nil and #matter == 0 and not ends_on_section(doc) then
     return nil
   end
   local cites, refs = references(doc)

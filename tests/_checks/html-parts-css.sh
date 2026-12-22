@@ -6,7 +6,8 @@ set -euo pipefail
 # markers on the accent with the on-accent text, and the annotation gutter on
 # the code surface, Mermaid subgraphs take the page surface, and a dark page
 # prints with dark ink on white paper. Long strings and media stay within the
-# phone width, and title block links are underlined.
+# phone width, display equations scroll sideways only, and title block links are
+# underlined.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -37,6 +38,8 @@ expect "phone-width-break" "long strings break instead of widening the page" \
 	has "${css}" 'body{overflow-wrap:break-word}'
 expect "phone-width-media" "media no wider than the main column" \
 	has "${css}" 'main :is(img,svg,video,canvas,iframe,embed,object){max-width:100%}'
+expect "equation-scroll" "a display equation scrolls sideways only" \
+	has "${css}" 'mjx-container[display=true],.katex-display{overflow-x:auto;overflow-y:hidden}'
 expect "title-block-link-underline" "title block links underlined, the ORCID badge left out" \
 	has "${css}" '#title-block-header.kit-title-block a:not(.kit-orcid,[class*=orcid]){text-decoration:underline}'
 

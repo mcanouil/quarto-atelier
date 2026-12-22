@@ -162,6 +162,22 @@ function M.is_section(header, slide_level)
   return header.level == 1 and slide_level >= 2
 end
 
+--- Classes of a division that shows nothing on the slide it follows: speaker
+--- notes, the footer of the slide, and what Quarto adds at the end of a deck.
+--- @type table<string, boolean>
+local OFF_SLIDE_CLASSES = { notes = true, footer = true, hidden = true, ['quarto-auto-generated-content'] = true }
+
+--- Answer whether a block that follows a heading shows on the slide of the
+--- heading. A horizontal rule does not: it starts the next slide.
+--- @param block pandoc.Block
+--- @return boolean
+function M.shows_on_slide(block)
+  if block.t == 'HorizontalRule' then
+    return false
+  end
+  return block.t ~= 'Div' or block.classes:find_if(function(class) return OFF_SLIDE_CLASSES[class] end) == nil
+end
+
 --- Answer the text of a section number.
 --- @param number integer Section number
 --- @param settings { show: boolean|nil, style: string|nil }|nil `show` defaults to true, `style` to `decimal` (`padded` gives two digits)
