@@ -66,6 +66,7 @@
 				visited: Array.isArray(progress.visited) ? progress.visited : [],
 				read: progress.read && typeof progress.read === "object" ? progress.read : {},
 				objectives: Array.isArray(progress.objectives) ? progress.objectives : [],
+				reset: Number.isFinite(progress.reset) ? progress.reset : null,
 			};
 		}
 
@@ -217,7 +218,37 @@
 					return readOf(store.value);
 				};
 
+				// The stamp of the last reset that this page knows. A page with an older
+				// stamp shows, and can save again, progress that the reader cleared.
+				var knownReset = store.value.reset;
+
+				function isStale() {
+					store.reload();
+					return store.value.reset !== knownReset;
+				}
+
+				function reloadWhenStale() {
+					if (isStale()) location.reload();
+				}
+
+				window.addEventListener("pageshow", reloadWhenStale);
+				window.addEventListener("storage", function (event) {
+					if (event.key === null || event.key === store.key) reloadWhenStale();
+				});
+
+				// The page starts again at its top, because the headings above the
+				// window count as read when the page loads.
+				course.reset = function () {
+					store.update(function (progress) {
+						Object.assign(progress, normaliseProgress(null), { reset: Date.now() });
+					});
+					history.replaceState(history.state, "", location.pathname + location.search);
+					window.scrollTo({ top: 0, behavior: "instant" });
+					location.reload();
+				};
+
 				course.markRead = function (hrefs) {
+					if (isStale()) return;
 					store.update(function (progress) {
 						var saved = readOf(progress);
 						progress.read[pageKey] = saved.concat(hrefs.filter(function (href) { return saved.indexOf(href) === -1; }));
