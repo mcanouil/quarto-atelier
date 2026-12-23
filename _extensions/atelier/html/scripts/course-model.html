@@ -11,7 +11,63 @@
 		// before Quarto's page navigation is parsed, so "previous" and "next" read it
 		// each time a script asks for them.
 		window.atelierCourse = null;
+
+		// A value that the browser keeps under one localStorage key. Each update
+		// reads the stored value again before it changes it, so an open page does
+		// not erase what another tab saved. After the browser refuses a read or a
+		// write, the value stays in memory only. A null key is memory only too.
+		window.atelierStore = function (key, normalise, what) {
+			var persistent = key !== null;
+			var store = { key: key, value: normalise(null) };
+
+			function refuse(error) {
+				persistent = false;
+				console.warn("Atelier: " + what + " cannot be stored in this browser.", error);
+			}
+
+			store.reload = function () {
+				if (!persistent) return;
+				var text;
+				try {
+					text = localStorage.getItem(key);
+				} catch (error) {
+					refuse(error);
+					return;
+				}
+				var parsed = null;
+				try {
+					parsed = JSON.parse(text);
+				} catch (error) {
+					console.warn("Atelier: " + what + " in this browser is not valid JSON, so it starts again.", error);
+				}
+				store.value = normalise(parsed);
+			};
+
+			store.update = function (change) {
+				store.reload();
+				change(store.value);
+				if (!persistent) return;
+				try {
+					localStorage.setItem(key, JSON.stringify(store.value));
+				} catch (error) {
+					refuse(error);
+				}
+			};
+
+			store.reload();
+			return store;
+		};
+
 		window.atelierStages.on("sidebar", buildCourse);
+
+		function normaliseProgress(stored) {
+			var progress = stored && typeof stored === "object" ? stored : {};
+			return {
+				visited: Array.isArray(progress.visited) ? progress.visited : [],
+				read: progress.read && typeof progress.read === "object" ? progress.read : {},
+				objectives: Array.isArray(progress.objectives) ? progress.objectives : [],
+			};
+		}
 
 		function buildCourse() {
 			var menu = document.querySelector("#quarto-sidebar .sidebar-menu-container");
@@ -138,23 +194,17 @@
 			Object.defineProperties(course, { previous: neighbour("previous"), next: neighbour("next") });
 
 			if (workshop) {
-				course.storageKey = data.sidebar ? "atelier:" + root + ":" + data.sidebar : null;
-				course.progress = { visited: [], read: {}, objectives: {} };
-				var warned = false;
-				function warn(error) {
-					if (warned) return;
-					warned = true;
-					console.warn("Atelier: the workshop progress cannot be stored in this browser.", error);
-				}
-
-				course.save = function () {
-					if (!course.storageKey) return;
-					try {
-						localStorage.setItem(course.storageKey, JSON.stringify(course.progress));
-					} catch (error) {
-						warn(error);
-					}
-				};
+				var store = window.atelierStore(
+					data.sidebar ? "atelier:" + root + ":" + data.sidebar : null,
+					normaliseProgress,
+					"the workshop progress"
+				);
+				course.store = store;
+				course.storageKey = store.key;
+				Object.defineProperty(course, "progress", {
+					enumerable: true,
+					get: function () { return store.value; },
+				});
 
 				course.moduleShare = function (pageShare) {
 					var module = modules[course.currentModule];
@@ -173,23 +223,10 @@
 					});
 				};
 
-				if (course.storageKey) {
-					try {
-						var stored = JSON.parse(localStorage.getItem(course.storageKey) || "null");
-						if (stored && typeof stored === "object") {
-							course.progress = {
-								visited: Array.isArray(stored.visited) ? stored.visited : [],
-								read: stored.read && typeof stored.read === "object" ? stored.read : {},
-								objectives: stored.objectives && typeof stored.objectives === "object" ? stored.objectives : {},
-							};
-						}
-					} catch (error) {
-						warn(error);
-					}
-				}
 				if (current !== -1 && course.progress.visited.indexOf(here) === -1) {
-					course.progress.visited.push(here);
-					course.save();
+					store.update(function (progress) {
+						if (progress.visited.indexOf(here) === -1) progress.visited.push(here);
+					});
 				}
 			}
 
