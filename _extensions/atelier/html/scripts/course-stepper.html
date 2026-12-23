@@ -119,11 +119,11 @@
 			var text = element("p", "", course.label("workshop-reset-text"));
 			text.id = "atelier-reset-text";
 
-			var keep = button("atelier-reset-keep", course.label("workshop-reset-keep"));
+			var keep = button("btn btn-outline-secondary atelier-reset-keep", course.label("workshop-reset-keep"));
 			keep.autofocus = true;
 			keep.addEventListener("click", function () { dialog.close(); });
-			var confirm = button("atelier-reset-confirm", course.label("workshop-reset"));
-			confirm.addEventListener("click", function () { course.reset(); });
+			var confirm = button("btn btn-outline-secondary atelier-reset-confirm", course.label("workshop-reset"));
+			confirm.addEventListener("click", course.reset);
 
 			var actions = element("div", "atelier-reset-actions");
 			actions.append(keep, confirm);

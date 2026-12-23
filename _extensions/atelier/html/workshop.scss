@@ -230,7 +230,7 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
 
 .atelier-course-summary {
   margin: 0 0.75rem 1rem;
-  padding: 0 0.4rem 1rem;
+  padding-bottom: 1rem;
   border-bottom: 1px solid var(--atelier-sidebar-border);
 
   p {
@@ -347,7 +347,7 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
   color: var(--atelier-fg);
 
   &::backdrop {
-    background-color: rgb(0 0 0 / 45%);
+    background-color: $atelier-overlay-color;
   }
 
   h2 {
@@ -362,20 +362,17 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
     font-size: 0.92rem;
   }
 
-  button {
-    min-height: 36px;
-    padding: 0.3rem 0.9rem;
-    border: 1px solid var(--atelier-control-border);
-    border-radius: $border-radius-sm;
-    background: none;
-    color: inherit;
-    font-size: 0.9rem;
-  }
-
   .atelier-reset-confirm {
-    border-color: currentColor;
-    color: atelier-callout-ink($callout-color-important);
-    font-weight: 650;
+    $ink: atelier-callout-ink($callout-color-important);
+
+    --bs-btn-color: #{$ink};
+    --bs-btn-border-color: #{$ink};
+    --bs-btn-hover-color: var(--atelier-bg);
+    --bs-btn-hover-bg: #{$ink};
+    --bs-btn-hover-border-color: #{$ink};
+    --bs-btn-active-color: var(--atelier-bg);
+    --bs-btn-active-bg: #{$ink};
+    --bs-btn-active-border-color: #{$ink};
   }
 }
 
