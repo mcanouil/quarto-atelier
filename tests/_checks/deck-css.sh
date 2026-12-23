@@ -11,7 +11,7 @@ set -euo pipefail
 # @author Mickaël Canouil
 
 # shellcheck source=/dev/null # lib.sh is checked on its own
-source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/checks/lib.sh"
 
 if [ "${format}" != "revealjs" ]; then
 	skip_format "deck-css"
