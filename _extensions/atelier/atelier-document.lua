@@ -90,17 +90,6 @@ local function finish_html(doc)
   return doc
 end
 
---- Answer whether a deck has a `#refs` div of its own.
---- @param doc pandoc.Pandoc
---- @return boolean
-local function has_refs(doc)
-  local found = false
-  doc:walk({
-    Div = function(div) found = found or div.identifier == 'refs' end,
-  })
-  return found
-end
-
 --- Finish a deck: a references slide when the deck cites the bibliography
 --- and has no `#refs` div, then one slide for each part of the end matter
 --- (funding, CRediT table, citation), then the closing slide, so the
@@ -112,10 +101,8 @@ local function finish_deck(doc)
   local list = authors.collect(doc.meta, ctx)
   local model = atelier.closing(doc.meta, { authors = list, shown = { copyright = true, licence = true } })
   local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
-  if not has_refs(doc) then
-    doc.blocks:extend(deck_base.references_slide(doc, ctx.label('section-title-references'), 'atelier-references',
-      PANDOC_WRITER_OPTIONS.slide_level or 2))
-  end
+  doc.blocks:extend(deck_base.references_slide(doc, ctx.label('section-title-references'), 'atelier-references',
+    PANDOC_WRITER_OPTIONS.slide_level or 2))
   doc.blocks = end_matter.place(doc.blocks, matter)
   if model ~= nil then
     doc.blocks:extend(closing.deck(model))

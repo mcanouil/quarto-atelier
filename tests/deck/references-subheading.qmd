@@ -1,0 +1,22 @@
+---
+title: References after a subheading
+format: atelier-revealjs
+bibliography: references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck that ends on a heading below the slide level and has no refs division gets a references slide, and its last content slide keeps its size.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="cohort" class="slide level2">'
+          - '<section id="atelier-references" class="[^"]*smaller scrollable[^"]*">\s*<h2>References</h2>\s*<div id="refs"'
+        - - '<section id="cohort" class="[^"]*smaller'
+---
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+### Limits
