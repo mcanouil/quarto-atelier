@@ -256,17 +256,6 @@ html .callout > .callout-header a {
   }
 }
 
-// The group label of the authors: `Authors`, or `Instructors` on a workshop
-// page, as `atelier-html-parts.lua` writes it.
-#title-block-header.kit-title-block .kit-byline > .kit-meta-group > .quarto-title-meta-heading {
-  margin: 0 0 0.35rem;
-  color: var(--atelier-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 // On a banner, the muted text of the byline takes the text colour of the
 // banner, so it keeps its contrast on a colour or an image.
 #title-block-header.kit-title-banner .kit-byline {

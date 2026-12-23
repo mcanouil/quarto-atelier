@@ -207,7 +207,7 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em 1.5em;
-  margin: 0.8em 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -269,6 +269,11 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
 
 .reveal .slides section.kit-title-slide .kit-meta-group {
   margin-top: 0.6em;
+}
+
+// With the label hidden, the names need more space below the subtitle.
+.reveal .slides section.kit-title-slide.kit-authors-compact .kit-title-authors {
+  margin-top: 0.8em;
 }
 
 .reveal .slides section.kit-title-slide :is(.date, .date-modified) {

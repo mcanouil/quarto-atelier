@@ -162,12 +162,11 @@
   let room = settings.motif-room
   let part(below, content, above: auto) = kit-beside-motif(room, below, content, above: above)
   let labels = settings.labels
+  // A stack sets the space under the label, because a value that is a block,
+  // such as the author grid, would add the space between paragraphs.
   let group(label, value) = {
-    if label != none and label != [] and label != "" {
-      kit-kicker(label, fill: kit-paint("muted"))
-      linebreak()
-    }
-    value
+    if label == none or label == [] or label == "" { return value }
+    context stack(spacing: par.leading, kit-kicker(label, fill: kit-paint("muted")), value)
   }
   let font = meta.at("font", default: none)
   let in-font(content) = if font != none { text(font: font, content) } else { content }
@@ -235,7 +234,7 @@
       groups.push(group(labels.at("duration", default: none), duration))
     }
     if groups.len() > 0 {
-      part(1em, grid(columns: groups.len(), column-gutter: 2.5em, ..groups))
+      part(1em, grid(columns: groups.len(), column-gutter: 2.5em, ..groups), above: if authors.len() > 0 { 1.2em } else { auto })
     }
   }
   if settings.abstract-in-block {
