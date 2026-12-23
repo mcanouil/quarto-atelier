@@ -522,7 +522,7 @@ end
 --- @field look 'band'|'label'|nil Head of a block: a filled band, or a label line. Default `band`.
 --- @field objectives 'checkboxes'|'list'|nil HTML objectives. Default `checkboxes`.
 --- @field icons table<string, string>|nil Bootstrap Icons name by kind, for HTML and Reveal.js. Default: a square mark.
---- @field duration string|nil Session duration, which an objectives block with none shows.
+--- @field duration string|nil Session duration, which the first objectives block shows when it has none.
 --- @field mode 'end'|'inline'|'hide'|nil Answers mode of `answers_mode`. Default `end`.
 --- @field group string|nil Veil group of the answers in Reveal.js. Default `answers`.
 --- @field dashed boolean|nil Dashed block edges in Typst.
@@ -548,7 +548,7 @@ function M.writer(format, settings, ctx)
   end
   local writer = { group_used = false }
   local heads = 0
-  local objective_ids = {}
+  local objective_blocks = 0
   local answers = 0
   local collected = {}
   local hidden = {}
@@ -584,11 +584,9 @@ function M.writer(format, settings, ctx)
     )
   end
 
+  --- Equal text gives an equal id, so the copies of an objective share a tick.
   local function objective_id(inlines)
-    local base = 'o-' .. pandoc.utils.sha1(pandoc.utils.stringify(inlines)):sub(1, 8)
-    local count = (objective_ids[base] or 0) + 1
-    objective_ids[base] = count
-    return count == 1 and base or (base .. '-' .. count)
+    return 'o-' .. pandoc.utils.sha1(pandoc.utils.stringify(inlines)):sub(1, 8)
   end
 
   local function objective_checkboxes(list)
@@ -708,7 +706,9 @@ function M.writer(format, settings, ctx)
 
   local function objectives(div)
     local read = M.objectives(div, ctx)
-    local head = { kind = 'objectives', title = read.title, time = read.time or settings.duration }
+    objective_blocks = objective_blocks + 1
+    local default_time = objective_blocks == 1 and settings.duration or nil
+    local head = { kind = 'objectives', title = read.title, time = read.time or default_time }
     local body = pandoc.Blocks({})
     for position, content in ipairs(read.blocks) do
       if position ~= read.list then

@@ -15,6 +15,21 @@ This workshop shows how to make a Quarto website and put it online.
 Replace this text with a short description of your own workshop.
 Say who it is for and what the learners can do at the end.
 
+## What you will do
+
+::: {.objectives title="By the end of this workshop" duration="3 h"}
+
+- Install Quarto.
+- Read the version of Quarto in a terminal.
+- Make a website project.
+- Preview the website in a browser.
+- Change the title of a page.
+
+:::
+
+The next modules repeat these items.
+On the web pages, a tick in a module also shows in this list.
+
 ## How the workshop works
 
 The workshop has four modules.

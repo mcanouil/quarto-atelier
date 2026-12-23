@@ -9,13 +9,13 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: An objectives block takes the Atelier objectives label and its duration, with checkboxes in HTML, boxes in the deck, and the Atelier theme in Typst.
+        description: An objectives block takes the Atelier objectives label and its duration, with checkboxes in HTML, boxes in the deck, and the Atelier theme in Typst. A second list that repeats an item takes the same id in HTML.
         warnings: exhaustive
     atelier-html:
       noErrors: true
       ensureFileRegexMatches:
-        - ['class="kit-ws kit-ws-objectives kit-ws-band"\s+role="group" aria-labelledby="kit-ws-label-1"', '<p class="kit-ws-head" id="kit-ws-label-1"><i class="bi bi-bullseye kit-ws-icon" aria-hidden="true"></i><span class="kit-ws-title">By the end of this module, you can</span>', '<label class="kit-ws-objective"><input type="checkbox" data-kit-objective="o-[0-9a-f]+">', '<span class="kit-ws-time">1[^<]*h[^<]*30[^<]*min</span>']
-        - ['data-atelier-objective']
+        - ['class="kit-ws kit-ws-objectives kit-ws-band"\s+role="group" aria-labelledby="kit-ws-label-1"', '<p class="kit-ws-head" id="kit-ws-label-1"><i class="bi bi-bullseye kit-ws-icon" aria-hidden="true"></i><span class="kit-ws-title">By the end of this module, you can</span>', '<label class="kit-ws-objective"><input type="checkbox" data-kit-objective="o-[0-9a-f]+">', '<span class="kit-ws-time">1[^<]*h[^<]*30[^<]*min</span>', '(data-kit-objective="o-[0-9a-f]+">)\s*Read a duration[\s\S]*\1\s*Read a duration']
+        - ['data-atelier-objective', 'data-kit-objective="o-[0-9a-f]+-']
     atelier-revealjs:
       noErrors: true
       ensureFileRegexMatches:
@@ -34,5 +34,11 @@ _quarto:
 
 - Read a duration.
 - Write a block.
+
+:::
+
+::: {.objectives title="Done so far"}
+
+- Read a duration.
 
 :::

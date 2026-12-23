@@ -276,6 +276,44 @@ cases['workshop-writer-html'] = function()
   equal(#writer.finish(), 0, 'nothing at the end')
 end
 
+cases['workshop-objectives-same-text-same-id'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local writer = workshop.writer('html', {}, ctx)
+  local out = writer.blocks(pandoc.Blocks({
+    div({ 'objectives' }, nil, { pandoc.BulletList({ { pandoc.Plain('Read') }, { pandoc.Plain('Write') } }) }),
+    div({ 'objectives' }, nil, { pandoc.BulletList({ { pandoc.Plain({ pandoc.Strong('Read') }) } }) }),
+  }))
+  local html = pandoc.write(pandoc.Pandoc(out), 'html', { wrap_text = 'none' })
+  local ids = {}
+  for id in html:gmatch('data%-kit%-objective="([^"]*)"') do
+    ids[#ids + 1] = id
+  end
+  equal(#ids, 3, 'one id for each item')
+  equal(ids[3], ids[1], 'same text, formatting ignored')
+  equal(ids[2] ~= ids[1], true, 'another text, another id')
+end
+
+cases['workshop-objectives-default-duration-once'] = function()
+  local marks = { html = 'class="kit-ws-time">', revealjs = 'class="kit-ws-time">', typst = '"time": "' }
+  for format, mark in pairs(marks) do
+    local ctx = helpers.ctx(LABELS)
+    local writer = workshop.writer(format, { duration = '1 h' }, ctx)
+    local function list()
+      return { pandoc.BulletList({ { pandoc.Plain('Read') } }) }
+    end
+    local out = writer.blocks(pandoc.Blocks({
+      div({ 'objectives' }, nil, list()),
+      div({ 'objectives' }, nil, list()),
+      div({ 'objectives' }, { duration = '5 min' }, list()),
+    }))
+    local text = pandoc.write(pandoc.Pandoc(out), format == 'typst' and 'typst' or 'html', { wrap_text = 'none' })
+    local _, times = text:gsub(mark:gsub('%p', '%%%0'), '')
+    equal(times, 2, format .. ': the first block and the block with its own duration')
+    contains(text, mark .. '1 h', format .. ': default duration')
+    contains(text, mark .. '5' .. NBSP .. 'min', format .. ': own duration')
+  end
+end
+
 cases['workshop-writer-revealjs'] = function()
   local ctx = helpers.ctx(LABELS)
   local writer = workshop.writer('revealjs', { look = 'label' }, ctx)
