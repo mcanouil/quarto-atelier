@@ -4,6 +4,7 @@
 
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
 - feat: Set `margin-geometry` in the front matter of a PDF to keep Quarto's note column on every page. Atelier fills each key that you leave out.
+- feat: In workshop mode, `.objectives` items with the same text share one tick on every page of the workshop, so a later list can repeat items of the full list. Readers lose the objectives that they ticked before this version, once.
 - fix: A code block with the `.visually-hidden` class no longer shows a Code Window title bar, so nothing of it shows on the page. Atelier now embeds Code Window 1.11.1. (#248)
 - fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it. (#247)
 - fix: A Code Window that opens a callout no longer has extra space above its title bar. (#247)
@@ -46,6 +47,7 @@
 - fix: In a Reveal.js deck, no focus ring shows around a whole slide after the arrow keys go through a tabset. Links, tabs and buttons keep their ring.
 - fix: In HTML, a display equation no longer shows a vertical scroll bar. A wide equation still scrolls sideways.
 - fix: In every format, the author label of the title block sits as close to its value as the date and DOI labels do. In a PDF, there is also more space between the authors and the dates.
+- fix: In workshop mode, only the first `.objectives` block of a page shows the page duration by default. A later block shows a duration only when it sets its own `duration`.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.

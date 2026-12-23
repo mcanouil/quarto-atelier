@@ -172,7 +172,7 @@ They work in both modes, on a documentation page as on a workshop page.
 
 An `.objectives` div holds a bullet list.
 Each item becomes a checkbox with a label, and the reader can tick it.
-The browser keeps the ticks of a page, so they stay after a reload.
+The browser keeps the ticks, so they stay after a reload.
 The default title is "By the end of this module, you can".
 
 ```markdown
@@ -185,9 +185,49 @@ The default title is "By the end of this module, you can".
 ```
 
 The `title` and `duration` attributes are optional.
-In workshop mode, a block with no `duration` attribute shows the duration of the page.
+In workshop mode, the first `.objectives` block of a page shows the duration of the page when it has no `duration` attribute.
+A later block on the page shows a duration only when it has its own `duration` attribute.
 In documentation mode, the page has no duration, so give the block its own `duration` attribute.
 The [Set up](demos/workshop-sidebar/workshop/setup/index.html#goals) page of the demo shows this block.
+
+#### Repeat an item in a later list
+
+Two items with the same text are one item, and they share one tick.
+Put the full list at the start of the workshop, then repeat an item after the section that completes it:
+
+```markdown
+::: {.objectives title="What you will do"}
+
+- Install Quarto.
+- Make a website project.
+
+:::
+
+## Install Quarto
+
+Download the installer and run it.
+
+::: {.objectives title="Check your progress"}
+
+- Install Quarto.
+
+:::
+```
+
+When the reader ticks "Install Quarto." in one list, the other list shows the tick too.
+The two lists can be on two pages of the same workshop sidebar.
+On a page that no listed sidebar holds, only the lists of that page share their ticks.
+
+Atelier compares the text of the first paragraph of each item:
+
+- The words, the letter case and the punctuation must be the same.
+  "Install Quarto" with no full stop is another item.
+- Bold text, code and links do not change the comparison.
+- If you change the text of one copy, change the other copies too.
+  Atelier shows no warning when they differ.
+- If two modules have different tasks with the same text, give each task its own text.
+
+The [Welcome](demos/workshop-sidebar/index.html#what-you-will-do) page of the demo has the full list, and its next modules repeat the items.
 
 ### Exercise
 
@@ -622,6 +662,7 @@ The [Reference](reference.qmd#language-keys) lists the `language` keys of Atelie
 
 The browser keeps the progress of the reader in `localStorage`.
 The progress holds the pages that the reader opened, the headings that the reader read, and the objectives that the reader ticked.
+A ticked objective counts for the whole workshop, so each list with the same item shows the tick, also in another open tab.
 The key is `atelier:<site path>:<sidebar id>`.
 In the live demo, the key is `atelier:/quarto-atelier/demos/workshop-sidebar/:workshop`.
 A page that no listed sidebar holds keeps only its ticked objectives, under the key `atelier-objectives:<page path>`.
