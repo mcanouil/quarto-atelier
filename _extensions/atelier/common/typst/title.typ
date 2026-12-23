@@ -198,7 +198,7 @@
   let authors = meta.at("authors", default: ())
   if authors.len() > 0 {
     let grid = kit-author-grid(authors, (photos: settings.photos, grid: settings.grid, orcid-link: settings.orcid-link, marks: settings.marks, places: settings.places, lines: settings.lines, orcid-alt: settings.orcid-alt))
-    if labels == none { part(0.8em, grid) } else { part(1.2em, group(labels.at("authors", default: none), grid)) }
+    part(0.8em, if labels == none { grid } else { group(labels.at("authors", default: none), grid) })
     if settings.legends {
       let legends = kit-author-legends(authors)
       if legends != none { part(0.8em, text(size: 0.85em, fill: kit-paint("muted"), legends)) }
@@ -234,7 +234,7 @@
       groups.push(group(labels.at("duration", default: none), duration))
     }
     if groups.len() > 0 {
-      part(1em, grid(columns: groups.len(), column-gutter: 2.5em, ..groups))
+      part(1em, grid(columns: groups.len(), column-gutter: 2.5em, ..groups), above: if authors.len() > 0 { 1.2em } else { auto })
     }
   }
   if settings.abstract-in-block {

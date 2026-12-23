@@ -219,21 +219,22 @@ body {
   object-fit: cover;
 }
 
+// The label of a group: the authors, the dates and the other fields.
+.kit-title-block .quarto-title-meta-heading {
+  margin: 0;
+  color: var(--kit-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .kit-title-block .quarto-title-meta.kit-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.75rem;
   margin: 1rem 0 0;
   font-size: 0.9rem;
-
-  .quarto-title-meta-heading {
-    margin: 0;
-    color: var(--kit-muted);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
 
   .quarto-title-meta-contents p {
     margin: 0;

@@ -212,11 +212,6 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
   list-style: none;
 }
 
-// With the label hidden, the list keeps its own space below the subtitle.
-.reveal .slides section.kit-title-slide.kit-authors-compact .kit-authors {
-  margin-top: 0.8em;
-}
-
 .reveal .slides section.kit-title-slide .kit-author {
   display: flex;
   align-items: center;
@@ -274,6 +269,11 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
 
 .reveal .slides section.kit-title-slide .kit-meta-group {
   margin-top: 0.6em;
+}
+
+// With the label hidden, the names need more space below the subtitle.
+.reveal .slides section.kit-title-slide.kit-authors-compact .kit-title-authors {
+  margin-top: 0.8em;
 }
 
 .reveal .slides section.kit-title-slide :is(.date, .date-modified) {

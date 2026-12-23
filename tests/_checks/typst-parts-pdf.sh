@@ -208,29 +208,25 @@ chapter_starts_page() {
 		[ "$(page_lines "${page}" | sed -n 2p | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')" = "$1" ]
 }
 
-# Answer the space, in points, from a label on page 1 to the first word below
-# it that starts at the same place on the line, or nothing.
-# $1 label.
-label_gap() {
-	pdftotext -bbox -f 1 -l 1 "${output}" - | awk -F '["<>]' -v label="$1" '
-		/<word / { n++; x[n] = $3; top[n] = $5; bottom[n] = $9; if ($11 == label) at = n }
-		END {
-			if (!at) exit
-			for (i = 1; i <= n; i++) {
-				gap = top[i] - bottom[at]
-				if (i != at && gap > -2 && x[i] - x[at] < 1 && x[at] - x[i] < 1 && (best == "" || gap < best)) best = gap
-			}
-			print best
-		}'
-}
-
-# Succeed when the author and date labels are as far from their values.
+# Succeed when the author and date labels on page 1 are as far from their
+# values. The value of a label is the nearest word below it that starts at the
+# same place on the line.
 label_gaps_equal() {
-	local author published
-	author="$(label_gap AUTHOR)"
-	published="$(label_gap PUBLISHED)"
-	[ -n "${author}" ] && [ -n "${published}" ] || return 1
-	awk -v a="${author}" -v b="${published}" 'BEGIN { exit !(a - b < 0.5 && b - a < 0.5) }'
+	pdftotext -bbox -f 1 -l 1 "${output}" - | awk -F '["<>]' '
+		function gap_below(label,    i, gap, best) {
+			best = 1000
+			for (i = 1; i <= n; i++) {
+				gap = top[i] - bottom[label]
+				if (i != label && gap > -2 && gap < best && x[i] - x[label] < 1 && x[label] - x[i] < 1) best = gap
+			}
+			return best
+		}
+		/<word / { n++; x[n] = $3; top[n] = $5; bottom[n] = $9; at[$11] = n }
+		END {
+			if (!at["AUTHOR"] || !at["PUBLISHED"]) exit 1
+			difference = gap_below(at["AUTHOR"]) - gap_below(at["PUBLISHED"])
+			exit !(difference < 0.5 && difference > -0.5)
+		}'
 }
 
 case "${1:-}" in
