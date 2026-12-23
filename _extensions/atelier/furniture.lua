@@ -5,7 +5,7 @@
 --- @author Mickaël Canouil
 --- @brief Header and footer slots of Atelier pages and decks.
 --- @description Reads the `header`, `footer`, `event` and `session` options
---- of `extensions.atelier`, gives them to `common/lua/slots.lua` with the
+--- of `extensions.atelier`, gives them to `_vendor/quarto-kit/slots.lua` with the
 --- defaults of the format, and resolves each slot. Atelier shows the rights
 --- as the copyright and the licence, with no `version`, and draws the logo of
 --- a Typst page at 9pt.
@@ -105,21 +105,6 @@ end
 --- @param slot KitSlot
 --- @param resolve fun(slot: KitSlot): pandoc.Inlines Resolver from `M.resolver`
 --- @return pandoc.Inlines
-function M.content(slot, resolve)
-  if slot.kind ~= 'fields' then
-    return resolve(slot)
-  end
-  local joined = pandoc.Inlines({})
-  for _, name in ipairs(slot.value) do
-    local part = resolve({ kind = 'field', value = name })
-    if #part > 0 then
-      if #joined > 0 then
-        joined:insert(pandoc.Space())
-      end
-      joined:extend(part)
-    end
-  end
-  return joined
-end
+M.content = slots.content
 
 return M

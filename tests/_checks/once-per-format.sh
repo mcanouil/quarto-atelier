@@ -8,16 +8,16 @@
 # - HTML formats: no `<link>`, `<script src>` or `<meta>` tag appears twice,
 #   and no inline `<script>` or `<style>` block appears twice. The
 #   `kit-tokens` style appears once, and each of its rules declares each
-#   `--kit-*` token once. An HTML page has the `kit-labels` element and the
-#   scripts of `common/html/a11y-document.html`, `code-blocks.html` and
+#   `--kit-*` token once. A page and a deck have the `kit-labels` element. An HTML page has the
+#   scripts of `_vendor/quarto-kit/a11y-document.html`, `code-blocks.html` and
 #   `toc-card.html` once each, and one title block from
-#   `common/html/title-block.html`; a deck has none of them. A deck links
-#   `common/revealjs/deck.js` once, its compiled theme holds the rules of
-#   `common/scss/deck.scss` once, and it has one title slide from
-#   `common/revealjs/title-slide.html`; an HTML page has none of them. Each
-#   compiled theme holds the rules of `common/scss/workshop.scss` once.
+#   `_vendor/quarto-kit/title-block.html`; a deck has none of them. A deck links
+#   `_vendor/quarto-kit/deck.js` once, its compiled theme holds the rules of
+#   `_vendor/quarto-kit/deck.scss` once, and it has one title slide from
+#   `_vendor/quarto-kit/title-slide.html`; an HTML page has none of them. Each
+#   compiled theme holds the rules of `_vendor/quarto-kit/workshop.scss` once.
 # - Typst: no top-level `atelier-*`, `kit-*` or `typst-extras-*` definition
-#   appears twice in the kept `.typ` file, and each `common/typst/*.typ`
+#   appears twice in the kept `.typ` file, and each `_vendor/quarto-kit/*.typ`
 #   partial is there once, through its first top-level `kit-*` definition.
 #
 # Prints TAP lines.
@@ -85,7 +85,11 @@ atelier-html | atelier-revealjs)
 		delete seen
 		for (i = 1; i <= NF; i++) if ($i ~ /^--kit-.*:$/) { if (seen[$i]++) print selector ": " $i }
 	}' <<<"${rules}")"
-	for id in kit-labels kit-a11y-document kit-code-blocks kit-toc-card; do
+	# A deck reads the labels too, for the names of its controls.
+	found="$(occurrences "${output}" '<script id="kit-labels"')"
+	require "${format}: kit-labels script" "${found}"
+	report "${format}: kit-labels script once" "$(awk '$1 > 1' <<<"${found}")"
+	for id in kit-a11y-document kit-code-blocks kit-toc-card; do
 		found="$(occurrences "${output}" "<script id=\"${id}\"")"
 		if [[ "${format}" == atelier-html ]]; then
 			require "${format}: ${id} script" "${found}"
@@ -142,7 +146,7 @@ atelier-typst)
 	names="$(grep -oE '^#let (atelier|kit|typst-extras)-[A-Za-z0-9_-]+' "${typ}" || true)"
 	require "${format}: extension definitions" "$(grep -c . <<<"${names}" || true)"
 	report "${format}: each extension definition once" "$(sort <<<"${names}" | uniq -d)"
-	common_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)/_extensions/atelier/common/typst"
+	common_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)/_extensions/atelier/_vendor/quarto-kit"
 	for partial in "${common_dir}"/*.typ; do
 		first="$(grep -m 1 -oE '^#let kit-[A-Za-z0-9_-]+' "${partial}" || true)"
 		seen=0

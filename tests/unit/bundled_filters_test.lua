@@ -179,7 +179,7 @@ local ALPHA_RIGHT = '        - path: bundled/alpha.lua\n          at: post-quart
 local SKIP_BETA = { ['beta/beta.lua'] = 'test' }
 
 cases['bundled-filters-run'] = function()
-  local found = problems(helpers.loader.common_dir() .. '..', skipped)
+  local found = problems(helpers.loader.common_dir() .. '../..', skipped)
   if #found > 0 then
     error('bundled filter problems:\n' .. table.concat(found, '\n'), 0)
   end

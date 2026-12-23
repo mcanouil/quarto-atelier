@@ -278,7 +278,7 @@ button:focus-visible,
   border-radius: 2px;
 }
 
-// The ring of `common/scss/a11y.scss` in the Atelier focus colour, which is
+// The ring of `_vendor/quarto-kit/a11y.scss` in the Atelier focus colour, which is
 // `Highlight` in forced colours.
 a:focus-visible,
 button:focus-visible,
@@ -287,7 +287,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline-color: var(--atelier-focus);
+  outline-color: var(--kit-focus, var(--atelier-focus));
 }
 
 @include kit-forced-colours {
@@ -1014,7 +1014,7 @@ body.docked {
 
 // Quarto puts page links 23.8 px apart, below the 24 px target size of WCAG
 // 2.5.8, so add enough space between items to put links 24 px apart.
-// `common/scss/a11y.scss` sizes the section toggles.
+// `_vendor/quarto-kit/a11y.scss` sizes the section toggles.
 // Upstream: https://github.com/quarto-dev/quarto-cli/issues/15096
 // Remove when: the minimum Quarto version includes the fix.
 .sidebar-navigation .sidebar-item {
@@ -1251,7 +1251,7 @@ $atelier-icon-moon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/s
 
 // Quarto places the floating toggle 1em from the top of the document, under the
 // fixed header that holds the announcement bar. With `top: auto`, the toggle
-// starts where `common/html/a11y-document.html` puts its container: after the
+// starts where `_vendor/quarto-kit/a11y-document.html` puts its container: after the
 // header, below the body padding for the header. The toggle then stays 1em
 // below the bar.
 // Upstream: https://github.com/quarto-dev/quarto-cli/issues/15294
@@ -1581,7 +1581,7 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
 // A standalone document puts its logo above the title, at the left of the
 // title block, clear of the motif in the top right corner.
 // `atelier-html-parts.lua` writes the images in the `kit-title-tools` row of
-// `common/scss/title-block.scss`, which also holds the colour scheme toggle
+// `_vendor/quarto-kit/title-block.scss`, which also holds the colour scheme toggle
 // on a page with no navbar.
 .atelier-title-logo {
   line-height: 0;

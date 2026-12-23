@@ -460,7 +460,7 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
   }
 }
 
-// The common workshop blocks of `common/scss/workshop.scss`, in the Atelier
+// The common workshop blocks of `_vendor/quarto-kit/workshop.scss`, in the Atelier
 // look: no block surface, the head colours of each kind, an icon in place of
 // the square mark, and the duration pill in the monospace font.
 .kit-ws {

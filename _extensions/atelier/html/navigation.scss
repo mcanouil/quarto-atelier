@@ -530,7 +530,7 @@ body.floating .sidebar.sidebar-navigation {
   text-underline-offset: 3px;
 }
 
-// The contents card of `common/scss/content.scss` in the Atelier look: the
+// The contents card of `_vendor/quarto-kit/content.scss` in the Atelier look: the
 // colours of the contents tokens.
 #quarto-margin-sidebar #TOC.kit-toc-card {
   --kit-card: var(--atelier-toc-bg);
@@ -562,7 +562,7 @@ body.floating .sidebar.sidebar-navigation {
     text-transform: uppercase;
   }
 
-  // The meta row holds the reading time of `common/html/toc-card.html` and
+  // The meta row holds the reading time of `_vendor/quarto-kit/toc-card.html` and
   // the update date of `html/scripts/toc-early.html`, one under the other.
   .kit-toc-meta {
     display: flex;

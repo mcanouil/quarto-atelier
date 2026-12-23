@@ -5,6 +5,11 @@
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
 - feat: Set `margin-geometry` in the front matter of a PDF to keep Quarto's note column on every page. Atelier fills each key that you leave out.
 - feat: In workshop mode, `.objectives` items with the same text share one tick on every page of the workshop, so a later list can repeat items of the full list. Readers lose the objectives that they ticked before this version, once.
+- feat: In a Reveal.js deck, a footer slot with a long text wraps onto a second line, and the logo stays clear of the text beside it.
+- feat: In a Reveal.js deck, a wide table shrinks its text to fit the slide, and the logo and the footer text follow a dark background that you set yourself.
+- feat: A wide table or a long line of code shows its scroll bar at all times in HTML.
+- feat: Mermaid diagrams take their colours from the preset in HTML and Reveal.js.
+- feat: In workshop mode, exercises are numbered with the session, such as 2.1, when the page sets one.
 - fix: A code block with the `.visually-hidden` class no longer shows a Code Window title bar, so nothing of it shows on the page. Atelier now embeds Code Window 1.11.1. (#248)
 - fix: On a page with a table of contents card, the title motif sits in the top right corner of the body column, so the card no longer covers it. (#247)
 - fix: A Code Window that opens a callout no longer has extra space above its title bar. (#247)
@@ -48,6 +53,18 @@
 - fix: In HTML, a display equation no longer shows a vertical scroll bar. A wide equation still scrolls sideways.
 - fix: In every format, the author label of the title block sits as close to its value as the date and DOI labels do. In a PDF, there is also more space between the authors and the dates.
 - fix: In workshop mode, only the first `.objectives` block of a page shows the page duration by default. A later block shows a duration only when it sets its own `duration`.
+- fix: A citation entry for the page now reads the document `date` and follows the document language.
+- fix: A preset colour that cannot reach the contrast goal now takes the closest colour in either direction.
+- fix: A logo given as a URL gives a warning in a PDF instead of stopping in a filter error.
+- fix: In a Typst book, an appendix is numbered with a letter, as in HTML.
+- fix: In a PDF, affiliation URLs are links, wide tables no longer print over each other, and a list nested under a task keeps its bullets.
+- fix: The focus ring keeps its contrast on coloured surfaces, and highlighted code lines stay marked in forced colours.
+- fix: A numbered equation no longer makes a narrow or zoomed page scroll sideways.
+- fix: A long cross-reference wraps on a narrow screen, and printed pages keep wide tables, closed callouts and hidden tabs.
+- fix: In a German, French or Spanish deck, the skip link and the Reveal.js controls are in the language of the document.
+- fix: In a report, a footnote in the first sentence of a chapter no longer prints twice.
+- fix: Two authors with the same initials get their own column in the CRediT table.
+- fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.

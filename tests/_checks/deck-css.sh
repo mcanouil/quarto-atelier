@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # Check hook: the compiled theme of a deck holds the rules of
-# common/scss/deck.scss that a PDF export, a reduced motion request and the
+# _vendor/quarto-kit/deck.scss that a PDF export, a reduced motion request and the
 # title slide state depend on.
 #
 # @license MIT
@@ -23,6 +23,8 @@ if [ -z "${theme}" ]; then
 	exit 1
 fi
 
+expect "deck-mermaid-preset-colours" "the Mermaid nodes painted from the preset tokens" \
+	has "${theme}" '--mermaid-node-bg-color: var(--kit-tint)'
 expect "deck-print-padding" "the print rule that keeps the slide padding" \
 	has "${theme}" 'html.reveal-print .reveal .slides section:not(.stack){padding:var(--kit-slide-padding) !important}'
 expect "deck-print-motif-image" "the print motif drawn as an image, not a mask" \

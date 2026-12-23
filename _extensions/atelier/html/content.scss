@@ -172,7 +172,7 @@ html .callout > .callout-header a {
   }
 }
 
-// Authors of the title block, from `authors.html` of `common/lua/authors.lua`:
+// Authors of the title block, from `authors.html` of `_vendor/quarto-kit/authors.lua`:
 // a grid of cards, each with the photo, the name, the ORCID badge, the email,
 // the affiliations and the note.
 #title-block-header.kit-title-block .kit-byline {
@@ -330,7 +330,7 @@ body.nav-sidebar #title-block-header.kit-title-banner {
 }
 
 // The title bar of a code window in the Atelier look: the size of
-// `common/scss/code.scss`, in the monospace face and the muted ink.
+// `_vendor/quarto-kit/code.scss`, in the monospace face and the muted ink.
 html .code-with-filename .code-with-filename-file {
   min-height: 2.25rem;
   font-family: var(--bs-font-monospace);
@@ -352,14 +352,14 @@ html .code-with-filename .code-with-filename-file .code-with-filename-lines {
   border-color: var(--atelier-code-border);
 }
 
-// The copy button of `common/scss/code.scss` in the Atelier look: a control
+// The copy button of `_vendor/quarto-kit/code.scss` in the Atelier look: a control
 // border and the accent ink of the page.
 html .code-copy-button {
   --kit-line: var(--atelier-control-border);
   --kit-accent-text: var(--atelier-accent-ink);
 }
 
-// The line band of `common/scss/code.scss` in the Atelier look: the accent
+// The line band of `_vendor/quarto-kit/code.scss` in the Atelier look: the accent
 // tint that `html/highlighting.scss` holds the syntax colours against, and the
 // code accent mark.
 html pre.sourceCode code > span.kit-line-highlight,

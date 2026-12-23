@@ -1,0 +1,25 @@
+---
+title: Replaced label
+lang: fr
+language:
+  kit-ws-exercise: "Atelier pratique"
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A French document that replaces one label of the shared core shows its own text, not the French one of the core.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['Atelier pratique']
+        - ['>Exercice[ <]']
+---
+
+## Session
+
+::: {.exercise}
+
+Write a block.
+
+:::

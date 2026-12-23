@@ -450,7 +450,7 @@ language:
 : The `language` keys of Atelier and their text in English and in French. {.striped .hover tbl-colwidths="[34,33,33]"}
 
 The authors, the closing, the funding, the CRediT table, the citation, the contents card, the code windows, the workshop blocks, the terminal blocks, the durations, the accessibility names of HTML pages, and the task boxes of a PDF use common `kit-*` keys.
-Atelier reads their text from `_extensions/mcanouil/atelier/common/labels/`, in English, French, German, and Spanish, and uses English for another language.
+Atelier reads their text from `_extensions/mcanouil/atelier/_vendor/quarto-kit/`, in English, French, German, and Spanish, and uses English for another language.
 To change one of these texts, set its key under `language`, as for an `atelier-*` key.
 
 | Key                        | English                                      | French                                                     |

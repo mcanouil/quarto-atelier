@@ -99,7 +99,8 @@ end
 --- @param block pandoc.CodeBlock
 --- @param lines KitTerminalLine[]
 --- @return pandoc.Blocks
-local function typst_terminal(block, lines)
+local function typst_terminal(lines, settings)
+  local block = settings.block
   local prompts, continuations = {}, {}
   for number, line in ipairs(lines) do
     if line.prompt ~= nil then
@@ -126,25 +127,19 @@ local function code_block(block)
   if format == nil then
     return nil
   end
-  local lines = terminal.parse(block, ctx)
-  if lines == nil then
+  local blocks, css, lines = workshop.terminal_block(block, format, terminals + 1, ctx, typst_terminal)
+  if blocks == nil then
     return nil
   end
-  local label = ctx.label('kit-terminal')
-  if format == 'typst' then
-    if (block.attributes['code-window-auto-label'] or '') == '' then
-      block.attributes['code-window-auto-label'] = label
-    end
-    return typst_terminal(block, lines)
-  end
   terminals = terminals + 1
-  local result = terminal[format](lines, { block = block, index = terminals, label = label })
-  for _, css in ipairs({ result.css, output_css(result.block.identifier, lines, format == 'revealjs') }) do
-    if css ~= '' then
-      terminal_css[#terminal_css + 1] = css
+  if format ~= 'typst' then
+    for _, rule in ipairs({ css, output_css(block.identifier, lines, format == 'revealjs') }) do
+      if rule ~= '' then
+        terminal_css[#terminal_css + 1] = rule
+      end
     end
   end
-  return result.block
+  return blocks
 end
 
 --- Prepare a workshop block: an answer that starts with a heading takes it
@@ -158,10 +153,9 @@ local function prepare_block(div)
   if kind == nil then
     return nil
   end
-  local first = div.content[1]
-  if kind == 'answer' and (div.attributes.title or '') == '' and (div.attributes.name or '') == ''
-    and first ~= nil and first.t == 'Header' then
-    div.attributes.title = pandoc.utils.stringify(first)
+  local heading = kind == 'answer' and workshop.answer_title(div)
+  if heading then
+    div.attributes.title = pandoc.utils.stringify(heading)
     div.content:remove(1)
   end
   if format == 'typst' then

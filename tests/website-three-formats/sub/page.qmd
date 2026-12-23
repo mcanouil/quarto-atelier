@@ -1,0 +1,24 @@
+---
+title: Page in a folder
+toc: true
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A website page in a subfolder loads the contents card script and the core styles of the extension.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<script id="kit-toc-card"', '<script id="kit-labels"']
+      ensureCssRegexMatches:
+        - ['\.kit-table-scroll']
+---
+
+## First section
+
+A paragraph.
+
+## Second section
+
+Another paragraph.

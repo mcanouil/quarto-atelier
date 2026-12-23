@@ -5,9 +5,9 @@
 --- @author Mickaël Canouil
 --- @brief Wire the common HTML page parts into Atelier.
 --- @description Writes the `kit-title-block` metadata that
---- `common/html/title-block.html` reads: the kicker and the rule of
+--- `_vendor/quarto-kit/title-block.html` reads: the kicker and the rule of
 --- `extensions.atelier.title-block`, the corner motif of the preset, the logo
---- row, the authors of `common/lua/authors.lua`, and the DOI.
+--- row, the authors of `_vendor/quarto-kit/authors.lua`, and the DOI.
 --- Adds the code window script and, outside a workshop page, the contents
 --- card script to an HTML page, and copies the line spec of a code block to
 --- `data-kit-highlight`. `atelier-a11y.lua` writes the `#kit-labels` element
@@ -71,7 +71,7 @@ local function motif_html()
 end
 
 --- Answer the logo row above the title. It holds the logo of a standalone
---- document, and `common/html/a11y-document.html` moves the floating colour
+--- document, and `_vendor/quarto-kit/a11y-document.html` moves the floating colour
 --- scheme toggle into it. A website carries its logo in the navbar or the
 --- sidebar, so its row starts empty.
 --- @param meta pandoc.Meta
@@ -215,7 +215,7 @@ local function write_title_block(meta)
     motif = pandoc.MetaBlocks({ pandoc.RawBlock('html', motif_html()) }),
     logo = pandoc.MetaBlocks({ pandoc.RawBlock('html', tools_html(meta)) }),
     photos = true,
-    region = meta.title ~= nil and (site.in_website() or meta.book ~= nil),
+    region = meta.title ~= nil and atelier.loader.common('context').in_site(meta),
     ['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or meta.doi ~= nil,
   }
   if settings.kicker ~= nil then
@@ -255,9 +255,9 @@ local function on_meta(meta)
   if not title_block_off(meta) then
     write_title_block(meta)
   end
-  quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/code-blocks.html'))
+  quarto.doc.include_file('after-body', atelier.loader.file('code-blocks.html'))
   if core.read_mode(meta, quarto.doc.input_file or '', true) ~= core.MODE_WORKSHOP then
-    quarto.doc.include_file('after-body', quarto.utils.resolve_path('common/html/toc-card.html'))
+    quarto.doc.include_file('after-body', atelier.loader.file('toc-card.html'))
   end
   return meta
 end
@@ -280,7 +280,7 @@ local function line_spec(block)
 end
 
 --- Copy the line spec of a code block to `data-kit-highlight`. Quarto
---- highlights lines in Reveal.js only, so `common/html/code-blocks.html`
+--- highlights lines in Reveal.js only, so `_vendor/quarto-kit/code-blocks.html`
 --- marks them in an HTML page.
 --- @param block pandoc.CodeBlock
 --- @return pandoc.CodeBlock|nil
