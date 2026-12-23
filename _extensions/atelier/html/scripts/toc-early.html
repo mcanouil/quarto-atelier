@@ -23,9 +23,7 @@
 			if (!targets.length) return;
 			toc.classList.add("atelier-toc-dots");
 			if (course.currentModule === -1) return;
-			var key = course.current !== -1 ? course.pages[course.current].href : location.pathname;
-			var stored = course.progress.read[key];
-			var read = (Array.isArray(stored) ? stored : []).filter(function (target) {
+			var read = course.readHeadings().filter(function (target) {
 				return targets.indexOf(target) !== -1;
 			});
 			var percent = course.moduleShare(read.length / targets.length);

@@ -13,7 +13,7 @@
 			if (!boxes.length) return;
 
 			var course = window.atelierCourse;
-			var shared = Boolean(course && course.mode === "workshop" && course.storageKey);
+			var shared = Boolean(course && course.storageKey);
 			var store = shared
 				? course.store
 				: window.atelierStore("atelier-objectives:" + location.pathname, function (stored) {
@@ -39,12 +39,11 @@
 			boxes.forEach(function (box) {
 				box.addEventListener("change", function () {
 					var id = box.getAttribute("data-kit-objective");
-					var checked = box.checked;
 					store.update(function (value) {
 						var ticks = ticksOf(value);
 						var position = ticks.indexOf(id);
-						if (checked && position === -1) ticks.push(id);
-						if (!checked && position !== -1) ticks.splice(position, 1);
+						if (box.checked && position === -1) ticks.push(id);
+						if (!box.checked && position !== -1) ticks.splice(position, 1);
 					});
 					show();
 				});
@@ -96,9 +95,7 @@
 				return;
 			}
 
-			var key = course.current !== -1 ? course.pages[course.current].href : location.pathname;
-			var stored = course.progress.read[key];
-			var read = (Array.isArray(stored) ? stored : []).filter(function (href) {
+			var read = course.readHeadings().filter(function (href) {
 				return headings.some(function (heading) { return heading.href === href; });
 			});
 			var inModule = course.currentModule !== -1;
@@ -153,10 +150,7 @@
 				pending = true;
 				requestAnimationFrame(function () {
 					pending = false;
-					course.store.update(function (progress) {
-						var saved = Array.isArray(progress.read[key]) ? progress.read[key] : [];
-						progress.read[key] = saved.concat(read.filter(function (href) { return saved.indexOf(href) === -1; }));
-					});
+					course.markRead(read);
 					render();
 				});
 			}

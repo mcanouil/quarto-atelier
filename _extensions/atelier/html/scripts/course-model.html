@@ -206,6 +206,24 @@
 					get: function () { return store.value; },
 				});
 
+				var pageKey = current !== -1 ? here : location.pathname;
+
+				function readOf(progress) {
+					var saved = progress.read[pageKey];
+					return Array.isArray(saved) ? saved : [];
+				}
+
+				course.readHeadings = function () {
+					return readOf(store.value);
+				};
+
+				course.markRead = function (hrefs) {
+					store.update(function (progress) {
+						var saved = readOf(progress);
+						progress.read[pageKey] = saved.concat(hrefs.filter(function (href) { return saved.indexOf(href) === -1; }));
+					});
+				};
+
 				course.moduleShare = function (pageShare) {
 					var module = modules[course.currentModule];
 					if (!module) return 0;
@@ -224,9 +242,7 @@
 				};
 
 				if (current !== -1 && course.progress.visited.indexOf(here) === -1) {
-					store.update(function (progress) {
-						if (progress.visited.indexOf(here) === -1) progress.visited.push(here);
-					});
+					store.update(function (progress) { progress.visited.push(here); });
 				}
 			}
 
