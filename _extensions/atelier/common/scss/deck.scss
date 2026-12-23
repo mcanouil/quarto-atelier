@@ -212,6 +212,11 @@ html.print-pdf .reveal .slide-background.kit-motif::after {
   list-style: none;
 }
 
+// With the label hidden, the list keeps its own space below the subtitle.
+.reveal .slides section.kit-title-slide.kit-authors-compact .kit-authors {
+  margin-top: 0.8em;
+}
+
 .reveal .slides section.kit-title-slide .kit-author {
   display: flex;
   align-items: center;
