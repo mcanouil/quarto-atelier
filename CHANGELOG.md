@@ -45,6 +45,7 @@
 - fix: In a Reveal.js deck, the bibliography goes on a slide of its own, with or without a `#refs` div, so it no longer shrinks the section slide or the last content slide.
 - fix: In a Reveal.js deck, no focus ring shows around a whole slide after the arrow keys go through a tabset. Links, tabs and buttons keep their ring.
 - fix: In HTML, a display equation no longer shows a vertical scroll bar. A wide equation still scrolls sideways.
+- fix: In every format, the author label of the title block sits as close to its value as the date and DOI labels do. In a PDF, there is also more space between the authors and the dates.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.

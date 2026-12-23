@@ -162,12 +162,11 @@
   let room = settings.motif-room
   let part(below, content, above: auto) = kit-beside-motif(room, below, content, above: above)
   let labels = settings.labels
+  // A stack sets the space under the label, because a value that is a block,
+  // such as the author grid, would add the space between paragraphs.
   let group(label, value) = {
-    if label != none and label != [] and label != "" {
-      kit-kicker(label, fill: kit-paint("muted"))
-      linebreak()
-    }
-    value
+    if label == none or label == [] or label == "" { return value }
+    context stack(spacing: par.leading, kit-kicker(label, fill: kit-paint("muted")), value)
   }
   let font = meta.at("font", default: none)
   let in-font(content) = if font != none { text(font: font, content) } else { content }
@@ -199,7 +198,7 @@
   let authors = meta.at("authors", default: ())
   if authors.len() > 0 {
     let grid = kit-author-grid(authors, (photos: settings.photos, grid: settings.grid, orcid-link: settings.orcid-link, marks: settings.marks, places: settings.places, lines: settings.lines, orcid-alt: settings.orcid-alt))
-    part(0.8em, if labels == none { grid } else { group(labels.at("authors", default: none), grid) })
+    if labels == none { part(0.8em, grid) } else { part(1.2em, group(labels.at("authors", default: none), grid)) }
     if settings.legends {
       let legends = kit-author-legends(authors)
       if legends != none { part(0.8em, text(size: 0.85em, fill: kit-paint("muted"), legends)) }

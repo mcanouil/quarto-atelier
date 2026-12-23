@@ -259,7 +259,7 @@ html .callout > .callout-header a {
 // The group label of the authors: `Authors`, or `Instructors` on a workshop
 // page, as `atelier-html-parts.lua` writes it.
 #title-block-header.kit-title-block .kit-byline > .kit-meta-group > .quarto-title-meta-heading {
-  margin: 0 0 0.35rem;
+  margin: 0;
   color: var(--atelier-muted);
   font-size: 0.7rem;
   font-weight: 700;
