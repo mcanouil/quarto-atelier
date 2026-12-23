@@ -29,15 +29,6 @@ local end_matter = loader.common('end-matter')
 --- @type table The options check, built once for the render.
 local checker = check.new(schema, 'atelier')
 
---- The prefixes of Quarto cross-reference identifiers. A citation with
---- another identifier cites the bibliography.
---- @type table<string, boolean>
-local CROSSREF = {
-  fig = true, tbl = true, lst = true, sec = true, eq = true, thm = true, lem = true,
-  cor = true, prp = true, cnj = true, def = true, exm = true, exr = true, sol = true,
-  rem = true, nte = true, tip = true, wrn = true, imp = true, cau = true,
-}
-
 --- The plain text of a metadata value, or an empty string.
 --- @param value any
 --- @return string
@@ -99,72 +90,19 @@ local function finish_html(doc)
   return doc
 end
 
---- Tell whether a deck cites the bibliography, and whether it has a `#refs`
---- div of its own.
---- @param doc pandoc.Pandoc
---- @return boolean cites
---- @return boolean refs
-local function references(doc)
-  local cites, refs = false, false
-  if doc.meta.bibliography == nil and doc.meta.references == nil then
-    return cites, refs
-  end
-  doc:walk({
-    Cite = function(cite)
-      for _, citation in ipairs(cite.citations) do
-        if not CROSSREF[citation.id:match('^(%a+)%-') or ''] then
-          cites = true
-        end
-      end
-    end,
-    Div = function(div)
-      if div.identifier == 'refs' then
-        refs = true
-      end
-    end,
-  })
-  return cites, refs
-end
-
---- Answer whether a deck ends on a section heading with no content on its
---- slide.
---- @param doc pandoc.Pandoc
---- @return boolean
-local function ends_on_section(doc)
-  for index = #doc.blocks, 1, -1 do
-    local block = doc.blocks[index]
-    if block.t == 'Header' then
-      return deck_base.is_section(block, PANDOC_WRITER_OPTIONS.slide_level or 2)
-    elseif deck_base.shows_on_slide(block) then
-      return false
-    end
-  end
-  return false
-end
-
 --- Finish a deck: a references slide when the deck cites the bibliography
 --- and has no `#refs` div, then one slide for each part of the end matter
 --- (funding, CRediT table, citation), then the closing slide, so the
 --- closing is the last slide. The footer of every slide shows the
---- copyright and the licence, so the closing slide leaves them out. A deck
---- with no closing and no end matter gets no slide from Atelier, unless it
---- ends on a section heading, where Pandoc would add the bibliography to the
---- section slide.
+--- copyright and the licence, so the closing slide leaves them out.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function finish_deck(doc)
   local list = authors.collect(doc.meta, ctx)
   local model = atelier.closing(doc.meta, { authors = list, shown = { copyright = true, licence = true } })
   local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
-  if model == nil and #matter == 0 and not ends_on_section(doc) then
-    return nil
-  end
-  local cites, refs = references(doc)
-  if cites and not refs then
-    doc.blocks:insert(pandoc.Header(2, pandoc.Inlines(ctx.label('section-title-references')),
-      pandoc.Attr('atelier-references', { 'unnumbered', 'unlisted' })))
-    doc.blocks:insert(pandoc.Div({}, pandoc.Attr('refs')))
-  end
+  doc.blocks:extend(deck_base.references_slide(doc, ctx.label('section-title-references'), 'atelier-references',
+    PANDOC_WRITER_OPTIONS.slide_level or 2))
   doc.blocks = end_matter.place(doc.blocks, matter)
   if model ~= nil then
     doc.blocks:extend(closing.deck(model))

@@ -1,0 +1,21 @@
+---
+title: References on an empty slide
+format: atelier-revealjs
+bibliography: references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck that ends on an empty references slide holds the bibliography there, with no second references slide.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="references" class="[^"]*smaller scrollable[^"]*">\s*<h2>References</h2>\s*<div id="refs"'
+        - - 'id="atelier-references"'
+---
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+## References
