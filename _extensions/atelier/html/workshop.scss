@@ -237,6 +237,7 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
     margin: 0;
     color: var(--atelier-sidebar-muted);
     font-size: 0.82rem;
+    text-align: center;
   }
 }
 
@@ -252,6 +253,12 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
     height: 100%;
     background-color: var(--atelier-sidebar-accent-fill);
   }
+}
+
+// Quarto pads the right of every block in the sidebar with `#quarto-sidebar > *`,
+// which puts the summary off centre.
+#quarto-sidebar > .atelier-course-summary {
+  padding-inline: 0.4rem;
 }
 
 // Quarto pads the top of every block in the sidebar with `.sidebar.sidebar-navigation > *`.
@@ -303,6 +310,80 @@ $_atelier-step-centre: calc(#{$_atelier-step-pad} + #{$_atelier-step-dot * 0.5})
   > .sidebar-section {
     padding-inline-start: calc(#{$_atelier-step-inset} + #{$_atelier-step-dot} + #{$_atelier-step-gap} - 0.6rem);
   }
+}
+
+// Quarto pads the top of every block in the sidebar with `.sidebar.sidebar-navigation > *`.
+#quarto-sidebar > .atelier-course-reset {
+  margin: 1.5rem 0.75rem 1rem;
+  padding: 1rem 0.4rem 0;
+  border-top: 1px solid var(--atelier-sidebar-border);
+  text-align: center;
+}
+
+.atelier-course-reset-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: $border-radius-sm;
+  background: none;
+  color: var(--atelier-sidebar-muted);
+  font-size: 0.82rem;
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--atelier-sidebar-control-border);
+    color: var(--atelier-sidebar-fg);
+  }
+}
+
+.atelier-reset-dialog {
+  max-width: min(27rem, calc(100vw - 2rem));
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--atelier-border);
+  border-radius: var(--atelier-block-radius);
+  background-color: var(--atelier-bg);
+  color: var(--atelier-fg);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 45%);
+  }
+
+  h2 {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+  }
+
+  button {
+    min-height: 36px;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--atelier-control-border);
+    border-radius: $border-radius-sm;
+    background: none;
+    color: inherit;
+    font-size: 0.9rem;
+  }
+
+  .atelier-reset-confirm {
+    border-color: currentColor;
+    color: atelier-callout-ink($callout-color-important);
+    font-weight: 650;
+  }
+}
+
+.atelier-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
 }
 
 .atelier-step-dot {
