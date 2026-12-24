@@ -92,7 +92,12 @@
   inset: (x: 0.3em, y: 0pt),
   outset: (y: 0.25em),
   radius: calc.min(atelier-radius, 3pt),
-  body,
+  // A brand colour for inline code makes Quarto highlight every inline code,
+  // which draws a second box inside this one.
+  {
+    show highlight: it => it.body
+    body
+  },
 )
 
 // Answer inline code with no language: the code ink in the inline box.

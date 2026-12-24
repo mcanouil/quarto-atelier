@@ -1,0 +1,20 @@
+---
+title: Inline code with a brand colour
+brand:
+  typography:
+    monospace-inline:
+      background-color: "#ffdd00"
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand colour for inline code draws no second box around the code.
+        check: bash _checks/typst-parts-pdf.sh inline-code-brand
+    atelier-typst:
+      noErrors: true
+---
+
+Some `inline code` here.
