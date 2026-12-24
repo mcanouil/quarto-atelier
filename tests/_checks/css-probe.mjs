@@ -7,7 +7,8 @@
  *
  * Usage: node css-probe.mjs <browser> <page.html> <case.js> <settings-json>
  * The settings are width, height, media ("screen" or "print"), scheme ("light"
- * or "dark"), forced (true for forced colours) and query.
+ * or "dark"), forced (true for forced colours), query, and focus, the selector
+ * of an element that takes the keyboard focus state.
  * The case file is the body of an async function that answers an array of
  * fault lines.
  *
@@ -69,6 +70,14 @@ async function run() {
   await sleep(2000);
   // Print is emulated after the load, as a reader prints a page they have read.
   await send("Emulation.setEmulatedMedia", { media: settings.media, features });
+  if (settings.focus) {
+    await send("DOM.enable");
+    await send("CSS.enable");
+    const root = (await send("DOM.getDocument")).result.root;
+    const found = (await send("DOM.querySelector", { nodeId: root.nodeId, selector: settings.focus })).result.nodeId;
+    if (!found) throw new Error(`nothing matches ${settings.focus}`);
+    await send("CSS.forcePseudoState", { nodeId: found, forcedPseudoClasses: ["focus", "focus-visible"] });
+  }
   await sleep(500);
   const expression = `(async () => { ${readFileSync(caseFile, "utf8")} })()`;
   const answer = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });

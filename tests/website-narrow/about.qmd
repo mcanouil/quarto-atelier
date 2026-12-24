@@ -1,0 +1,22 @@
+---
+title: About
+about:
+  template: trestles
+  links:
+    - href: https://example.org
+      text: Home page
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The blocks of an about page are inside the main landmark, and its links are large enough.
+        check: >-
+          bash _checks/css-probe.sh
+          'targets:html:{"width":320,"height":800}'
+          'landmarks:html:{}'
+          'footer-clear:html:{"width":1024,"height":700}'
+    atelier-html:
+      noErrors: true
+---
+
+About the author.

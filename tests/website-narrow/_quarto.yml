@@ -1,0 +1,31 @@
+project:
+  type: atelier
+
+website:
+  title: A workshop about reproducible documents
+  site-url: https://example.org/narrow/
+  repo-url: https://github.com/example/narrow
+  navbar:
+    left:
+      - about.qmd
+  sidebar:
+    - &course
+      id: course
+      contents:
+        - section: "Practice"
+          contents:
+            - index.qmd
+            - about.qmd
+  page-footer:
+    left: |
+      Powered by [Quarto](https://quarto.org).
+    center: |
+      [Sponsor](about.qmd), [accessibility statement](about.qmd) and [licence](about.qmd).
+    right: |
+      [Accessibility statement](about.qmd) and [licence](about.qmd).
+
+extensions:
+  atelier:
+    mode: workshop
+    sidebars:
+      - *course

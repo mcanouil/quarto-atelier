@@ -1,0 +1,31 @@
+---
+title: Reproducibility and Internationalisation
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In a short or narrow window and in forced colours, a website keeps its content in view, its targets large enough, and its states visible.
+        check: >-
+          bash _checks/css-probe.sh
+          'short-window:html:{"width":320,"height":256}'
+          'focus-ring:html:{"focus":"details.kit-ws-answer > summary"}'
+          'targets:html:{"width":320,"height":800}'
+          'whole-words:html:{"width":320,"height":800}'
+          'forced-toc:html:{"width":1440,"height":900,"forced":true}'
+    atelier-html:
+      noErrors: true
+---
+
+## Configuration and Characteristics
+
+{{< lipsum 3 >}}
+
+::: {.answer}
+
+The answer.
+
+:::
+
+## Second section
+
+{{< lipsum 3 >}}
