@@ -5,6 +5,7 @@
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
 - feat: Set `margin-geometry` in the front matter of a PDF to keep Quarto's note column on every page. Atelier fills each key that you leave out.
 - feat: In workshop mode, `.objectives` items with the same text share one tick on every page of the workshop, so a later list can repeat items of the full list. Readers lose the objectives that they ticked before this version, once.
+- feat: In workshop mode, a "Reset progress" button at the end of the sidebar clears the saved progress of the reader, after a confirmation.
 - feat: In a Reveal.js deck, a footer slot with a long text wraps onto a second line, and the logo stays clear of the text beside it.
 - feat: In a Reveal.js deck, a wide table shrinks its text to fit the slide, and the logo and the footer text follow a dark background that you set yourself.
 - feat: A wide table or a long line of code shows its scroll bar at all times in HTML.
@@ -66,6 +67,7 @@
 - fix: Two authors with the same initials get their own column in the CRediT table.
 - fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
+- style: In workshop mode, the text above the progress bar of the sidebar is centred, and the bar is in the middle of the sidebar.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.
   Quarto now names new-tab links and side column toggles itself, so the `atelier-opens-in-new-tab`, `kit-toc-title` and `kit-navigation-toggle` language keys are gone.
 

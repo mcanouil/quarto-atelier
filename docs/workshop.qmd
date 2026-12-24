@@ -152,12 +152,14 @@ The course stepper numbers each module and shows its duration.
 A summary at the top shows "Module n of m", the total time, and a progress bar.
 The current module is open and lists its pages.
 When the reader has opened all the pages of a module, the module shows a check mark.
+Below the last module, the "Reset progress" button lets the reader start the workshop again.
+See [Reset the progress](#reset-the-progress).
 
 The progress dots put a dot next to each heading of the table of contents.
 A dot is filled when the top of its heading goes past the top of the window.
 A ring above the entries shows the part of the current module that the reader has read, for example "40% of this module read".
 
-Without JavaScript, the bar, the stepper, and the dots are not shown.
+Without JavaScript, the bar, the stepper, the reset button, and the dots are not shown.
 The previous and next links of Quarto at the bottom of the page continue to work.
 
 In documentation mode with no navbar, a reading bar above the page shows the section, the page, "Page n of m", and the previous and next links.
@@ -668,10 +670,23 @@ The key is `atelier:<site path>:<sidebar id>`.
 In the live demo, the key is `atelier:/quarto-atelier/demos/workshop-sidebar/:workshop`.
 A page that no listed sidebar holds keeps only its ticked objectives, under the key `atelier-objectives:<page path>`.
 
-Atelier has no control to reset the progress.
-To start again, the reader removes the site data in the browser settings.
 If the browser does not let the page store data, the progress stays in memory until the page closes.
 If the workshop sidebar has no `id`, Atelier logs a warning, and the progress also stays in memory only.
+
+### Reset the progress
+
+The "Reset progress" button is at the end of the workshop sidebar, below the last module.
+On a phone, the reader opens the sidebar to find it.
+The button opens a dialog that asks the reader to confirm.
+The reader cannot undo a reset.
+
+A reset clears the progress of this workshop in this browser: the pages that the reader opened, the headings that the reader read, and the objectives that the reader ticked.
+It keeps the other settings of the site, such as the colour scheme, and the ticks of the pages that no listed sidebar holds.
+
+After a reset, the page loads again, and it counts as opened.
+The other open tabs of the workshop load again too, so their timers restart.
+
+A sidebar with no `id` has no button, because a reload already clears its progress.
 
 ## Limits
 
@@ -683,4 +698,3 @@ If the workshop sidebar has no `id`, Atelier logs a warning, and the progress al
   Atelier logs no warning for this page.
 - If `extensions.atelier.sidebars` lists no sidebar, Atelier logs a warning for each page in workshop mode.
 - The anchor and the alias of a sidebar must be in the same YAML file.
-- There is no control to reset the progress.
