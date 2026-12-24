@@ -1006,6 +1006,9 @@ footer.footer .nav-footer {
   }
 
   .toc-actions a.toc-action {
+    // `min-height` does nothing on an inline box.
+    display: inline-flex;
+    align-items: center;
     min-height: 24px;
     color: var(--atelier-navbar-muted);
 
