@@ -906,3 +906,42 @@ table.quarto-listing-table th a.sort.desc::after {
 #quarto-appendix.default section > *:not(a) {
   opacity: 1;
 }
+
+// A collapsed callout has a frame as wide as its title, closed just below it,
+// and grows to the full width when it opens.
+html {
+  interpolate-size: allow-keywords;
+}
+
+html div.callout.callout:has(> .callout-header[data-bs-toggle="collapse"]) {
+  width: 100%;
+  max-width: 100%;
+}
+
+html div.callout.callout:has(> .callout-header[aria-expanded="false"]) {
+  width: fit-content;
+  padding-bottom: 0;
+
+  > .callout-body-container {
+    // The hidden body does not count in the width of the frame.
+    contain: inline-size;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+// The same space above and below a title, on one line or more, so the frame
+// closes at the same distance and the top line crosses the first line.
+html div.callout.callout > .callout-header:has(> .callout-btn-toggle) > .callout-title-container {
+  padding-block: calc((24px - 1cap) / 2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html div.callout.callout {
+    transition: width 0.35s ease, padding 0.35s ease;
+  }
+}
+
+figure figcaption {
+  text-align: center;
+}

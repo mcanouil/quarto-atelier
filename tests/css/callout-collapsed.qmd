@@ -1,0 +1,34 @@
+---
+title: Collapsed callouts
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A collapsed callout is a frame as wide as its title with no empty space below, an open one takes the full width, and a figure caption is centred under its figure.
+        check: >-
+          bash _checks/css-probe.sh 'callout-collapsed:html:{}'
+          'callout-collapsed:html:{"width":320,"height":900}'
+    atelier-html:
+      noErrors: true
+---
+
+::: {.callout-note collapse="true" title="Short title"}
+
+Hidden body.
+
+:::
+
+::: {.callout-tip collapse="false" title="Open title"}
+
+Shown body.
+
+:::
+
+::: {.callout-note collapse="true" title="A note with a long title that has to wrap onto more lines on a narrow phone screen"}
+
+Hidden body.
+
+:::
+
+![A caption](figure.svg){width=200}
