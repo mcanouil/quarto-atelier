@@ -72,7 +72,7 @@ function M.kicker(meta)
 end
 
 --- Answer a field resolver for one document. `rights` gives `M.rights`, and
---- in Typst `logo` gives the logo of the page at 9pt; the other fields come
+--- in Typst `logo` gives the logo of the page at 12pt; the other fields come
 --- from `slots.resolve`, with the event and the session ("Session 2").
 --- @param meta table Metadata that the fields read
 --- @param format 'typst'|'revealjs'
@@ -94,7 +94,7 @@ function M.resolver(meta, format, logo)
       if logo == nil then
         return pandoc.Inlines({})
       end
-      return pandoc.Inlines({ pandoc.RawInline('typst', '#box((' .. logo .. ')(height: 9pt))') })
+      return pandoc.Inlines({ pandoc.RawInline('typst', '#box(pad(y: (0.7em - 12pt) / 2, (' .. logo .. ')(height: 12pt)))') })
     end
     return slots.resolve(slot, meta, settings)
   end
