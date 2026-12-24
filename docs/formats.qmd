@@ -179,6 +179,8 @@ With `chapter-dividers`, a level-1 heading with the class `.unnumbered` also get
 The end matter that Atelier adds gets no divider page: the funding, the author contributions, the bibliography, and the citation each start a new page with their heading.
 A level-1 heading just before a `::: {#refs}` div is the heading of the bibliography, so it also gets no divider page.
 
+In a Typst book, figures, tables, equations, callouts, and theorems are numbered by chapter, as in HTML.
+
 The contents page of a chapter lists two heading levels under the chapter.
 Set `chapter-toc-depth` under `extensions.atelier` to list more or fewer levels, such as `chapter-toc-depth: 1` for the sections only.
 
@@ -275,6 +277,7 @@ It shows the slide number as "n/total" and a progress bar.
   If a slot still cuts its text, the full text shows when you hold the pointer over the slot.
   `extensions.atelier.footer` changes the slots, as for a [PDF](#header-and-footer-slots).
   The slide number shows only when the right slot names `page`, and it then sits in that slot.
+  If the deck has slide numbers and no slot shows them, Atelier gives a warning.
   Your `footer` text, and the footer of a slide, always take the centre slot.
 - The title slide shows a kicker above the title: the session of a workshop, as "Session 2 of 7", or else the event.
 - With a logo, the title slide shows it above the title, and the other slides show it in the footer.

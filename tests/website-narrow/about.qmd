@@ -1,0 +1,10 @@
+---
+title: About
+about:
+  template: trestles
+  links:
+    - href: https://example.org
+      text: Home page
+---
+
+About the author.

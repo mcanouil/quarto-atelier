@@ -164,6 +164,23 @@ local function prepare_block(div)
   return div
 end
 
+--- Keep each workshop block of a layout in one cell. The core writes such a
+--- block for Typst as a call that opens in one raw block and closes in a later
+--- one, and Quarto makes a cell of each block of a layout.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil
+local function keep_cells(div)
+  if not (div.attributes['layout'] or div.attributes['layout-ncol'] or div.attributes['layout-nrow']) then
+    return nil
+  end
+  for index, child in ipairs(div.content) do
+    if child.t == 'Div' and workshop.block_kind(child.classes) then
+      div.content[index] = pandoc.Div({ child })
+    end
+  end
+  return div
+end
+
 --- Write the workshop blocks and the answers, and, in Typst, the end matter.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
@@ -185,6 +202,9 @@ local function document(doc)
   }, ctx)
   local blocks = workshop.number_exercises(doc.blocks:walk({ Div = prepare_block }))
   blocks = workshop.resolve_answer_refs(blocks, { mode = mode }, ctx)
+  if format == 'typst' then
+    blocks = blocks:walk({ Div = keep_cells })
+  end
   doc.blocks = writer.blocks(blocks)
   local answers = writer.finish()
   if #answers > 0 then

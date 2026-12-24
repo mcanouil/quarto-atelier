@@ -66,6 +66,21 @@
 - fix: In a report, a footnote in the first sentence of a chapter no longer prints twice.
 - fix: Two authors with the same initials get their own column in the CRediT table.
 - fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
+- fix: A long line of code scrolls instead of wrapping (`code-overflow: scroll`), so a wrapped line of a numbered block no longer loses its start.
+- fix: A collapsed callout closes around its title, and figure captions are centred.
+- fix: Printed pages keep banners, legends, numbers, exercises and the appendix readable, also from a dark page.
+- fix: A website keeps no fixed header in a very short window, and navigation and footer links are at least 24 px targets.
+- fix: On a narrow website, long titles fit, "Back to top" leaves the footer links clear, and about page blocks are in a landmark.
+- fix: In workshop mode, the focus ring of an answer toggle is whole, and forced colours show the current contents entry and the read pages.
+- fix: A website icon is declared with the type of its file.
+- fix: In a PDF, inline code with a brand colour has one box, a table with no header has a plain first row, and a callout title on two lines stays above its body.
+- fix: In a PDF, headings are numbered with figures at every level, workshop blocks in a layout sit side by side, the footer logo is 12 pt high, and affiliations show their department, city and country.
+- fix: In HTML and Reveal.js, affiliations show their department, city and country.
+- fix: In a Typst book, figures, tables, equations, callouts and theorems are numbered by chapter.
+- fix: In a Reveal.js deck, a callout has a text size close to the slide text, forced colours show the chalkboard buttons, and a PDF export keeps the footer row clear and shows the whole of a title slide with a long title.
+- fix: A Reveal.js deck whose footer leaves out the slide number now gives a warning.
+- fix: In forced colours, the nodes and labels of a Mermaid diagram stay readable. Atelier now embeds Quarto Kit 0.1.2.
+- fix: A document can replace the label of the workshop objectives.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - style: In workshop mode, the text above the progress bar of the sidebar is centred, and the bar is in the middle of the sidebar.
 - build: Atelier needs Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out.

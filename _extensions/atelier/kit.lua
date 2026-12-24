@@ -77,7 +77,10 @@ function M.in_site(meta)
   return page_in_site
 end
 
-local labels = loader.common('labels').lazy({ loader.common_dir() })
+--- @type string Directory of the labels of the core that Atelier words its own way.
+local LOCAL_LABELS = HERE .. 'labels/'
+
+local labels = loader.common('labels').lazy({ loader.common_dir(), LOCAL_LABELS })
 
 --- Answer the output format family.
 --- In Quarto, `is_format('html')` is true for Reveal.js too.
@@ -153,6 +156,21 @@ function M.photo_path(author)
     return author.photo_path
   end
   return pandoc.path.make_relative(author.photo_path, pandoc.path.directory(quarto.doc.input_file), true)
+end
+
+--- Name each affiliation of the authors by its full line, with its department,
+--- city and country, for the HTML displays of `_vendor/quarto-kit/`, which
+--- print the name alone. The Typst title block writes those places itself.
+--- @param list KitAuthor[]
+--- @return KitAuthor[] The list, changed in place
+function M.with_places(list)
+  local authors = loader.common('authors')
+  for _, author in ipairs(list) do
+    for _, affiliation in ipairs(author.affiliations) do
+      affiliation.name = authors.affiliation_line(affiliation)
+    end
+  end
+  return list
 end
 
 return M

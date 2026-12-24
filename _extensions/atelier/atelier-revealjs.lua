@@ -79,6 +79,10 @@ local FURNITURE = {
   footer = { left = 'title', centre = '', right = { 'rights', 'logo', 'page' } },
 }
 
+--- @type string Warning when the right footer slot has no slide number.
+local SLIDE_NUMBER_WARNING = 'the deck footer has no "page" in its right slot, so the slide number is off; '
+  .. 'set extensions.atelier.footer.right to page to show it.'
+
 --- The footer slots that show their full text as a tooltip, as their text
 --- can be cut.
 --- @type table<string, boolean>
@@ -443,6 +447,7 @@ local function publish(meta)
   deck.resolve = furniture.resolver(deck.meta, 'revealjs')
   deck.number = shows_number(meta)
   if deck.number and not right_names_page(deck.furniture.footer.right) then
+    ctx.warn(SLIDE_NUMBER_WARNING)
     quarto.doc.include_text('in-header', '<style id="atelier-no-slide-number">.reveal .slide-number { display: none; }</style>')
   end
   quarto.doc.add_html_dependency({
@@ -459,7 +464,7 @@ local function publish(meta)
     rights = deck.rights,
     background = 'flat',
     authors = 'full',
-    people = authors.collect(meta, ctx),
+    people = atelier.with_places(authors.collect(meta, ctx)),
     logo = deck.logo_html,
     duration = duration(meta),
   }, ctx)

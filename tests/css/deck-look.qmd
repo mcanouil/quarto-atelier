@@ -1,0 +1,50 @@
+---
+title: A title long enough to take three lines of the title slide of a deck, with a footer to match it
+subtitle: And a subtitle that is also long enough to take two lines of the slide
+author:
+  - name: Ana Diaz
+    affiliations: Riverlab, Department of Genomics, University of Lyon
+  - name: Ben Okafor
+    affiliations: Institute of Reproducible Science
+  - name: Chloe Martin
+    affiliations: Northern Data Laboratory
+date: 2026-11-24
+copyright: "© 2026 Ana Diaz"
+license: CC BY 4.0
+format:
+  atelier-revealjs:
+    chalkboard: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The buttons and the diagram of a deck show in forced colours. A PDF export holds the whole title slide and keeps the footer row clear. The callouts of a deck take the size of its text, and a long footer title takes two lines.
+        check: >-
+          bash _checks/css-probe.sh
+          'deck-callout:revealjs:{}'
+          'deck-footer:revealjs:{}'
+          'deck-print:revealjs:{"query":"?print-pdf","media":"print","width":1280,"height":720}'
+          'deck-forced:revealjs:{"forced":true}'
+          'deck-forced:revealjs:{"forced":true,"scheme":"dark"}'
+    atelier-revealjs:
+      noErrors: true
+---
+
+## Content {#content}
+
+A paragraph of slide text.
+
+::: {.callout-note}
+
+## A note
+
+The text of the callout.
+
+:::
+
+## Diagram {#diagram}
+
+```{mermaid}
+flowchart LR
+  A[Start] --> B[End]
+```

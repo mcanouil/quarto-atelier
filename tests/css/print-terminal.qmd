@@ -1,0 +1,54 @@
+---
+title: Printed terminal page
+brand:
+  defaults:
+    bootstrap:
+      defaults:
+        atelier-preset: terminal
+title-block-banner: "#2a6f4e"
+license: CC BY 4.0
+copyright:
+  holder: Ana Diaz
+  year: 2026
+citation:
+  url: https://example.org/page
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Printed from the dark scheme and from the light one, every text reads on white paper.
+        check: >-
+          bash _checks/css-probe.sh 'print-ink:html:{"media":"print","scheme":"dark"}'
+          'print-ink:html:{"media":"print","scheme":"light"}'
+    atelier-html:
+      noErrors: true
+---
+
+A paragraph with a footnote.[^1]
+
+[^1]: The footnote text.
+
+```{mermaid}
+flowchart LR
+  A[Start] --> B[End]
+```
+
+## Session
+
+::: {.exercise}
+
+Fill the form.
+
+```{=html}
+<label>Name <input type="text" value="Ana"></label> <select><option>One</option></select> <textarea>Text</textarea> <button type="button">Send</button>
+```
+
+:::
+
+::: {.atelier-legend}
+
+1. The first mark.
+2. The second mark.
+
+:::

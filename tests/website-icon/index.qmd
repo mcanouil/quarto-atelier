@@ -1,0 +1,15 @@
+---
+title: PNG icon
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An icon of a website is declared with the type of its file, so a PNG icon is not declared as SVG.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<link rel="icon" type="image/png" href="favicon\.png">']
+        - ['type="image/svg\+xml" href="favicon\.png"']
+---
+
+A paragraph.

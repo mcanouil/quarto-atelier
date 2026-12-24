@@ -1,0 +1,18 @@
+---
+title: Long callout title
+format: atelier-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A callout title on two lines ends above the body of the callout.
+        check: bash _checks/typst-parts-pdf.sh callout-title
+    atelier-typst:
+      noErrors: true
+---
+
+::: {.callout-note title="A title of a callout that is long enough to need a second line in the column of an A4 page, so that it wraps before the Lastword"}
+
+Bodytext of the callout.
+
+:::

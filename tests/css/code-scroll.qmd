@@ -1,0 +1,22 @@
+---
+title: Long code
+format:
+  atelier-html:
+    code-line-numbers: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A long line of code scrolls, and annotations add no line and cut no code.
+        check: >-
+          bash _checks/css-probe.sh 'code-scroll:html:{"width":800,"height":900}'
+    atelier-html:
+      noErrors: true
+---
+
+```python
+value = some_function(first_argument="a long string value", second_argument="another long string value", third_argument=42)  # <1>
+total = value + 1
+```
+
+1. The call.

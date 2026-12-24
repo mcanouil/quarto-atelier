@@ -1,0 +1,19 @@
+---
+title: Wrapped code
+format:
+  atelier-html:
+    code-overflow: wrap
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A page that sets code-overflow to wrap still wraps its long lines.
+        check: >-
+          bash _checks/css-probe.sh 'code-wraps:html:{"width":800,"height":900}'
+    atelier-html:
+      noErrors: true
+---
+
+```python
+value = some_function(first_argument="a long string value", second_argument="another long string value", third_argument=42)
+```

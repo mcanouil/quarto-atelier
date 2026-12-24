@@ -31,6 +31,23 @@ body,
   --mermaid-font-family: "trebuchet ms", verdana, arial, sans-serif;
 }
 
+// Forced colours replace the ink of a label but not the fill of a shape, which
+// left light labels on a light node. Give the diagram the colours of the reader.
+@include kit-forced-colours {
+  body,
+  .reveal .slides section {
+    --mermaid-bg-color: Canvas;
+    --mermaid-node-bg-color: Canvas;
+    --mermaid-label-bg-color: Canvas;
+    --mermaid-fg-color--lightest: Canvas;
+    --mermaid-node-fg-color: CanvasText;
+    --mermaid-fg-color: CanvasText;
+    --mermaid-fg-color--lighter: CanvasText;
+    --mermaid-edge-color: CanvasText;
+    --mermaid-label-fg-color: CanvasText;
+  }
+}
+
 // Mermaid caps its image at the natural size of the diagram, a fraction of the
 // slide, and puts it on the left. Fill the width of the slide body instead and
 // centre the diagram. The image keeps its ratio, so a tall diagram takes the

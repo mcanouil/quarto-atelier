@@ -177,7 +177,7 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 | `syntax-highlighting`        | `arrow-light` and `arrow-dark`                      |
 | `toc`, `toc-depth`           | `true`, `3`                                         |
 | `anchor-sections`            | `true`                                              |
-| `code-copy`, `code-overflow` | `true`, `wrap`                                      |
+| `code-copy`, `code-overflow` | `true`, `scroll`                                    |
 | `code-link`                  | `false`                                             |
 | `link-external-newwindow`    | `true`                                              |
 | `respect-user-color-scheme`  | `true`                                              |
@@ -185,6 +185,9 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 | `grid`                       | 300px sidebar, 1000px body, 300px margin            |
 
 : Keys the project type sets on `atelier-html`. {.striped .hover tbl-colwidths="[30,70]"}
+
+A long line of code scrolls.
+If you set `code-overflow: wrap`, Quarto loses the start of a wrapped line in a block with line numbers, and adds empty lines to a block with annotations.
 
 It also bundles up to twenty-one scripts into every page.
 Five scripts are in the head.
@@ -498,6 +501,8 @@ To change one of these texts, set the Quarto key.
 
 1. Copy `_language-fr.yml` from `_extensions/mcanouil/atelier/` to the root of your project, for example as `_language-it.yml`.
 2. Translate each value, and keep the placeholders.
+   Add the `kit-ws-objectives` key too.
+   The label above a list of workshop objectives is not in these files.
 3. Set `language: _language-it.yml` in `_quarto.yml`.
 
 The default `date-format` of Atelier has the English words "the" and "of".

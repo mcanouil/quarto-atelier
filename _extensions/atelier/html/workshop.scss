@@ -781,3 +781,16 @@ html pre.numberSource.kit-terminal code > span.kit-line-highlight {
   background-image: linear-gradient(var(--atelier-terminal-prompt), var(--atelier-terminal-prompt));
   box-shadow: none;
 }
+
+// The card hides overflow, so the focus ring of its toggle sits inside it.
+details.kit-ws > summary:focus-visible {
+  outline-offset: -3px;
+}
+
+// Forced colours drop the fill of a dot, which is what marks a heading as read.
+@include kit-forced-colours {
+  :is(#quarto-margin-sidebar, .quarto-sidebar-toggle-contents) #TOC.atelier-toc-dots .nav-link.atelier-read::before {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+}

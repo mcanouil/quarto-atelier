@@ -31,8 +31,8 @@ toc-card)
 		grep -qE 'class="kit-toc-reading-time">[0-9]+ min read<' "${dom}"
 	expect "toc-card-copy-link" "a copy link button with its label" \
 		grep -qE 'class="toc-action kit-copy-link"[^>]*>.*Copy link</button>' "${dom}"
-	expect "toc-card-live-region" "a polite live region in the card" \
-		has "${dom}" 'aria-live="polite"'
+	expect "toc-card-live-region" "one polite live region, inside the contents" \
+		test "$(sed -n '/<nav id="TOC"/,/<\/nav>/p' "${dom}" | grep -o 'aria-live="polite"' | wc -l | tr -d ' ')" = 1
 	;;
 code-window)
 	expect "code-window-language" "the language label python once" \

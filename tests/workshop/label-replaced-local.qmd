@@ -1,0 +1,25 @@
+---
+title: Replaced Atelier label
+lang: fr
+language:
+  kit-ws-objectives: "Au programme"
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A document replaces a label of the shared core that Atelier words its own way, and shows its own text.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<span class="kit-ws-title">Au programme</span>']
+        - ['Objectifs de ce module']
+---
+
+## Session
+
+::: {.objectives}
+
+- Write a block.
+
+:::

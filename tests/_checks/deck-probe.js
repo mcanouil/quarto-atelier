@@ -120,6 +120,11 @@
         lowest = ring[3] === 0 ? 0 : Math.min(lowest, ratio(ring[3] < 1 ? over(ring, base) : ring, base));
       });
     });
+    // With no colour read, the lowest ratio stays at its start and would pass.
+    if (!isFinite(lowest)) {
+      lines.push([slide, "error", name + "_colour_not_read"].join(" "));
+      return;
+    }
     lines.push([slide, "colour", name, lowest.toFixed(2), 3].join(" "));
     element.blur();
   }

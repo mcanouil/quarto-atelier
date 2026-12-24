@@ -50,7 +50,11 @@ contributes:
       language: _language.yml
       date-format: "dddd[, the] Do [of] MMMM, YYYY"
       code-copy: true
-      code-overflow: wrap
+      # `wrap` loses the start of a wrapped line of a numbered block, and adds
+      # empty lines to annotated code, so long lines scroll.
+      # Upstream: https://github.com/quarto-dev/quarto-cli/issues/3442
+      # Remove when: the minimum Quarto version includes the fix.
+      code-overflow: scroll
       code-link: false
       # gitlink does not rewrite references in prose in any format. The widget
       # shows only in HTML, where a navbar item or sidebar tool has the href
@@ -267,6 +271,7 @@ contributes:
         - _vendor/quarto-kit/toc.typ
         - _vendor/quarto-kit/closing.typ
         - _vendor/quarto-kit/workshop.typ
+        - typst/numbering.typ
         - typst/data.typ
         - typst/styles.typ
         - typst/workshop-theme.typ
@@ -276,6 +281,9 @@ contributes:
     revealjs:
       width: 1280
       height: 720
+      # Reveal.js centres a slide of the class `center` in a PDF export, from a
+      # height of zero here, and cuts a long title slide.
+      center-title-slide: false
       slide-number: c/t
       progress: true
       # codefrag shows each note by a click on its marker, and Quarto adds the

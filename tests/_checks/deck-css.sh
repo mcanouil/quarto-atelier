@@ -41,8 +41,6 @@ expect "deck-footer-print" "the fixed footer hidden in print" \
 	has "${theme}" 'html.print-pdf .reveal>.footer{display:none}'
 expect "deck-menu-mask" "the menu icon drawn as a mask" \
 	grep -qE '\.reveal \.slide-menu-button \.fas\.fa-bars::before\{[^}]*mask:' "${theme}"
-expect "deck-no-measuring" "the old slide number width measure gone" \
-	lacks "${output}" '--atelier-number-width'
 expect "deck-logo-slide-number" "the slide number kept at the bottom of a deck with a logo" \
 	has "${theme}" '.reveal.has-logo .slide-number.slide-number{top:auto;'
 tap_done

@@ -357,6 +357,11 @@ end
 --- @param meta table
 --- @return table
 local function publish(meta)
+  -- Quarto numbers headings `1.1.a` when `number-sections` is set, and HTML
+  -- numbers every level with figures. A numbering of the document wins.
+  if meta['section-numbering'] and pandoc.utils.stringify(meta['section-numbering']) == '1.1.a' then
+    meta['section-numbering'] = pandoc.MetaString('1.1.1')
+  end
   local options = core.read_options(meta)
   local scheme = palette.document_scheme(meta)
   local painted = palette.painted_scheme(scheme)

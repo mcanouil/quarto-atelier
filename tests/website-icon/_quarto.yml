@@ -1,0 +1,11 @@
+project:
+  type: atelier
+
+website:
+  title: Icon
+  site-url: https://example.org/icon/
+  repo-url: https://github.com/example/icon
+
+extensions:
+  atelier:
+    icon: favicon.png

@@ -1456,6 +1456,48 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
   }
 }
 
+// A printer drops the backgrounds, or keeps them all, at the choice of the
+// reader. So each surface that holds light text, on a page of either scheme,
+// prints white with the ink of a light page.
+@media print {
+  // A banner takes any colour, so it resets on a light page too.
+  #title-block-header.kit-title-banner {
+    --kit-on-ground-text: #{$atelier-print-ink} !important;
+    --kit-on-ground-title: #{$atelier-print-ink} !important;
+    --kit-on-ground-accent: #{$atelier-print-link} !important;
+
+    background: #fff !important;
+    color: $atelier-print-ink !important;
+  }
+
+  // The number of a legend sits on a filled mark, so it takes the ink itself.
+  .atelier-legend ol > li::before,
+  dl.code-annotation-container-grid dt,
+  html code.sourceCode .code-annotation-anchor {
+    background: transparent !important;
+    border: 1px solid $atelier-print-ink;
+    color: $atelier-print-ink !important;
+  }
+
+  .kit-ws > .kit-ws-head.kit-ws-head {
+    background: #fff !important;
+    color: $atelier-print-ink !important;
+    border-bottom: 1px solid $atelier-print-border;
+
+    * {
+      color: $atelier-print-ink !important;
+    }
+  }
+
+  #quarto-appendix.default {
+    background: #fff !important;
+  }
+
+  #quarto-appendix.default .quarto-appendix-heading {
+    color: $atelier-print-ink !important;
+  }
+}
+
 @if tone($atelier-chrome-bg) == "dark" or tone($body-bg) == "dark" {
   @media print {
     :root {
@@ -1468,16 +1510,9 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     }
 
     footer.footer,
-    footer.footer .nav-footer,
-    #title-block-header.kit-title-banner {
+    footer.footer .nav-footer {
       background: #fff !important;
       color: $atelier-print-ink !important;
-    }
-
-    #title-block-header.kit-title-banner {
-      --kit-on-ground-text: #{$atelier-print-ink} !important;
-      --kit-on-ground-title: #{$atelier-print-ink} !important;
-      --kit-on-ground-accent: #{$atelier-print-link} !important;
     }
   }
 }
@@ -1506,6 +1541,11 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     body {
       background: #fff;
       color: $atelier-print-ink;
+    }
+
+    #quarto-appendix.default,
+    #quarto-appendix.default :not(.sourceCode, pre, code, code span) {
+      color: $atelier-print-ink !important;
     }
 
     :is(h1, h2, h3, h4, h5, h6) {
@@ -1545,13 +1585,6 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     .atelier-hero.banner {
       border-color: $atelier-print-border;
       background: transparent;
-    }
-
-    // Print drops backgrounds, so the number of a legend takes the ink itself.
-    .atelier-legend ol > li::before {
-      background: transparent;
-      border: 1px solid $atelier-print-ink;
-      color: $atelier-print-ink;
     }
   }
 }
@@ -1594,5 +1627,29 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     margin: 0;
     object-fit: contain;
     object-position: left center;
+  }
+}
+
+// The "Back to top" button of Quarto floats over the end of the page, so the
+// footer keeps room for it under its links.
+// Upstream: none filed (WCAG 2.4.11)
+// Remove when: Quarto keeps its button clear of the footer.
+body:has(#quarto-back-to-top) .nav-footer {
+  padding-bottom: 5rem !important;
+}
+
+// The current contents entry and page keep a mark that is not colour.
+@include kit-forced-colours {
+  #TOC a.nav-link.active,
+  #quarto-sidebar a.sidebar-link.active {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+// A long word of a title fits a narrow window, so it does not break.
+@media (max-width: 30rem) {
+  #title-block-header h1.title {
+    font-size: min(1.75rem, 7.5vw);
   }
 }

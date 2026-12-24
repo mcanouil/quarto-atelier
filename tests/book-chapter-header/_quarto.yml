@@ -10,6 +10,12 @@ book:
   appendices:
     - appendix.qmd
 
+crossref:
+  custom:
+    - kind: float
+      key: vid
+      reference-prefix: Video
+
 format:
   atelier-html: default
   atelier-typst: default

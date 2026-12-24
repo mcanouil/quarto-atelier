@@ -299,6 +299,9 @@ html.print-pdf:root {
 .reveal .slides section.slide:not(.kit-section) {
   box-sizing: border-box;
   padding-bottom: var(--atelier-band);
+  // The core gives the slide this value again in a PDF export, where
+  // Reveal.js removes every padding.
+  --kit-slide-padding: 0 0 var(--atelier-band);
 }
 
 // The menu button, the chalkboard buttons and the three slots of the footer
@@ -584,6 +587,12 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   border-radius: var(--atelier-radius);
   background: transparent;
   box-shadow: none;
+  // A callout is read from the back of the room, as the text of the slide is.
+  font-size: 0.85em;
+}
+
+.reveal .slides div.callout.callout :is(.callout-body, .callout-body p) {
+  font-size: 1em;
 }
 
 @each $name in (note, tip, warning, caution, important) {
@@ -660,6 +669,13 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
 @media (forced-colors: active) {
   .reveal .slides .kit-ws-head .bi,
   .reveal .slides div.callout.callout .callout-icon::before {
+    background: CanvasText;
+  }
+
+  // The icons of the buttons are masks on a background, which forced colours
+  // paint in the colour of the page.
+  .reveal.reveal :is(.slide-menu-button .fa-bars, .slide-chalkboard-buttons :is(.fa-easel2, .fa-brush))::before {
+    forced-color-adjust: none;
     background: CanvasText;
   }
 }

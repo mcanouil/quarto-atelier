@@ -8,7 +8,8 @@ set -euo pipefail
 #   <case> nested-heading, running-header, running-header-marks,
 #          appendix-letters, title-block,
 #          cover, cover-terminal, dividers, chapter-contents, slots,
-#          slots-default, slots-no-rights or slots-empty-centre.
+#          slots-default, slots-no-rights, slots-empty-centre, table-header,
+#          heading-numbers, callout-title or inline-code-brand.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -137,7 +138,7 @@ running_mark() {
 
 # Succeed when the affiliation shows its name only.
 affiliation_name() {
-	pdf_has '^[[:space:]]*Riverlab[[:space:]]*$' && pdf_lacks 'Lyon'
+	pdf_has '^[[:space:]]*Riverlab, Genomics, Lyon, France[[:space:]]*$'
 }
 
 # Succeed when the keywords show as chips, with no keyword line.
@@ -145,11 +146,35 @@ keyword_chips() {
 	pdf_has 'alpha[[:space:]]+beta' && pdf_lacks 'Keywords:'
 }
 
+# Succeed when the headed table sets its first row in another face than the
+# rows below, and the other table does not.
+table_header() {
+	pdftohtml -i -xml -stdout "${output}" | awk -F'"' '
+		/<text / { face = $(NF - 1); word = $0; sub(/<\/text>.*/, "", word); sub(/.*">/, "", word); gsub(/<[^>]*>/, "", word); faces[word] = face }
+		END { exit !(faces["Headed"] != faces["a"] && faces["Plain"] == faces["b"]) }'
+}
+
+# Succeed when the last word of the callout title ends above the body text.
+callout_title() {
+	pdftotext -bbox "${output}" - | awk -F'"' '
+		/>LASTWORD</ { title = $8 }
+		/>Bodytext</ { body = $4 }
+		END { exit !(title != "" && body != "" && title + 0 <= body + 0) }'
+}
+
+# Succeed when page 1 of the PDF holds no fill of the brand colour #ffdd00.
+inline_code_unboxed() {
+	local svg
+	svg="$(pdftocairo -svg -f 1 -l 1 "${output}" -)" &&
+		grep -q '<svg' <<<"${svg}" &&
+		! grep -qE 'rgb\(100%, *86\.[0-9]+%, *0%\)' <<<"${svg}"
+}
+
 # Succeed when page 1 holds the title and the rights, and no page number.
 cover_page() {
 	grep -qF 'Cover page' <<<"$(page_lines 1)" &&
 		grep -qF 'Copyright 2026 Atelier' <<<"$(page_lines 1)" &&
-		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines 1)"
+		! grep -qE '[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines 1)"
 }
 
 # Succeed when the cover title has the terminal prompt and cursor.
@@ -168,7 +193,7 @@ part_page() {
 	local page
 	page="$(first_page_with_line 'Part one')"
 	[ -n "${page}" ] && [ "$(page_lines "${page}" | wc -l)" -le 3 ] &&
-		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines "${page}")"
+		! grep -qE '[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the divider of Methods shows the chapter label and the rights.
@@ -196,7 +221,7 @@ one_contents_page() {
 # number.
 closing_page() {
 	grep -qF 'COLOPHON' <<<"$(page_lines "${pages}")" &&
-		! grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+' <<<"$(page_lines "${pages}")"
+		! grep -qE '^[[:space:]]*Dividers|[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines "${pages}")"
 }
 
 # Succeed when a chapter heading is the first line of the body of its page.
@@ -266,7 +291,7 @@ title-block)
 	expect "title-date-text" "the date as text, not a list item" pdf_has '^[[:space:]]*24\. November 2026[[:space:]]+10\.5281/zenodo\.1'
 	expect "title-groups" "the date and DOI labels as kickers" pdf_has '^[[:space:]]*PUBLISHED[[:space:]]+DOI[[:space:]]*$'
 	expect "title-mark-text" "the corresponding mark as text" pdf_has '^[[:space:]]*Corresponding author[[:space:]]*$'
-	expect "title-affiliation-name" "the affiliation name with no city" affiliation_name
+	expect "title-affiliation-name" "the affiliation with its department, city and country" affiliation_name
 	expect "title-keyword-chips" "the keywords as chips, with no keyword line" keyword_chips
 	expect "title-label-gaps" "the same space under the author label as under the date label" label_gaps_equal
 	;;
@@ -287,6 +312,20 @@ dividers)
 chapter-contents)
 	expect "chapter-contents-one-page" "the first chapter on a new page" chapter_starts_page One
 	expect "chapter-contents-two-page" "a chapter with no section on a new page" chapter_starts_page Two
+	;;
+table-header)
+	need pdftohtml
+	expect "table-header-bold" "a bold first row in the table with a header only" table_header
+	;;
+heading-numbers)
+	expect "heading-numbers-figures" "figures at the third level" pdf_has '1\.1\.1[[:space:]]+Three'
+	;;
+callout-title)
+	expect "callout-title-above-body" "a title on two lines above the body" callout_title
+	;;
+inline-code-brand)
+	need pdftocairo
+	expect "inline-code-one-box" "no brand box around inline code" inline_code_unboxed
 	;;
 slots)
 	expect "slots-header" "Confidential on the left of the header, the title and the page number on the right" \

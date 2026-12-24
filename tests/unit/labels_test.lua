@@ -56,6 +56,10 @@ cases['labels-files-same-placeholders'] = function()
   check_placeholders(EXTENSION_DIR, '')
 end
 
+cases['labels-own-wording-files-same-placeholders'] = function()
+  check_placeholders(EXTENSION_DIR .. 'labels/', 'labels/')
+end
+
 cases['labels-common-files-same-placeholders'] = function()
   check_placeholders(helpers.loader.common_dir(), 'common ')
 end
