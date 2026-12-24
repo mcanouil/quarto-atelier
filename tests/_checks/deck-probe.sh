@@ -74,11 +74,40 @@ slide_without_ring() {
 	} END { exit (bad || !found) }' <<<"${probe_lines}"
 }
 
+# Succeed when axe-core finds nothing on any probed slide. `quarto call axe`
+# scans the slide that a deck opens on, so it scans one copy of the deck for
+# each slide, which moves to that slide.
+slides_axe_clean() {
+	local scratch status=0 slide
+	local base="${output%.html}-axe"
+	for slide in "${slides[@]}"; do
+		python3 -I - "${output}" "${base}-${slide}.html" "${slide}" <<'PY'
+import json
+import sys
+
+source, copy, slide = sys.argv[1:4]
+move = """<script>(function wait() {
+  if (!(window.Reveal && Reveal.isReady())) { return setTimeout(wait, 20); }
+  var indices = Reveal.getIndices(document.getElementById(%s));
+  Reveal.slide(indices.h, indices.v);
+})();</script>""" % json.dumps(slide)
+with open(source, encoding="utf-8") as handle:
+    head, tag, tail = handle.read().rpartition("</body>")
+with open(copy, "w", encoding="utf-8") as handle:
+    handle.write(head + move + tag + tail)
+PY
+	done
+	scratch="$(mktemp -d)"
+	axe_scan "${scratch}/report.md" "$(dirname "${output}")" --pages "$(basename "${base}")-*.html" --settle 1500 || status=$?
+	rm -rf "${scratch}" "${base}"-*.html
+	return "${status}"
+}
+
 expect "deck-probe-complete" "text read on every probed slide, with no probe error" probe_complete
 expect "deck-overflow" "no text or image past the edge of a slide" inside_slides
 expect "deck-focus-slide-number" "a focus ring of 3:1 or more on the slide number" ring_readable slide-number-ring
 expect "deck-focus-menu-button" "a focus ring of 3:1 or more on the menu button" ring_readable menu-button-ring
 expect "deck-focus-link" "a focus ring of 3:1 or more on a link of a slide" ring_readable link-ring
 expect "deck-focus-slide" "no focus ring around a slide that holds the keyboard focus" slide_without_ring
-expect "deck-axe" "no axe-core finding at 1440 and 320 pixels" axe_clean
+expect "deck-axe" "no axe-core finding on a probed slide at 1440 and 320 pixels" slides_axe_clean
 tap_done
