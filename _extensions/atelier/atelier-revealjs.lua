@@ -464,7 +464,7 @@ local function publish(meta)
     rights = deck.rights,
     background = 'flat',
     authors = 'full',
-    people = authors.collect(meta, ctx),
+    people = atelier.with_places(authors.collect(meta, ctx)),
     logo = deck.logo_html,
     duration = duration(meta),
   }, ctx)

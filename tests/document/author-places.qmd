@@ -1,0 +1,25 @@
+---
+title: Places of an author
+author:
+  - name: Ana Diaz
+    affiliations:
+      - name: Riverlab
+        department: Genomics
+        city: Lyon
+        country: France
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The title block and the title slide show the department, the city and the country of an affiliation, as the Typst title block does.
+    atelier-html:
+      ensureFileRegexMatches:
+        - ['<p class="kit-author-affiliation">Riverlab, Genomics, Lyon, France</p>']
+    atelier-revealjs:
+      ensureFileRegexMatches:
+        - ['<p class="affiliation kit-author-affiliation">Riverlab, Genomics, Lyon, France</p>']
+---
+
+## Slide
+
+Text.

@@ -94,7 +94,7 @@ end
 --- @param meta pandoc.Meta
 --- @return string|nil HTML
 local function authors_html(meta)
-  local list = authors.collect(meta, ctx)
+  local list = atelier.with_places(authors.collect(meta, ctx))
   if #list == 0 then
     return nil
   end

@@ -158,4 +158,19 @@ function M.photo_path(author)
   return pandoc.path.make_relative(author.photo_path, pandoc.path.directory(quarto.doc.input_file), true)
 end
 
+--- Name each affiliation of the authors by its full line, with its department,
+--- city and country, for the HTML displays of `_vendor/quarto-kit/`, which
+--- print the name alone. The Typst title block writes those places itself.
+--- @param list KitAuthor[]
+--- @return KitAuthor[] The list, changed in place
+function M.with_places(list)
+  local authors = loader.common('authors')
+  for _, author in ipairs(list) do
+    for _, affiliation in ipairs(author.affiliations) do
+      affiliation.name = authors.affiliation_line(affiliation)
+    end
+  end
+  return list
+end
+
 return M
