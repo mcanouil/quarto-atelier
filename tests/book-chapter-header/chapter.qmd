@@ -11,3 +11,9 @@ A paragraph.
 ## Section B {#sec-b}
 
 A paragraph.
+
+![A figure](figure.svg){#fig-chapter width=3cm fig-alt="A square"}
+
+$$
+y = x
+$$ {#eq-chapter alt="y equals x"}

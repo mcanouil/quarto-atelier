@@ -6,7 +6,7 @@ set -euo pipefail
 # chapter and appendix page of an HTML book lists the sections of the page
 # under "In this chapter", to `chapter-toc-depth`; a chapter with no section
 # and the unnumbered preface list none. The Typst book numbers its appendix
-# with a letter.
+# with a letter, and its figures, tables and equations by chapter.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -23,6 +23,14 @@ if [ "${format}" = typst ]; then
 		grep -qE '(^| )A +Extra material' "${text}"
 	expect "typst-appendix-not-chapter" "the appendix not numbered as a chapter" \
 		lacks "${text}" '3 Extra material'
+	expect "typst-figure-by-chapter" "a figure numbered within its chapter" \
+		grep -qE 'Figure 1\.1: A figure' "${text}"
+	expect "typst-equation-by-chapter" "an equation numbered within its chapter" \
+		grep -qF '(1.1)' "${text}"
+	expect "typst-table-by-appendix" "a table of the appendix numbered with its letter" \
+		grep -qE 'Table A\.1: A table of the appendix' "${text}"
+	expect "typst-reference-across-chapters" "a reference keeps the number of its target" \
+		grep -qE 'See Figure 1\.1, Table A\.1 and Equation 1\.1\.' "${text}"
 	tap_done
 	exit 0
 fi

@@ -173,6 +173,28 @@ $if(atelier-margin-captions)$
   show: atelier-caption-beside
 $endif$
   show heading.where(level: 1): atelier-terminal-chapter
+$if(crossref.chapters)$
+  // A book counts its figures, tables, equations and callouts from the start
+  // of each chapter. `numbering.typ` writes the number of the chapter.
+  set figure(numbering: atelier-in-chapter.with("1"))
+  show heading.where(level: 1): it => {
+    for kind in (image, table, raw, "quarto-float-fig", "quarto-float-tbl", "quarto-float-lst", "quarto-callout-Note", "quarto-callout-Tip", "quarto-callout-Warning", "quarto-callout-Caution", "quarto-callout-Important") {
+      counter(figure.where(kind: kind)).update(0)
+    }
+    counter(math.equation).update(0)
+    it
+  }
+  // Typst drops the brackets of a numbering pattern in a reference, but it
+  // cannot drop those of a function, so a reference to an equation is written
+  // here without them.
+  show ref: it => {
+    if it.element == none or it.element.func() != math.equation { return it }
+    let place = it.element.location()
+    let supplement = if it.supplement == auto { it.element.supplement } else { it.supplement }
+    let number = atelier-in-chapter-at(place, "1", ..counter(math.equation).at(place))
+    link(place, if supplement == [] { number } else [#supplement~#number])
+  }
+$endif$
   let rights = (meta.copyright, meta.licence).filter(it => it != none)
   let rights-line = if rights.len() > 0 { rights.join[ · ] }
   let rights-footer = if rights-line != none { align(center, rights-line) }

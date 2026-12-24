@@ -3,3 +3,11 @@
 ## Appendix section {#sec-extra}
 
 A paragraph.
+
+| Name | Value |
+|------|------:|
+| One  |     1 |
+
+: A table of the appendix {#tbl-extra}
+
+See @fig-chapter, @tbl-extra and @eq-chapter.

@@ -269,6 +269,7 @@ contributes:
         - _vendor/quarto-kit/toc.typ
         - _vendor/quarto-kit/closing.typ
         - _vendor/quarto-kit/workshop.typ
+        - typst/numbering.typ
         - typst/data.typ
         - typst/styles.typ
         - typst/workshop-theme.typ

@@ -3,7 +3,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: In an atelier HTML book with chapter-contents on, the title block of each chapter and appendix page lists its sections under "In this chapter", to chapter-toc-depth; a page with no section and the unnumbered preface list none. The Typst book numbers its appendix with a letter.
+        description: In an atelier HTML book with chapter-contents on, the title block of each chapter and appendix page lists its sections under "In this chapter", to chapter-toc-depth; a page with no section and the unnumbered preface list none. The Typst book numbers its appendix with a letter, and its figures, tables and equations by chapter.
         check: bash _checks/book-chapter-header.sh
     atelier-typst:
       noErrors: true
