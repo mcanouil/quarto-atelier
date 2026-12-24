@@ -1175,3 +1175,31 @@ body:not(.glightbox-mobile) div.gslide-description :is(.gslide-title, .gslide-de
 } @else if $atelier-chrome == light {
   @include atelier-chrome-logo(light-content, dark-content);
 }
+
+// A short window keeps no fixed header (WCAG 1.4.10).
+@media (max-height: 30rem) {
+  header#quarto-header.fixed-top {
+    position: static !important;
+    transform: none !important;
+  }
+
+  body.nav-fixed {
+    padding-top: 0 !important;
+  }
+}
+
+// The entries of the two navigation bars are targets of 24 px or more
+// (WCAG 2.5.8).
+.navbar .nav-link,
+#quarto-sidebar .sidebar-item-container > a {
+  min-height: 24px;
+}
+
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container > a {
+  padding-block: 0.1rem;
+}
+
+.quarto-page-breadcrumbs a {
+  display: inline-block;
+  min-height: 24px;
+}
