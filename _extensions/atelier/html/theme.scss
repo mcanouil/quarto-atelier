@@ -1498,15 +1498,6 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
   }
 }
 
-@if tone($body-bg) == "dark" {
-  @media print {
-    #quarto-appendix.default,
-    #quarto-appendix.default :not(.sourceCode, pre, code, code span) {
-      color: $atelier-print-ink !important;
-    }
-  }
-}
-
 @if tone($atelier-chrome-bg) == "dark" or tone($body-bg) == "dark" {
   @media print {
     :root {
@@ -1550,6 +1541,11 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     body {
       background: #fff;
       color: $atelier-print-ink;
+    }
+
+    #quarto-appendix.default,
+    #quarto-appendix.default :not(.sourceCode, pre, code, code span) {
+      color: $atelier-print-ink !important;
     }
 
     :is(h1, h2, h3, h4, h5, h6) {
@@ -1638,7 +1634,7 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
 // footer keeps room for it under its links.
 // Upstream: none filed (WCAG 2.4.11)
 // Remove when: Quarto keeps its button clear of the footer.
-.nav-footer {
+body:has(#quarto-back-to-top) .nav-footer {
   padding-bottom: 5rem !important;
 }
 

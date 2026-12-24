@@ -178,7 +178,7 @@ $if(crossref.chapters)$
   // of each chapter. `numbering.typ` writes the number of the chapter.
   set figure(numbering: atelier-in-chapter.with("1"))
   show heading.where(level: 1): it => {
-    for kind in (image, table, raw, "quarto-float-fig", "quarto-float-tbl", "quarto-float-lst", "quarto-callout-Note", "quarto-callout-Tip", "quarto-callout-Warning", "quarto-callout-Caution", "quarto-callout-Important") {
+    for kind in (image, table, raw, "quarto-float-fig", "quarto-float-tbl", "quarto-float-lst", "quarto-callout-Note", "quarto-callout-Tip", "quarto-callout-Warning", "quarto-callout-Caution", "quarto-callout-Important", $for(crossref.custom)$"quarto-float-$crossref.custom.key$", $endfor$) {
       counter(figure.where(kind: kind)).update(0)
     }
     counter(math.equation).update(0)

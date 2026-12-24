@@ -78,7 +78,7 @@ function M.in_site(meta)
 end
 
 --- @type string Directory of the labels of the core that Atelier words its own way.
-local LOCAL_LABELS = (debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './') .. 'labels/'
+local LOCAL_LABELS = HERE .. 'labels/'
 
 local labels = loader.common('labels').lazy({ loader.common_dir(), LOCAL_LABELS })
 

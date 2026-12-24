@@ -32,10 +32,20 @@ local ICON_LINKS = {
   { option = 'manifest', rel = 'manifest' },
 }
 
---- Media types of an icon, by file extension. Any other file gets no `type`,
---- and the browser reads the file to tell.
---- @type table<string, string>
-local ICON_TYPES = { svg = 'image/svg+xml', png = 'image/png', ico = 'image/x-icon' }
+--- @type table<string, { mime: string }> Image kinds of the core, by extension.
+local IMAGE_KINDS = atelier.loader.common('data-uri').KINDS
+
+--- Answer the media type of an icon from its file extension, or nil for any
+--- other file, which the browser reads to tell.
+--- @param href string
+--- @return string|nil
+local function icon_type(href)
+  local extension = (href:match('%.(%w+)$') or ''):lower()
+  if extension == 'ico' then
+    return 'image/x-icon'
+  end
+  return (IMAGE_KINDS[extension] or {}).mime
+end
 
 --- Colour schemes carrying a `theme-color` tag, in head order.
 --- @type string[]
@@ -128,7 +138,7 @@ end
 --- @return string
 local function link_tag(link, href)
   local attributes = { string.format('rel="%s"', link.rel) }
-  local media = link.typed and ICON_TYPES[(href:match('%.(%w+)$') or ''):lower()]
+  local media = link.typed and icon_type(href)
   if media then
     table.insert(attributes, string.format('type="%s"', media))
   end

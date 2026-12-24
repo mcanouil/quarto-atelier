@@ -29,6 +29,8 @@ if [ "${format}" = typst ]; then
 		grep -qF '(1.1)' "${text}"
 	expect "typst-table-by-appendix" "a table of the appendix numbered with its letter" \
 		grep -qE 'Table A\.1: A table of the appendix' "${text}"
+	expect "typst-custom-by-chapter" "a float of a custom category starts again in each chapter" \
+		grep -qE 'Video A\.1: A video of the appendix' "${text}"
 	expect "typst-reference-across-chapters" "a reference keeps the number of its target" \
 		grep -qE 'See Figure 1\.1, Table A\.1 and Equation 1\.1\.' "${text}"
 	tap_done

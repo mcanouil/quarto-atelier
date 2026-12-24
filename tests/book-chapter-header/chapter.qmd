@@ -17,3 +17,9 @@ A paragraph.
 $$
 y = x
 $$ {#eq-chapter alt="y equals x"}
+
+::: {#vid-chapter}
+The video.
+
+A video of the chapter
+:::

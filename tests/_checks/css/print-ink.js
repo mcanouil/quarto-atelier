@@ -43,7 +43,7 @@ for (const element of document.querySelectorAll("body *")) {
   for (const pseudo of ["::before", "::after"]) {
     const style = getComputedStyle(element, pseudo);
     const content = style.content.match(/^(?:counter\([^)]*\)|"(.+)")/);
-    if (content && style.content !== "none") seen(element, `${pseudo} ${style.content}`, style);
+    if (content) seen(element, `${pseudo} ${style.content}`, style);
   }
 }
 return [...new Set(faults)];
