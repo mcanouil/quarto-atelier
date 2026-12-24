@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.20.0 (2026-12-24)
+
 - feat: The documentation and workshop templates, and the sites that the `quarto-docs` skill scaffolds, start with every top-level sidebar section collapsed (`collapse-level: 1`). (#246)
 - feat: Set `margin-geometry` in the front matter of a PDF to keep Quarto's note column on every page. Atelier fills each key that you leave out.
 - feat: In workshop mode, `.objectives` items with the same text share one tick on every page of the workshop, so a later list can repeat items of the full list. Readers lose the objectives that they ticked before this version, once.
