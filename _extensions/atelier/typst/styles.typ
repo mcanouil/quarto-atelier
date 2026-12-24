@@ -426,7 +426,13 @@
     inset: (x: 0.7em, y: 0.5em),
   )
   set table.hline(stroke: 1.25pt + atelier-colour("control-border"))
-  show table.cell.where(y: 0): set text(weight: "bold")
+  // Only a header row is bold: a table with no header starts with data.
+  show table: it => if it.children.any(child => child.func() == table.header) {
+    show table.cell.where(y: 0): set text(weight: "bold")
+    it
+  } else {
+    it
+  }
   set highlight(fill: atelier-colour("accent-soft"))
   show highlight.where(fill: atelier-colour("accent-soft")): set text(fill: atelier-colour("fg"))
   set line(stroke: 0.75pt + atelier-colour("border"))

@@ -1,0 +1,25 @@
+---
+title: Table header
+format: atelier-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The first row of a table is bold only when it is a header row.
+        check: bash _checks/typst-parts-pdf.sh table-header
+    atelier-typst:
+      noErrors: true
+---
+
+| Headed | Value |
+|--------|-------|
+| a      | 1     |
+
+: With a header.
+
+|   |   |
+|---|---|
+| Plain | 2 |
+| b     | 3 |
+
+: Without a header.
