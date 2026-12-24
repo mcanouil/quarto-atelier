@@ -1633,3 +1633,24 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
     object-position: left center;
   }
 }
+
+// The footer keeps room for "Back to top" under its links.
+.nav-footer {
+  padding-bottom: 5rem !important;
+}
+
+// The current contents entry and page keep a mark that is not colour.
+@include kit-forced-colours {
+  #TOC a.nav-link.active,
+  #quarto-sidebar a.sidebar-link.active {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+// A long word of a title fits a narrow window, so it does not break.
+@media (max-width: 30rem) {
+  #title-block-header h1.title {
+    font-size: min(1.75rem, 7.5vw);
+  }
+}
