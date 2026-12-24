@@ -7,6 +7,8 @@ set -euo pipefail
 #
 # Usage: css-probe.sh <case> [<case> ...], where each <case> is
 # name:format:settings-json, such as print-ink:html:{"media":"print"}.
+# In a project, format@page probes another page than the output of the
+# document, such as targets:html@about.html:{}.
 #
 # Exits 77 when no case is for the format of the render.
 # Requires: node and a Chromium-based browser, see find_browser in lib.sh.
@@ -22,18 +24,19 @@ checks="$(dirname "${BASH_SOURCE[0]}")"
 cases=()
 for entry in "$@"; do
 	rest="${entry#*:}"
-	[ "${rest%%:*}" = "${format}" ] && cases+=("${entry}")
+	target="${rest%%:*}"
+	[ "${target%%@*}" = "${format}" ] && cases+=("${entry}")
 done
 [ "${#cases[@]}" -gt 0 ] || skip_format css-probe.sh
 need node
 find_browser
 
 # Succeed when the probe of a case ran to its end and found no fault.
-# $1 case name. $2 settings.
+# $1 case name. $2 settings. $3 page.
 probe_passes() {
 	local lines
-	lines="$(node "${checks}/css-probe.mjs" "${browser_bin}" "${output}" "${checks}/css/$1.js" "$2")" || return 1
-	if [ "${lines}" != done ]; then
+	lines="$(node "${checks}/css-probe.mjs" "${browser_bin}" "$3" "${checks}/css/$1.js" "$2")" || return 1
+	if [ "${lines}" != "done" ]; then
 		printf '%s\n' "${lines}" | sed -e '/^done$/d' -e 's/^/# /' | head -n 20
 		return 1
 	fi
@@ -42,6 +45,9 @@ probe_passes() {
 for entry in "${cases[@]}"; do
 	name="${entry%%:*}"
 	rest="${entry#*:}"
-	expect "css-${name}" "${name} under ${rest#*:}" probe_passes "${name}" "${rest#*:}"
+	target="${rest%%:*}"
+	page="${output}"
+	[[ "${target}" == *@* ]] && page="$(dirname "${output}")/${target#*@}"
+	expect "css-${name}" "${name} of ${page##*/} under ${rest#*:}" probe_passes "${name}" "${rest#*:}" "${page}"
 done
 tap_done

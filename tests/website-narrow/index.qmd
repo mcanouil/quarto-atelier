@@ -4,7 +4,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: In a short or narrow window and in forced colours, a website keeps its content in view, its targets large enough, and its states visible.
+        description: In a short or narrow window and in forced colours, a website keeps its content in view, its targets large enough, and its states visible. On the about page the blocks are inside a landmark, and "Back to top" covers no footer link.
         check: >-
           bash _checks/css-probe.sh
           'short-window:html:{"width":320,"height":256}'
@@ -12,6 +12,9 @@ _quarto:
           'targets:html:{"width":320,"height":800}'
           'whole-words:html:{"width":320,"height":800}'
           'forced-toc:html:{"width":1440,"height":900,"forced":true}'
+          'targets:html@about.html:{"width":320,"height":800}'
+          'landmarks:html@about.html:{}'
+          'footer-clear:html@about.html:{"width":1024,"height":700}'
     atelier-html:
       noErrors: true
 ---
