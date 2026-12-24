@@ -6,6 +6,18 @@ description: "How Atelier uses each key of _brand.yml, the contrast it keeps, an
 Atelier takes the colours and the fonts of the site from `_brand.yml`.
 It calculates the colours of the navbar, the sidebar, the bars, and the cards from the brand, for each colour scheme.
 
+## The brand key
+
+Set `brand: _brand.yml` in the `_quarto.yml` of your project.
+The theme of Atelier lists `brand`.
+Quarto 2 stops the render with the error `Q-14-1` when no `brand:` key names the file.
+The line also works in Quarto 1.
+The Atelier templates already have it.
+
+```{.yaml filename="_quarto.yml"}
+brand: _brand.yml
+```
+
 ## Brand keys
 
 | Key | What Atelier does with it |
