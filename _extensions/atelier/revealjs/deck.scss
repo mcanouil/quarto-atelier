@@ -584,6 +584,12 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   border-radius: var(--atelier-radius);
   background: transparent;
   box-shadow: none;
+  // A callout is read from the back of the room, as the text of the slide is.
+  font-size: 0.85em;
+}
+
+.reveal .slides div.callout.callout :is(.callout-body, .callout-body p) {
+  font-size: 1em;
 }
 
 @each $name in (note, tip, warning, caution, important) {
