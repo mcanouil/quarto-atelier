@@ -1634,7 +1634,10 @@ $atelier-print-link: atelier-theme-contrast($primary, #fff);
   }
 }
 
-// The footer keeps room for "Back to top" under its links.
+// The "Back to top" button of Quarto floats over the end of the page, so the
+// footer keeps room for it under its links.
+// Upstream: none filed (WCAG 2.4.11)
+// Remove when: Quarto keeps its button clear of the footer.
 .nav-footer {
   padding-bottom: 5rem !important;
 }

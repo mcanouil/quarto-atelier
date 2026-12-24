@@ -1179,7 +1179,10 @@ body:not(.glightbox-mobile) div.gslide-description :is(.gslide-title, .gslide-de
   @include atelier-chrome-logo(light-content, dark-content);
 }
 
-// A short window keeps no fixed header (WCAG 1.4.10).
+// Quarto keeps its header fixed in a window of any height, so a short window
+// has no room for the page. It keeps no fixed header there.
+// Upstream: none filed (WCAG 1.4.10)
+// Remove when: Quarto releases its header in a short window.
 @media (max-height: 30rem) {
   header#quarto-header.fixed-top {
     position: static !important;
@@ -1193,6 +1196,8 @@ body:not(.glightbox-mobile) div.gslide-description :is(.gslide-title, .gslide-de
 
 // The entries of the two navigation bars are targets of 24 px or more
 // (WCAG 2.5.8).
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15096
+// Remove when: the minimum Quarto version includes the fix.
 .navbar .nav-link,
 #quarto-sidebar .sidebar-item-container > a {
   min-height: 24px;

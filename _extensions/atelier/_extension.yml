@@ -52,6 +52,8 @@ contributes:
       code-copy: true
       # `wrap` loses the start of a wrapped line of a numbered block, and adds
       # empty lines to annotated code, so long lines scroll.
+      # Upstream: https://github.com/quarto-dev/quarto-cli/issues/3442
+      # Remove when: the minimum Quarto version includes the fix.
       code-overflow: scroll
       code-link: false
       # gitlink does not rewrite references in prose in any format. The widget
