@@ -253,28 +253,32 @@
     set text(fill: atelier-colour("fg"))
     spec.body
   }
-  let room = 1.15em
   let line = (paint: edge, thickness: atelier-frame-width, dash: if minimal or terminal { "dashed" } else { none })
-  let frame = block(
-    width: 100%,
-    inset: (top: if label == none { 0.8em } else { room }, x: 1em, bottom: 0.8em),
-    radius: atelier-radius,
-    stroke: if terminal { (top: line, right: line, bottom: line) } else { line },
-    {
-      if label != none {
-        let tag = box(fill: atelier-colour("bg"), inset: (x: 0.45em), label)
-        context {
-          let height = measure(tag).height
-          place(top + left, dx: -0.65em, dy: -room - height / 2, tag)
+  // The room above the body follows the height of the label, which can take
+  // two lines.
+  layout(size => context {
+    let tag = if label != none {
+      box(fill: atelier-colour("bg"), inset: (x: 0.45em), label)
+    }
+    let height = if tag == none { 0pt } else { measure(tag, width: size.width - 2em).height }
+    let room = if tag == none { 0.8em.to-absolute() } else { calc.max(1.15em.to-absolute(), height / 2 + 0.7em.to-absolute()) }
+    let frame = block(
+      width: 100%,
+      inset: (top: room, x: 1em, bottom: 0.8em),
+      radius: atelier-radius,
+      stroke: if terminal { (top: line, right: line, bottom: line) } else { line },
+      {
+        if tag != none {
+          place(top + left, dx: -0.65em, dy: -room - height / 2, block(width: size.width - 2em, tag))
         }
-      }
-      body
-    },
-  )
-  pad(top: 0.45em, if terminal {
-    grid(columns: (0.6em, 1fr), fill: (x, y) => if x == 0 { edge }, pdf.artifact[], frame)
-  } else {
-    frame
+        body
+      },
+    )
+    pad(top: calc.max(0.45em.to-absolute(), height / 2 - 0.2em.to-absolute()), if terminal {
+      grid(columns: (0.6em, 1fr), fill: (x, y) => if x == 0 { edge }, pdf.artifact[], frame)
+    } else {
+      frame
+    })
   })
 }
 
