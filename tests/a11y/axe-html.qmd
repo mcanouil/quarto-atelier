@@ -10,7 +10,7 @@ _quarto:
     run:
       extension-test:
         description: axe-core finds no violation on the HTML page, in light and dark, at 1440 and 320 pixels wide, other than the findings that tests/_axe-baseline.json accepts.
-        check: bash _checks/axe.sh
+        check: bash _extensions/mcanouil/extension-test/checks/axe.sh
     atelier-html:
       noErrors: true
 ---

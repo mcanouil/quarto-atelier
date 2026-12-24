@@ -15,7 +15,6 @@
 --- and end matter.
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
-local site = require(quarto.utils.resolve_path('logo.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 
 local ctx = atelier.ctx
@@ -77,7 +76,7 @@ local function finish_html(doc)
   local list = authors.collect(doc.meta, ctx)
   local model = atelier.closing(doc.meta, { authors = list, shown = appendix_rights(doc.meta) })
   local matter = pandoc.Blocks({})
-  if model ~= nil or not (site.in_website() or in_book(doc.meta)) then
+  if model ~= nil or not atelier.in_site(doc.meta) then
     matter = end_matter.blocks(doc.meta, 'html', { authors = list }, ctx)
   end
   if model == nil and #matter == 0 then

@@ -271,7 +271,8 @@ It shows the slide number as "n/total" and a progress bar.
 - The footer has three slots.
   The left slot shows the title of the document, and the centre slot your `footer` text.
   The right slot shows the `copyright` and the `license`, then the slide number, then the logo.
-  If a slot cuts its text, the full text shows when you hold the pointer over the slot.
+  A long text wraps onto a second line.
+  If a slot still cuts its text, the full text shows when you hold the pointer over the slot.
   `extensions.atelier.footer` changes the slots, as for a [PDF](#header-and-footer-slots).
   The slide number shows only when the right slot names `page`, and it then sits in that slot.
   Your `footer` text, and the footer of a slide, always take the centre slot.

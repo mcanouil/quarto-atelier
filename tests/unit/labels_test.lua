@@ -57,7 +57,7 @@ cases['labels-files-same-placeholders'] = function()
 end
 
 cases['labels-common-files-same-placeholders'] = function()
-  check_placeholders(helpers.loader.common_dir() .. 'labels/', 'common ')
+  check_placeholders(helpers.loader.common_dir(), 'common ')
 end
 
 return cases

@@ -198,7 +198,7 @@ html .reveal .slides code.sourceCode .code-annotation-anchor.code-annotation-act
 }
 
 // Quarto bakes the Sass link colour into the menu and chalkboard icons, and
-// each icon fills a different part of its box. `common/scss/deck.scss` draws
+// each icon fills a different part of its box. `_vendor/quarto-kit/deck.scss` draws
 // the menu icon again as a mask; the chalkboard icons are drawn here as
 // masks in the colour of their button, each glyph filling its 16px box with
 // the same line weight: the Bootstrap `easel2` and `brush` glyphs.
@@ -233,9 +233,11 @@ html .reveal .slides code.sourceCode .code-annotation-anchor.code-annotation-act
 // turn on, and the footer starts after them.
 // The plugin stylesheets of Quarto load after the theme, so the rules of the
 // row repeat `.reveal` to win over them.
+// The row is tall enough for the two lines of a footer slot, also on a narrow
+// screen.
 // Remove when: never.
 :root {
-  --atelier-row-height: 40px;
+  --atelier-row-height: 44px;
   --atelier-row-bottom: 12px;
   --atelier-row-edge: 12px;
   --atelier-hit: 32px;
@@ -252,7 +254,6 @@ html.print-pdf:root {
 
 @media screen and (max-width: 800px) {
   :root {
-    --atelier-row-height: 32px;
     --atelier-row-bottom: 10px;
     --atelier-row-edge: 10px;
     --atelier-hit: 26px;
@@ -305,12 +306,12 @@ html.print-pdf:root {
 // so all items have the same centre line. The row inside the footer holds
 // the layout, because Quarto sets `display` inline on the footer to show the
 // footer of the deck or the footer of a slide. The centre slot takes up to
-// half of the row, and the side slots share the rest, each no narrower than
+// 30% of the row, and the side slots share the rest, each no narrower than
 // the buttons or the slide number and the logo, `--atelier-row-side`, so the
-// centre slot stays in the middle; each slot cuts its text. The right slot
+// centre slot stays in the middle; each slot cuts its text after two lines. The right slot
 // holds the copyright and the licence, the slide number, which
 // `revealjs/slide-number.html` moves into it, and the logo.
-// These rules replace the geometry of the slots of `common/scss/deck.scss`.
+// These rules replace the geometry of the slots of `_vendor/quarto-kit/deck.scss`.
 // Remove when: never.
 .reveal.reveal > .footer.kit-footer,
 html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
@@ -336,9 +337,9 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   pointer-events: auto;
 }
 
-.reveal .footer.kit-footer .atelier-footer-row {
+.reveal .footer.kit-footer .kit-footer-row {
   display: grid;
-  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(50%) minmax(var(--atelier-row-side), 1fr);
+  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(30%) minmax(var(--atelier-row-side), 1fr);
   align-items: center;
   column-gap: 24px;
   height: 100%;
@@ -346,10 +347,11 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   text-align: left;
 }
 
-.reveal .footer.kit-footer .atelier-footer-row .kit-slot {
+.reveal .footer.kit-footer .kit-footer-row .kit-slot {
   position: static;
   box-sizing: border-box;
-  max-width: none;
+  align-self: center;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -357,39 +359,37 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   pointer-events: auto;
 }
 
-.reveal .footer.kit-footer .atelier-footer-row .kit-slot-left {
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-left {
   grid-column: 1;
   padding-left: var(--atelier-row-left);
 }
 
-.reveal .footer.kit-footer .atelier-footer-row .kit-slot-centre {
-  display: block;
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-centre {
   grid-column: 2;
   text-align: center;
 }
 
-.reveal .footer.kit-footer .atelier-footer-row .kit-slot-centre:empty {
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-centre:empty {
   visibility: hidden;
 }
 
-.reveal .footer.kit-footer .atelier-footer-row .kit-slot-right {
-  display: flex;
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-right {
   grid-column: 3;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
   margin-right: var(--atelier-row-edge);
   padding-right: 0;
-  overflow: visible;
 }
 
-.reveal .footer.kit-footer .atelier-slot-rights {
-  flex: 0 1 auto;
+// The text of a split slot takes the room that the slide number and the logo
+// leave, so it wraps and they stay on their line.
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-split {
+  gap: 16px;
+  width: 100%;
+}
+
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-text {
   order: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 0;
+  text-align: right;
 }
 
 .reveal .footer.kit-footer .kit-footer-logo {
@@ -408,27 +408,17 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 }
 
 // THE CENTRE LINE OF THE TEXT
-// A line box centres the whole height of the font, not its capitals, so
-// text sits a little off the centre line of the icons and the logo. Each text
-// item trims its box to the cap height and the baseline, and the row centres
-// that box. The same padding above and below keeps the centre, and leaves
-// room for accents and descenders in a slot that cuts its text. Figures stay
-// on the baseline and at the cap height, also in a font whose default
-// figures are old-style.
+// Figures stay on the baseline and at the cap height, also in a font whose
+// default figures are old-style.
 // Remove when: never.
 .reveal :is(.footer, .slide-number) {
   font-variant-numeric: lining-nums;
 }
 
-.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-centre, .atelier-slot-rights) {
-  padding-block: 0.3em;
-  text-box: trim-both cap alphabetic;
-}
-
 // THE SLIDE NUMBER
 // In the right slot, between the rights and the logo, the number takes the
 // size of Quarto's slide number and proportional figures in place of the
-// tabular figures of `common/scss/deck.scss`, as the text of the footer, and
+// tabular figures of `_vendor/quarto-kit/deck.scss`, as the text of the footer, and
 // its link is a flex box, so the parts of "3/13" have no space between them;
 // its text is trimmed as the text of the footer is. Reveal.js sets `display`
 // inline on the slide number.
@@ -510,7 +500,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   }
 }
 
-// The reduced motion rule of `common/scss/a11y.scss` gives every property a
+// The reduced motion rule of `_vendor/quarto-kit/a11y.scss` gives every property a
 // transition of 0.01ms, so the slide number would keep the visibility of the
 // slide before for a moment, hidden to a screen reader but in the tab order.
 .reveal :is(.slide-number, .slide-number *, .slide-chalkboard-buttons) {
@@ -538,7 +528,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
 }
 
 // THE TITLE SLIDE
-// The layout comes from `common/scss/deck.scss`; the colours stay those of
+// The layout comes from `_vendor/quarto-kit/deck.scss`; the colours stay those of
 // Atelier, at full opacity, so the muted text keeps its contrast.
 .reveal .slides section.kit-title-slide {
   --kit-title-rule: var(--atelier-accent-mark);
@@ -558,7 +548,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
 }
 
 // THE SECTION SLIDES
-// The flat section slides of `common/scss/deck.scss` keep the Atelier look:
+// The flat section slides of `_vendor/quarto-kit/deck.scss` keep the Atelier look:
 // the heading size of the deck, for a long title too, the colours of the
 // section surface, and a shorter rule.
 .reveal .slides section.kit-section > h1,
@@ -674,7 +664,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   }
 }
 
-// The common workshop blocks of `common/scss/workshop.scss`, in the Atelier
+// The common workshop blocks of `_vendor/quarto-kit/workshop.scss`, in the Atelier
 // look, as in HTML.
 .reveal .slides .kit-ws {
   margin: var(--r-block-margin) 0;
@@ -798,7 +788,7 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
 // moves to the top right corner of the window. The slide clips the part of
 // the float below its content, so Reveal.js centres the content, not the
 // float. The float takes no transition: the reduced motion rule of
-// `common/scss/a11y.scss` gives every property a transition of 0.01ms, and
+// `_vendor/quarto-kit/a11y.scss` gives every property a transition of 0.01ms, and
 // the guard then reads the size of the float before its change.
 .reveal .slides section.kit-section.kit-motif::before {
   content: "";

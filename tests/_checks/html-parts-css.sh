@@ -14,7 +14,7 @@ set -euo pipefail
 # @author Mickaël Canouil
 
 # shellcheck source=/dev/null # lib.sh is checked on its own
-source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/checks/lib.sh"
 
 [ "${format}" = html ] || skip_format "the theme check"
 
@@ -31,7 +31,9 @@ expect "annotation-gutter-clear" "the gutter cleared over the code surface" \
 expect "copy-icon-mask" "the copy icon drawn as a mask" \
 	grep -qE '\.code-copy-button>\.bi::before\{[^}]*mask:' "${css}"
 expect "mermaid-subgraph-paper" "the Mermaid subgraph fill mixed from var(--kit-paper)" \
-	has "${css}" ':root:root{--mermaid-fg-color--lightest: color-mix(in srgb, var(--kit-paper) 92%, var(--kit-ink))}'
+	has "${css}" '--mermaid-fg-color--lightest: color-mix(in srgb, var(--kit-paper) 92%, var(--kit-ink))'
+expect "mermaid-preset-colours" "the Mermaid nodes painted from the preset tokens" \
+	has "${css}" '--mermaid-node-bg-color: var(--kit-tint)'
 expect "print-dark-page-ink" "dark pages reset to white paper in print" \
 	has "${css}" '@media print{html body.quarto-dark{--kit-paper: #fff;'
 expect "phone-width-break" "long strings break instead of widening the page" \
@@ -39,7 +41,7 @@ expect "phone-width-break" "long strings break instead of widening the page" \
 expect "phone-width-media" "media no wider than the main column" \
 	has "${css}" 'main :is(img,svg,video,canvas,iframe,embed,object){max-width:100%}'
 expect "equation-scroll" "a display equation scrolls sideways only" \
-	has "${css}" 'mjx-container[display=true],.katex-display{overflow-x:auto;overflow-y:hidden}'
+	has "${css}" 'main span.math.display{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden}'
 expect "title-block-link-underline" "title block links underlined, the ORCID badge left out" \
 	has "${css}" '#title-block-header.kit-title-block a:not(.kit-orcid,[class*=orcid]){text-decoration:underline}'
 

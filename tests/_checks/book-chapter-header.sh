@@ -5,14 +5,27 @@ set -euo pipefail
 # Check hook of the `book-chapter-header` case: the title block of each
 # chapter and appendix page of an HTML book lists the sections of the page
 # under "In this chapter", to `chapter-toc-depth`; a chapter with no section
-# and the unnumbered preface list none.
+# and the unnumbered preface list none. The Typst book numbers its appendix
+# with a letter.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
 # @author Mickaël Canouil
 
 # shellcheck source=/dev/null # lib.sh is checked on its own
-source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/checks/lib.sh"
+
+if [ "${format}" = typst ]; then
+	text="$(mktemp)"
+	trap 'rm -f "${text}"' EXIT
+	pdf_text "${output}" >"${text}"
+	expect "typst-appendix-letter" "the appendix numbered with a letter" \
+		grep -qE '(^| )A +Extra material' "${text}"
+	expect "typst-appendix-not-chapter" "the appendix not numbered as a chapter" \
+		lacks "${text}" '3 Extra material'
+	tap_done
+	exit 0
+fi
 
 [ "${format}" = html ] || skip_format "the book chapter header check"
 

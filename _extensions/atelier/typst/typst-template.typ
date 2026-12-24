@@ -123,6 +123,7 @@ $endif$
 //   page number goes on its own line below the footer).
 // - body: the content of the document.
 #let atelier-document(meta, body) = {
+  show: kit-fit-body
   let fonts = meta.fonts
   let switches = atelier-switches
   set document(
@@ -270,16 +271,6 @@ $endif$
     let families = (fonts.base, fonts.headings, fonts.monospace)
       .filter(it => it != none)
       .map(it => it.first())
-    let labels = (:)
-    for key in ("contact", "licence", "colophon", "typeset", "fonts") {
-      labels.insert(key, kit-label("kit-closing-" + key))
-    }
-    context kit-closing-page(kit-closing-data.final(), settings: (
-      level: 2,
-      fonts: families,
-      labels: labels,
-      authors: atelier-authors,
-      document-rights: if rights.len() > 0 { rights.join(linebreak()) },
-    ))
+    kit-closing-document(rights: rights, settings: (level: 2, fonts: families, authors: atelier-authors))
   }
 }

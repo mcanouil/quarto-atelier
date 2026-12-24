@@ -1,8 +1,8 @@
 /**
  * atelier - deck probe for the check hooks
- * Visits the slides named in window.ATELIER_PROBE_SLIDES, after the fonts
+ * Visits the slides named in window.DECK_PROBE_SLIDES, after the fonts
  * load, and writes one line per measure into a pre element with the id
- * atelier-probe:
+ * deck-probe:
  * - "<slide> boxes <n>": the number of line boxes of text and images that the
  *   probe read on the slide.
  * - "<slide> outside x0 y0 x1 y1": a line box of text, or an image, that
@@ -202,7 +202,7 @@
   function next(slides) {
     if (slides.length === 0) {
       var out = document.createElement("pre");
-      out.id = "atelier-probe";
+      out.id = "deck-probe";
       out.textContent = lines.join("\n");
       document.body.appendChild(out);
       return;
@@ -220,7 +220,7 @@
 
   function wait() {
     if (window.Reveal && Reveal.isReady()) {
-      document.fonts.ready.then(function () { next(window.ATELIER_PROBE_SLIDES.slice()); });
+      document.fonts.ready.then(function () { next(window.DECK_PROBE_SLIDES.slice()); });
     } else {
       setTimeout(wait, 50);
     }

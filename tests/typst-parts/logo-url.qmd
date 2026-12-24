@@ -1,0 +1,17 @@
+---
+title: Logo at a URL
+logo: https://example.invalid/logo.svg
+format: atelier-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A logo at a URL, which Typst cannot read, gives a warning that says so before Quarto stops on the download.
+    atelier-typst:
+      shouldError: default
+      printsMessage:
+        level: WARN
+        regex: 'is a URL, which Typst cannot read'
+---
+
+A paragraph.

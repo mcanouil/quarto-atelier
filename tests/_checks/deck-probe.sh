@@ -19,7 +19,7 @@ set -euo pipefail
 # @author Mickaël Canouil
 
 # shellcheck source=/dev/null # lib.sh is checked on its own
-source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/checks/lib.sh"
 
 [ "${format}" = revealjs ] || skip_format deck-probe.sh
 need node
@@ -28,28 +28,8 @@ find_browser
 slides=("$@")
 [ "${#slides[@]}" -gt 0 ] || slides=(title-slide part content code)
 
-# Answer the lines of deck-probe.js, run on the slides of the deck in a
-# headless browser. The probe is injected into a copy of the deck.
-probe_slides() {
-	local probe="${output%.html}-probe.html"
-	python3 -I - "${output}" "${probe}" "$(dirname "${BASH_SOURCE[0]}")/deck-probe.js" "${slides[@]}" <<'PY'
-import json
-import sys
-
-source, probe, script = sys.argv[1:4]
-with open(script, encoding="utf-8") as handle:
-    code = handle.read()
-inject = "<script>window.ATELIER_PROBE_SLIDES = %s;</script><script>%s</script>" % (json.dumps(sys.argv[4:]), code)
-with open(source, encoding="utf-8") as handle:
-    html = handle.read()
-with open(probe, "w", encoding="utf-8") as handle:
-    handle.write(html.replace("</body>", inject + "</body>", 1))
-PY
-	node "$(dirname "${BASH_SOURCE[0]}")/deck-probe-run.mjs" "${browser_bin}" "${probe}" || true
-	rm -f "${probe}"
-}
-
-probe_lines="$(probe_slides)"
+# The lines that deck-probe.js writes for the slides of the deck.
+probe_lines="$(probe_slides "${output}" "$(dirname "${BASH_SOURCE[0]}")/deck-probe.js" "${slides[@]}")"
 [ -n "${probe_lines}" ] || printf '# probe: no output (budget expired?)\n'
 
 # Succeed when the probe read text on every probed slide and met no error.

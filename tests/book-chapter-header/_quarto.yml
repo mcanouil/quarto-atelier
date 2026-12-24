@@ -12,6 +12,7 @@ book:
 
 format:
   atelier-html: default
+  atelier-typst: default
 
 extensions:
   atelier:

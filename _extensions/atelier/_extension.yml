@@ -112,7 +112,7 @@ contributes:
     html:
       respect-user-color-scheme: true
       template-partials:
-        - common/html/title-block.html
+        - _vendor/quarto-kit/title-block.html
       # Quarto builds the canonical link from `website.site-url`, giving a
       # directory index the URL of its directory. Set `canonical-url: false`
       # on a page served from more than one URL, such as `404.qmd`.
@@ -125,13 +125,14 @@ contributes:
       # evaluated first and tells every other file which bundle it builds.
       theme:
         light:
-          - common/scss/mixins.scss
-          - common/scss/a11y.scss
-          - common/scss/code.scss
-          - common/scss/content.scss
-          - common/scss/print.scss
-          - common/scss/title-block.scss
-          - common/scss/workshop.scss
+          - _vendor/quarto-kit/mixins.scss
+          - _vendor/quarto-kit/a11y.scss
+          - _vendor/quarto-kit/code.scss
+          - _vendor/quarto-kit/content.scss
+          - _vendor/quarto-kit/mermaid.scss
+          - _vendor/quarto-kit/print.scss
+          - _vendor/quarto-kit/title-block.scss
+          - _vendor/quarto-kit/workshop.scss
           - html/chrome.scss
           - html/presets.scss
           - brand
@@ -145,13 +146,14 @@ contributes:
           - html/highlighting.scss
           - html/scheme-light.scss
         dark:
-          - common/scss/mixins.scss
-          - common/scss/a11y.scss
-          - common/scss/code.scss
-          - common/scss/content.scss
-          - common/scss/print.scss
-          - common/scss/title-block.scss
-          - common/scss/workshop.scss
+          - _vendor/quarto-kit/mixins.scss
+          - _vendor/quarto-kit/a11y.scss
+          - _vendor/quarto-kit/code.scss
+          - _vendor/quarto-kit/content.scss
+          - _vendor/quarto-kit/mermaid.scss
+          - _vendor/quarto-kit/print.scss
+          - _vendor/quarto-kit/title-block.scss
+          - _vendor/quarto-kit/workshop.scss
           - html/chrome.scss
           - html/dark.scss
           - html/presets.scss
@@ -205,7 +207,7 @@ contributes:
         - file: html/scripts/current-year.html
         - file: html/scripts/external-links.html
         - file: html/scripts/ordinal-dates.html
-        - file: common/html/a11y-document.html
+        - file: _vendor/quarto-kit/a11y-document.html
         - file: html/scripts/a11y-fixes.html
         - file: html/scripts/navbar-tooltips.html
         - file: html/scripts/header-scroll.html
@@ -238,9 +240,15 @@ contributes:
       font-paths: fonts
       pdf-standard: ua-1
       filters:
+        - path: atelier-fit-widths.lua
+          at: pre-ast
+        - path: atelier-fit-wrap.lua
+          at: post-quarto
         - path: atelier-typst-notes.lua
           at: pre-ast
         - atelier-typst.lua
+        - path: atelier-typst-appendices.lua
+          at: post-quarto
         - path: bundled/typst-extras.lua
           at: post-quarto
         - path: atelier-typst-bibliography.lua
@@ -250,15 +258,15 @@ contributes:
         - path: atelier-typst-code.lua
           at: post-quarto
       template-partials:
-        - common/typst/tokens.typ
-        - common/typst/elements.typ
-        - common/typst/motifs.typ
-        - common/typst/chrome.typ
-        - common/typst/authors.typ
-        - common/typst/title.typ
-        - common/typst/toc.typ
-        - common/typst/closing.typ
-        - common/typst/workshop.typ
+        - _vendor/quarto-kit/tokens.typ
+        - _vendor/quarto-kit/elements.typ
+        - _vendor/quarto-kit/motifs.typ
+        - _vendor/quarto-kit/chrome.typ
+        - _vendor/quarto-kit/authors.typ
+        - _vendor/quarto-kit/title.typ
+        - _vendor/quarto-kit/toc.typ
+        - _vendor/quarto-kit/closing.typ
+        - _vendor/quarto-kit/workshop.typ
         - typst/data.typ
         - typst/styles.typ
         - typst/workshop-theme.typ
@@ -277,13 +285,14 @@ contributes:
       # `--atelier-*` tokens of `palette.lua`: Quarto gives the deck Sass no
       # brand defaults, so the Sass cannot read the preset.
       theme:
-        - common/scss/mixins.scss
-        - common/scss/a11y.scss
-        - common/scss/deck.scss
-        - common/scss/workshop.scss
+        - _vendor/quarto-kit/mixins.scss
+        - _vendor/quarto-kit/a11y.scss
+        - _vendor/quarto-kit/deck.scss
+        - _vendor/quarto-kit/mermaid.scss
+        - _vendor/quarto-kit/workshop.scss
         - revealjs/deck.scss
       template-partials:
-        - common/revealjs/title-slide.html
+        - _vendor/quarto-kit/title-slide.html
       revealjs-plugins:
         - a11y
         - codefrag

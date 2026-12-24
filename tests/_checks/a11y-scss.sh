@@ -13,7 +13,7 @@ set -euo pipefail
 # @author Mickaël Canouil
 
 # shellcheck source=/dev/null # lib.sh is checked on its own
-source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/checks/lib.sh"
 
 [ "${format}" = html ] || skip_format a11y-scss.sh
 
@@ -36,9 +36,9 @@ css_matches() {
 }
 
 expect "a11y-focus-ring" "the 2px focus ring of the Atelier setting" \
-	css_matches 'outline:2px solid var\(--kit-link\)'
+	css_matches 'outline:2px solid var\(--kit-focus, *var\(--kit-link\)\)'
 expect "a11y-focus-colour" "the ring in the Atelier focus colour" \
-	css_matches '\[tabindex\]:focus-visible\{outline-color:var\(--atelier-focus\)\}'
+	css_matches '\[tabindex\]:focus-visible\{outline-color:var\(--kit-focus, *var\(--atelier-focus\)\)\}'
 expect "a11y-focus-forced" "the Highlight focus ring in forced colours" \
 	css_matches 'forced-colors: *active\)\{[^}]*focus-visible[^}]*\{outline-color:Highlight'
 expect "a11y-common-rules" "the common accessibility rules in the theme" \

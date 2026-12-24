@@ -7,8 +7,8 @@
 --- @description Quarto compiles no Sass for Typst, so this filter reads the
 --- colours from `palette.lua` and writes them, with the fonts of the preset,
 --- the five report switches, the depth of the chapter contents,
---- the authors of `common/lua/authors.lua`, the corner motif of
---- `common/lua/motifs.lua` and the logo of `logo.lua`, into the
+--- the authors of `_vendor/quarto-kit/authors.lua`, the corner motif of
+--- `_vendor/quarto-kit/motifs.lua` and the logo of `logo.lua`, into the
 --- `atelier-typst-data` metadata. The `typst/data.typ` partial writes that
 --- value in front of the template, so every partial can read it. The common
 --- labels go into `kit-labels`, which the template defines before the common
@@ -17,7 +17,7 @@
 --- `atelier-keywords` as Typst strings.
 --- The filter also writes the `<footer>` that ends a block quote as the
 --- attribution of the quote, and marks the chapters, the parts and the nested level-1 headings with
---- `common/lua/chapters.lua`. `atelier-typst-code.lua` writes the inline code.
+--- `_vendor/quarto-kit/chapters.lua`. `atelier-typst-code.lua` writes the inline code.
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
@@ -212,7 +212,7 @@ local function logo_code(meta, dark)
   if resolved == nil then
     return 'none'
   end
-  return logo.typst(resolved, dark and 'dark' or 'light')
+  return logo.typst(resolved, dark and 'dark' or 'light', ctx) or 'none'
 end
 
 --- The block geometry of a preset, as a Typst dictionary of lengths: the CSS
@@ -283,35 +283,6 @@ local function publish_strings(meta)
   meta['atelier-keywords'] = pandoc.RawInline('typst', typst_array(items))
 end
 
---- Kit labels that take the Quarto label: `labels` of the metadata, which
---- follows `abstract-title` and `keywords-title`, then the Quarto language.
-local QUARTO_LABELS = {
-  ['kit-abstract'] = { field = 'abstract', language = 'section-title-abstract' },
-  ['kit-keywords'] = { field = 'keywords', language = 'title-block-keywords' },
-}
-
---- Answer the common labels for Typst. A `language` value wins; otherwise the
---- abstract and keywords labels are the Quarto labels, so a language that
---- Quarto translates and the common labels lack keeps its own text.
---- @param meta pandoc.Meta
---- @return table<string, string>
-local function typst_labels(meta)
-  local all = atelier.labels()
-  local language = quarto.doc.language or {}
-  local quarto_labels = meta.labels or {}
-  for key, source in pairs(QUARTO_LABELS) do
-    if type(language[key]) ~= 'string' then
-      local value = quarto_labels[source.field]
-      if value ~= nil then
-        all[key] = pandoc.utils.stringify(value)
-      elseif type(language[source.language]) == 'string' then
-        all[key] = language[source.language]
-      end
-    end
-  end
-  return all
-end
-
 --- Answer the default slots of a Typst page: the title and the chapter in
 --- the header; the first affiliation of the first author, the rights and the
 --- logo in the footer. The affiliation is no slot field, so it is text.
@@ -341,12 +312,12 @@ local function publish_furniture(meta, people, has_logo)
   for _, part in ipairs(slots.PARTS) do
     resolved[part] = {}
     for _, slot in ipairs(slots.SLOTS) do
-      resolved[part][slot] = furniture.content(chosen[part][slot], resolve)
+      resolved[part][slot] = slots.content(chosen[part][slot], resolve)
     end
   end
   local page_line = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
   if page_line and #resolved.footer.centre == 0 then
-    resolved.footer.centre = furniture.content({ kind = 'field', value = 'page' }, resolve)
+    resolved.footer.centre = slots.content({ kind = 'field', value = 'page' }, resolve)
     page_line = false
   end
   for _, part in ipairs(slots.PARTS) do
@@ -421,19 +392,11 @@ local function publish(meta)
     '#let atelier-block-icons = ' .. block_icons_code(),
   }
   meta['atelier-typst-data'] = pandoc.MetaBlocks({ pandoc.RawBlock('typst', table.concat(lines, '\n')) })
-  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(typst_labels(meta)))
+  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(atelier.loader.common('labels').typst(atelier.labels, meta)))
   publish_strings(meta)
   publish_icon_colour(meta, palette.hex(tokens.fg, tokens.bg))
   publish_furniture(meta, people, logo_typst ~= 'none')
   return meta
-end
-
---- Answer whether a block is the raw HTML tag `tag`.
---- @param block pandoc.Block
---- @param tag string
---- @return boolean
-local function is_html_tag(block, tag)
-  return block.t == 'RawBlock' and block.format == 'html' and block.text:match('^%s*(.-)%s*$') == tag
 end
 
 --- Answer inlines with each `<cite>` span as emphasis and no other change.
@@ -466,38 +429,15 @@ end
 --- @param quote pandoc.BlockQuote
 --- @return pandoc.Blocks|nil
 local function quote_attribution(quote)
-  local blocks = quote.content
-  if #blocks < 3 or not is_html_tag(blocks[#blocks], '</footer>') then
+  local attribution, body = atelier.loader.common('quote').attribution(quote, ctx)
+  if attribution == nil then
     return nil
-  end
-  local open = nil
-  for index = #blocks - 1, 1, -1 do
-    if is_html_tag(blocks[index], '<footer>') then
-      open = index
-      break
-    end
-  end
-  if open == nil or open == 1 then
-    return nil
-  end
-  local attribution = pandoc.Inlines({})
-  for index = open + 1, #blocks - 1 do
-    local block = blocks[index]
-    if block.t ~= 'Plain' and block.t ~= 'Para' then
-      return nil
-    end
-    if #attribution > 0 then
-      attribution:insert(pandoc.Space())
-    end
-    attribution:extend(block.content)
   end
   local head = pandoc.Inlines({ pandoc.RawInline('typst', '#quote(block: true, attribution: [') })
   head:extend(cite_as_emphasis(attribution))
   head:insert(pandoc.RawInline('typst', '])['))
   local result = pandoc.Blocks({ pandoc.Plain(head) })
-  for index = 1, open - 1 do
-    result:insert(blocks[index])
-  end
+  result:extend(body)
   result:insert(pandoc.RawBlock('typst', ']'))
   return result
 end
@@ -516,7 +456,7 @@ end
 return {
   { Meta = ctx.guard(publish) },
   {
-    BlockQuote = quote_attribution,
+    BlockQuote = ctx.guard(quote_attribution),
   },
   { Pandoc = mark_chapters },
 }
