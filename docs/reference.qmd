@@ -177,7 +177,7 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 | `syntax-highlighting`        | `arrow-light` and `arrow-dark`                      |
 | `toc`, `toc-depth`           | `true`, `3`                                         |
 | `anchor-sections`            | `true`                                              |
-| `code-copy`, `code-overflow` | `true`, `wrap`                                      |
+| `code-copy`, `code-overflow` | `true`, `scroll`                                    |
 | `code-link`                  | `false`                                             |
 | `link-external-newwindow`    | `true`                                              |
 | `respect-user-color-scheme`  | `true`                                              |

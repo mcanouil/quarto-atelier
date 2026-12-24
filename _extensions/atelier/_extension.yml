@@ -50,7 +50,9 @@ contributes:
       language: _language.yml
       date-format: "dddd[, the] Do [of] MMMM, YYYY"
       code-copy: true
-      code-overflow: wrap
+      # `wrap` loses the start of a wrapped line of a numbered block, and adds
+      # empty lines to annotated code, so long lines scroll.
+      code-overflow: scroll
       code-link: false
       # gitlink does not rewrite references in prose in any format. The widget
       # shows only in HTML, where a navbar item or sidebar tool has the href
