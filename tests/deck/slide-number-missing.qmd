@@ -1,0 +1,26 @@
+---
+title: No slide number
+format: atelier-revealjs
+extensions:
+  atelier:
+    footer:
+      right: rights
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck whose right footer slot has no page hides the slide number, and says so.
+    atelier-revealjs:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'no "page" in its right slot'
+          count: 1
+      ensureFileRegexMatches:
+        - ['id="atelier-no-slide-number"']
+        - []
+---
+
+## Content
+
+A paragraph.
