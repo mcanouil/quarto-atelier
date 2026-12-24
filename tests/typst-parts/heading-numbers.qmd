@@ -1,0 +1,21 @@
+---
+title: Heading numbers
+number-sections: true
+format: atelier-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Numbered headings take figures at every level, as in HTML.
+        check: bash _checks/typst-parts-pdf.sh heading-numbers
+    atelier-typst:
+      noErrors: true
+---
+
+## One
+
+### Two
+
+#### Three
+
+Text.
