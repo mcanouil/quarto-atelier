@@ -11,7 +11,9 @@ author:
     corresponding: true
     affiliations:
       - name: Riverlab
+        department: Genomics
         city: Lyon
+        country: France
 format:
   atelier-typst:
     keep-typ: true
@@ -19,7 +21,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The title block shows the date as text (B121), the DOI and the author marks under their labels, the affiliation name, the framed abstract and the keyword chips.
+        description: The title block shows the date as text (B121), the DOI and the author marks under their labels, the affiliation with its department, city and country, the framed abstract and the keyword chips.
         check: bash _checks/typst-parts-pdf.sh title-block
     atelier-typst:
       noErrors: true

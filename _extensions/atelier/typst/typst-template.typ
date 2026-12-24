@@ -227,7 +227,7 @@ $endif$
   let title-settings = (
     legends: false,
     marks: "text",
-    places: false,
+    places: true,
     title-size: title-size,
     title-fill: atelier-colour("heading"),
     terminal: atelier-terminal-decoration,
