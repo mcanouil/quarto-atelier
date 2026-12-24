@@ -6,7 +6,7 @@
 --- @brief Wire the common accessibility files into Atelier.
 --- @description Warns once for each figure or image with no alt text, with
 --- the vendored `alt-text.lua`.
---- An HTML page gets the `#kit-labels` element, which
+--- An HTML page or a deck gets the `#kit-labels` element, which
 --- `_vendor/quarto-kit/a11y-document.html` reads.
 --- A Typst document stops before Typst when it has no title, and its task
 --- lists become `kit-task-list` calls whose boxes give their state as

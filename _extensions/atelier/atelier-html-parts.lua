@@ -215,7 +215,7 @@ local function write_title_block(meta)
     motif = pandoc.MetaBlocks({ pandoc.RawBlock('html', motif_html()) }),
     logo = pandoc.MetaBlocks({ pandoc.RawBlock('html', tools_html(meta)) }),
     photos = true,
-    region = meta.title ~= nil and atelier.loader.common('context').in_site(meta),
+    region = meta.title ~= nil and atelier.in_site(meta),
     ['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or meta.doi ~= nil,
   }
   if settings.kicker ~= nil then

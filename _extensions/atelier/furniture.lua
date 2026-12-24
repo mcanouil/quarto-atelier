@@ -100,11 +100,4 @@ function M.resolver(meta, format, logo)
   end
 end
 
---- Answer the content of a slot, with each field of a list resolved on its
---- own and joined by a space.
---- @param slot KitSlot
---- @param resolve fun(slot: KitSlot): pandoc.Inlines Resolver from `M.resolver`
---- @return pandoc.Inlines
-M.content = slots.content
-
 return M

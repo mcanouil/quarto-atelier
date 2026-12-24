@@ -233,9 +233,11 @@ html .reveal .slides code.sourceCode .code-annotation-anchor.code-annotation-act
 // turn on, and the footer starts after them.
 // The plugin stylesheets of Quarto load after the theme, so the rules of the
 // row repeat `.reveal` to win over them.
+// The row is tall enough for the two lines of a footer slot, also on a narrow
+// screen.
 // Remove when: never.
 :root {
-  --atelier-row-height: 40px;
+  --atelier-row-height: 44px;
   --atelier-row-bottom: 12px;
   --atelier-row-edge: 12px;
   --atelier-hit: 32px;
@@ -252,7 +254,6 @@ html.print-pdf:root {
 
 @media screen and (max-width: 800px) {
   :root {
-    --atelier-row-height: 32px;
     --atelier-row-bottom: 10px;
     --atelier-row-edge: 10px;
     --atelier-hit: 26px;
@@ -305,7 +306,7 @@ html.print-pdf:root {
 // so all items have the same centre line. The row inside the footer holds
 // the layout, because Quarto sets `display` inline on the footer to show the
 // footer of the deck or the footer of a slide. The centre slot takes up to
-// half of the row, and the side slots share the rest, each no narrower than
+// 30% of the row, and the side slots share the rest, each no narrower than
 // the buttons or the slide number and the logo, `--atelier-row-side`, so the
 // centre slot stays in the middle; each slot cuts its text after two lines. The right slot
 // holds the copyright and the licence, the slide number, which
@@ -338,7 +339,7 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 
 .reveal .footer.kit-footer .kit-footer-row {
   display: grid;
-  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(50%) minmax(var(--atelier-row-side), 1fr);
+  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(30%) minmax(var(--atelier-row-side), 1fr);
   align-items: center;
   column-gap: 24px;
   height: 100%;
@@ -349,7 +350,8 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 .reveal .footer.kit-footer .kit-footer-row .kit-slot {
   position: static;
   box-sizing: border-box;
-  max-width: none;
+  align-self: center;
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -363,7 +365,6 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 }
 
 .reveal .footer.kit-footer .kit-footer-row .kit-slot-centre {
-  display: block;
   grid-column: 2;
   text-align: center;
 }
@@ -373,23 +374,22 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
 }
 
 .reveal .footer.kit-footer .kit-footer-row .kit-slot-right {
-  display: flex;
   grid-column: 3;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
   margin-right: var(--atelier-row-edge);
   padding-right: 0;
-  overflow: visible;
 }
 
-.reveal .footer.kit-footer .atelier-slot-rights {
-  flex: 0 1 auto;
+// The text of a split slot takes the room that the slide number and the logo
+// leave, so it wraps and they stay on their line.
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-split {
+  gap: 16px;
+  width: 100%;
+}
+
+.reveal .footer.kit-footer .kit-footer-row .kit-slot-text {
   order: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 0;
+  text-align: right;
 }
 
 .reveal .footer.kit-footer .kit-footer-logo {
@@ -407,74 +407,12 @@ html.print-pdf .reveal.reveal .pdf-page > .footer.kit-footer {
   object-position: right center;
 }
 
-// TWO LINES
-// Each slot takes up to two lines before it cuts its text, so the row is tall
-// enough for two, and only the text of a slot wraps: the logo and the slide
-// number stay on their line.
-// Remove when: never.
-.reveal.reveal > .footer.kit-footer {
-  --atelier-row-height: 44px;
-}
-
-.reveal .footer.kit-footer .kit-footer-row {
-  grid-template-columns: minmax(var(--atelier-row-side), 1fr) fit-content(30%) minmax(var(--atelier-row-side), 1fr);
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot {
-  width: auto;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot:not(.kit-slot-split) {
-  display: block;
-  align-self: center;
-  padding-block: 0;
-  // The trim to the capitals would cut the descenders of a cut line.
-  text-box: normal;
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot:not(.kit-slot-split) > .atelier-slot-text,
-.reveal .footer.kit-footer .kit-footer-row .kit-slot-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  max-height: 2.4em;
-  overflow: hidden;
-  line-height: 1.2;
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot-split {
-  width: 100%;
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot-text {
-  order: 1;
-  flex: 1 1 0;
-  min-width: 0;
-  text-align: right;
-}
-
-.reveal .footer.kit-footer .kit-footer-row .kit-slot-text * {
-  white-space: normal;
-}
-
 // THE CENTRE LINE OF THE TEXT
-// A line box centres the whole height of the font, not its capitals, so
-// text sits a little off the centre line of the icons and the logo. Each text
-// item trims its box to the cap height and the baseline, and the row centres
-// that box. The same padding above and below keeps the centre, and leaves
-// room for accents and descenders in a slot that cuts its text. Figures stay
-// on the baseline and at the cap height, also in a font whose default
-// figures are old-style.
+// Figures stay on the baseline and at the cap height, also in a font whose
+// default figures are old-style.
 // Remove when: never.
 .reveal :is(.footer, .slide-number) {
   font-variant-numeric: lining-nums;
-}
-
-.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-centre, .atelier-slot-rights) {
-  padding-block: 0.3em;
-  text-box: trim-both cap alphabetic;
 }
 
 // THE SLIDE NUMBER

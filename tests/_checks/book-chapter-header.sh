@@ -18,7 +18,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/ch
 if [ "${format}" = typst ]; then
 	text="$(mktemp)"
 	trap 'rm -f "${text}"' EXIT
-	pdftotext -layout "${output}" "${text}"
+	pdf_text "${output}" >"${text}"
 	expect "typst-appendix-letter" "the appendix numbered with a letter" \
 		grep -qE '(^| )A +Extra material' "${text}"
 	expect "typst-appendix-not-chapter" "the appendix not numbered as a chapter" \

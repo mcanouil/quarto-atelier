@@ -17,7 +17,7 @@ local HERE = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './'
 
 local loader = dofile(HERE .. '_vendor/quarto-kit/loader.lua')
 
-local M = { loader = loader, dir = HERE }
+local M = { loader = loader }
 
 --- Answer the page of a PDF export of a deck that holds a slide that matches
 --- a selector.
@@ -61,6 +61,20 @@ function M.in_book(meta)
     project_in_book = project ~= nil and project.book ~= nil
   end
   return project_in_book
+end
+
+--- @type boolean|nil Whether the page is part of a website or a book, read once.
+local page_in_site = nil
+
+--- Answer whether the page is part of a website or a book. The core reads the
+--- project files on each call, so keep the answer for the render.
+--- @param meta table The document metadata
+--- @return boolean
+function M.in_site(meta)
+  if page_in_site == nil then
+    page_in_site = loader.common('context').in_site(meta)
+  end
+  return page_in_site
 end
 
 local labels = loader.common('labels').lazy({ loader.common_dir() })

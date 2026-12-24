@@ -312,12 +312,12 @@ local function publish_furniture(meta, people, has_logo)
   for _, part in ipairs(slots.PARTS) do
     resolved[part] = {}
     for _, slot in ipairs(slots.SLOTS) do
-      resolved[part][slot] = furniture.content(chosen[part][slot], resolve)
+      resolved[part][slot] = slots.content(chosen[part][slot], resolve)
     end
   end
   local page_line = not (slots.names_field(chosen.header, 'page') or slots.names_field(chosen.footer, 'page'))
   if page_line and #resolved.footer.centre == 0 then
-    resolved.footer.centre = furniture.content({ kind = 'field', value = 'page' }, resolve)
+    resolved.footer.centre = slots.content({ kind = 'field', value = 'page' }, resolve)
     page_line = false
   end
   for _, part in ipairs(slots.PARTS) do

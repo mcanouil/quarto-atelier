@@ -233,19 +233,12 @@ $atelier-chrome-page-accent: #0d6efd;
 // any page.
 $pre-color: $atelier-chrome-page-fg !default;
 
-// The radius and Mermaid tokens sit in this file because it is listed first, so its defaults are
+// The radius tokens sit in this file because it is listed first, so its defaults are
 // evaluated after those of the project theme and of `brand`, which therefore
 // win.
 $border-radius: 0.5rem !default;
 $border-radius-sm: $border-radius * 0.75 !default;
 $border-radius-lg: $border-radius * 1.5 !default;
-
-// Quarto paints a Mermaid subgraph with `--mermaid-fg-color--lightest`, a
-// lightened text colour, which is a dark grey on a light page and white on a
-// dark one. Paint it from the page surface instead.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/9178
-// Remove when: the minimum Quarto version includes the fix.
-$mermaid-fg-color--lightest: mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 92%) !default;
 
 $_atelier-chrome-bg-source: atelier-mix($atelier-chrome-page-bg, $atelier-chrome-page-fg, 94%);
 @if $atelier-chrome == dark {
@@ -437,13 +430,6 @@ $link-hover-color: atelier-contrast-all(
   ($atelier-chrome-page-bg, $atelier-surface, $atelier-surface-banner),
   4.5
 ) !default;
-
-// Quarto paints a Mermaid label in `$primary` on a tint of `$primary`, which
-// falls under 4.5:1 for a light accent. The label takes the accent ink, held at
-// 4.6:1 on the soft accent, and the node outline the 3:1 accent mark.
-$mermaid-label-fg-color: $atelier-accent-ink !default;
-$mermaid-node-fg-color: $atelier-accent-mark !default;
-$mermaid-node-bg-color: $atelier-accent-soft !default;
 
 $atelier-code-accent-mark: atelier-contrast-all(
   $atelier-chrome-page-accent,
