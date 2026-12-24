@@ -23,13 +23,19 @@ local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', 
 
 --- Link tags built from the configured paths, in head order.
 --- `option` names the `extensions.atelier` key that supplies the `href`;
---- `type` and `sizes` are optional and emitted only when present.
---- @type table<integer, { option: string, rel: string, type: string?, sizes: string? }>
+--- A `typed` link takes its `type` from the file name, and `sizes` is emitted
+--- only when present.
+--- @type table<integer, { option: string, rel: string, typed: boolean?, sizes: string? }>
 local ICON_LINKS = {
-  { option = 'icon', rel = 'icon', type = 'image/svg+xml' },
+  { option = 'icon', rel = 'icon', typed = true },
   { option = 'apple-touch-icon', rel = 'apple-touch-icon', sizes = '180x180' },
   { option = 'manifest', rel = 'manifest' },
 }
+
+--- Media types of an icon, by file extension. Any other file gets no `type`,
+--- and the browser reads the file to tell.
+--- @type table<string, string>
+local ICON_TYPES = { svg = 'image/svg+xml', png = 'image/png', ico = 'image/x-icon' }
 
 --- Colour schemes carrying a `theme-color` tag, in head order.
 --- @type string[]
@@ -122,8 +128,9 @@ end
 --- @return string
 local function link_tag(link, href)
   local attributes = { string.format('rel="%s"', link.rel) }
-  if link.type then
-    table.insert(attributes, string.format('type="%s"', link.type))
+  local media = link.typed and ICON_TYPES[(href:match('%.(%w+)$') or ''):lower()]
+  if media then
+    table.insert(attributes, string.format('type="%s"', media))
   end
   if link.sizes then
     table.insert(attributes, string.format('sizes="%s"', link.sizes))
