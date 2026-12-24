@@ -18,13 +18,14 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The buttons of a deck show in forced colours. A PDF export holds the whole title slide and keeps the footer row clear. The callouts of a deck take the size of its text, and a long footer title takes two lines.
+        description: The buttons and the diagram of a deck show in forced colours. A PDF export holds the whole title slide and keeps the footer row clear. The callouts of a deck take the size of its text, and a long footer title takes two lines.
         check: >-
           bash _checks/css-probe.sh
           'deck-callout:revealjs:{}'
           'deck-footer:revealjs:{}'
           'deck-print:revealjs:{"query":"?print-pdf","media":"print","width":1280,"height":720}'
           'deck-forced:revealjs:{"forced":true}'
+          'deck-forced:revealjs:{"forced":true,"scheme":"dark"}'
     atelier-revealjs:
       noErrors: true
 ---
@@ -40,3 +41,10 @@ A paragraph of slide text.
 The text of the callout.
 
 :::
+
+## Diagram {#diagram}
+
+```{mermaid}
+flowchart LR
+  A[Start] --> B[End]
+```

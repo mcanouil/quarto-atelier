@@ -3,7 +3,7 @@ sources:
   quarto-kit:
     origin: "https://github.com/mcanouil/quarto-kit"
     fetch: "{origin}/releases/download/{version}/{file}"
-    version: "0.1.1"
+    version: "0.1.2"
     licence: MIT
     files:
       _language-de.yml:
@@ -97,7 +97,7 @@ sources:
         sha256: "2e8ebfe6fc87f2989d824bcc708a689bf8509d61b77deaa85f24927d6306acba"
         runtime: any
       mermaid.scss:
-        sha256: "4d5b4affd352e534f47bfed651b7939fbe10bcad1d461f4b34bb57817fb9b6ef"
+        sha256: "dd453c6908785e72bf5fb3830a5a4655b9bcab24feb67145c0b9ded649c62b19"
         runtime: any
       mixins.scss:
         sha256: "b078a63454ae1d40396b039b292855054c9a96719196de6ead34e8785328d3bf"

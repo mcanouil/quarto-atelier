@@ -79,6 +79,7 @@
 - fix: In a Typst book, figures, tables, equations, callouts and theorems are numbered by chapter.
 - fix: In a Reveal.js deck, a callout has a text size close to the slide text, forced colours show the chalkboard buttons, and a PDF export keeps the footer row clear and shows the whole of a title slide with a long title.
 - fix: A Reveal.js deck whose footer leaves out the slide number now gives a warning.
+- fix: In forced colours, the nodes and labels of a Mermaid diagram stay readable. Atelier now embeds Quarto Kit 0.1.2.
 - fix: A document can replace the label of the workshop objectives.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
 - style: In workshop mode, the text above the progress bar of the sidebar is centred, and the bar is in the middle of the sidebar.
