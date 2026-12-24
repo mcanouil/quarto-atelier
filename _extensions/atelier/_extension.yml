@@ -281,6 +281,9 @@ contributes:
     revealjs:
       width: 1280
       height: 720
+      # Reveal.js centres a slide of the class `center` in a PDF export, from a
+      # height of zero here, and cuts a long title slide.
+      center-title-slide: false
       slide-number: c/t
       progress: true
       # codefrag shows each note by a click on its marker, and Quarto adds the

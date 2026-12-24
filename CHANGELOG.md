@@ -77,7 +77,7 @@
 - fix: In a PDF, headings are numbered with figures at every level, workshop blocks in a layout sit side by side, the footer logo is 12 pt high, and affiliations show their department, city and country.
 - fix: In HTML and Reveal.js, affiliations show their department, city and country.
 - fix: In a Typst book, figures, tables, equations, callouts and theorems are numbered by chapter.
-- fix: In a Reveal.js deck, a callout has a text size close to the slide text, forced colours show the chalkboard buttons, and a PDF export keeps the footer row clear.
+- fix: In a Reveal.js deck, a callout has a text size close to the slide text, forced colours show the chalkboard buttons, and a PDF export keeps the footer row clear and shows the whole of a title slide with a long title.
 - fix: A Reveal.js deck whose footer leaves out the slide number now gives a warning.
 - fix: A document can replace the label of the workshop objectives.
 - docs: Say how to give a Mermaid diagram dark colours in a dark PDF.
