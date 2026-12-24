@@ -668,6 +668,13 @@ html .veil-ui .veil-popover[class*="veil-bottom-"] {
   .reveal .slides div.callout.callout .callout-icon::before {
     background: CanvasText;
   }
+
+  // The icons of the buttons are masks on a background, which forced colours
+  // paint in the colour of the page.
+  .reveal.reveal :is(.slide-menu-button .fa-bars, .slide-chalkboard-buttons :is(.fa-easel2, .fa-brush))::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 // The common workshop blocks of `_vendor/quarto-kit/workshop.scss`, in the Atelier
