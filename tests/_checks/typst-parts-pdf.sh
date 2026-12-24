@@ -149,7 +149,7 @@ keyword_chips() {
 cover_page() {
 	grep -qF 'Cover page' <<<"$(page_lines 1)" &&
 		grep -qF 'Copyright 2026 Atelier' <<<"$(page_lines 1)" &&
-		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines 1)"
+		! grep -qE '[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines 1)"
 }
 
 # Succeed when the cover title has the terminal prompt and cursor.
@@ -168,7 +168,7 @@ part_page() {
 	local page
 	page="$(first_page_with_line 'Part one')"
 	[ -n "${page}" ] && [ "$(page_lines "${page}" | wc -l)" -le 3 ] &&
-		! grep -qE '[0-9]+/[0-9]+' <<<"$(page_lines "${page}")"
+		! grep -qE '[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the divider of Methods shows the chapter label and the rights.
@@ -196,7 +196,7 @@ one_contents_page() {
 # number.
 closing_page() {
 	grep -qF 'COLOPHON' <<<"$(page_lines "${pages}")" &&
-		! grep -qE '^[[:space:]]*Dividers|[0-9]+/[0-9]+' <<<"$(page_lines "${pages}")"
+		! grep -qE '^[[:space:]]*Dividers|[0-9]+ ?/ ?[0-9]+' <<<"$(page_lines "${pages}")"
 }
 
 # Succeed when a chapter heading is the first line of the body of its page.
