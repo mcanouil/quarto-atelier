@@ -77,7 +77,10 @@ function M.in_site(meta)
   return page_in_site
 end
 
-local labels = loader.common('labels').lazy({ loader.common_dir() })
+--- @type string Directory of the labels of the core that Atelier words its own way.
+local LOCAL_LABELS = (debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './') .. 'labels/'
+
+local labels = loader.common('labels').lazy({ loader.common_dir(), LOCAL_LABELS })
 
 --- Answer the output format family.
 --- In Quarto, `is_format('html')` is true for Reveal.js too.
