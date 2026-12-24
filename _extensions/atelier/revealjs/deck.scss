@@ -299,6 +299,9 @@ html.print-pdf:root {
 .reveal .slides section.slide:not(.kit-section) {
   box-sizing: border-box;
   padding-bottom: var(--atelier-band);
+  // The core gives the slide this value again in a PDF export, where
+  // Reveal.js removes every padding.
+  --kit-slide-padding: 0 0 var(--atelier-band);
 }
 
 // The menu button, the chalkboard buttons and the three slots of the footer
