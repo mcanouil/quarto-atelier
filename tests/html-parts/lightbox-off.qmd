@@ -1,0 +1,16 @@
+---
+title: Page with the lightbox off
+lightbox: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A page with lightbox false has no lightbox.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<img src="banner-image\.svg"']
+        - ['class="lightbox"', 'glightbox']
+---
+
+![Plain figure](banner-image.svg)

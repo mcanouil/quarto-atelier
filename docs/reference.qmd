@@ -180,6 +180,7 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 | `code-copy`, `code-overflow` | `true`, `scroll`                                    |
 | `code-link`                  | `false`                                             |
 | `link-external-newwindow`    | `true`                                              |
+| `lightbox`                   | `auto`                                              |
 | `respect-user-color-scheme`  | `true`                                              |
 | `canonical-url`              | `true`                                              |
 | `grid`                       | 300px sidebar, 1000px body, 300px margin            |
@@ -188,6 +189,11 @@ The defaults of `atelier-typst` and `atelier-revealjs` are in [Typst and Reveal.
 
 A long line of code scrolls.
 If you set `code-overflow: wrap`, Quarto loses the start of a wrapped line in a block with line numbers, and adds empty lines to a block with annotations.
+
+If an image is alone in its paragraph or in a figure, a click opens it in a lightbox, a larger view over the page.
+An image inside a link keeps its link.
+To keep one image out of the lightbox, give it the class `.nolightbox`.
+To turn the lightbox off, set `lightbox: false` in the front matter of a page, or in `_quarto.yml` for the full site.
 
 It also bundles up to twenty-one scripts into every page.
 Five scripts are in the head.

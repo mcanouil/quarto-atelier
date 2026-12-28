@@ -178,6 +178,7 @@ contributes:
       toc-depth: 3
       anchor-sections: true
       link-external-newwindow: true
+      lightbox: auto
       grid:
         sidebar-width: 300px
         body-width: 1000px
@@ -186,6 +187,8 @@ contributes:
         - bundled/mobile-toc.lua
         - bundled/collapse-output.lua
         - bundled/remember.lua
+        - path: atelier-lightbox.lua
+          at: pre-quarto
         - path: atelier-chapter-header.lua
           at: post-quarto
       # Each embedded extension keeps its own defaults, set per site under

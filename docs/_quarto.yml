@@ -105,8 +105,6 @@ website:
 
 brand: _brand.yml
 
-lightbox: auto
-
 extensions:
   atelier:
     icon: assets/icons/icon.svg
