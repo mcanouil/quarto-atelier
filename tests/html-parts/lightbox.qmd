@@ -1,0 +1,31 @@
+---
+title: Images with no lightbox option
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With no lightbox option, an image opens in the lightbox, an image with the class nolightbox does not, and an image inside a link keeps its link.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<a href="banner-image\.svg" class="lightbox"[^>]*title="Plain figure"[^>]*>\s*<img', '<a href="https://example\.org/caption"[^>]*>\s*<img', '<a href="https://example\.org/no-caption"[^>]*>\s*<img', '<a href="https://example\.org/reference"[^>]*>\s*<img', '<a href="https://example\.org/div"[^>]*>\s*<img']
+        - ['class="lightbox"[^>]*title="(Opted out|Linked)']
+---
+
+![Plain figure](banner-image.svg){fig-alt="A figure"}
+
+![Opted out](banner-image.svg){.nolightbox fig-alt="A figure"}
+
+[![Linked figure](banner-image.svg){fig-alt="A figure"}](https://example.org/caption)
+
+[![](banner-image.svg){fig-alt="Linked, no caption"}](https://example.org/no-caption)
+
+[![Linked figure with a reference](banner-image.svg){fig-alt="A figure"}](https://example.org/reference){#fig-reference}
+
+::: {#fig-div}
+
+[![](banner-image.svg){fig-alt="Linked, in a div"}](https://example.org/div)
+
+Linked figure in a div
+
+:::

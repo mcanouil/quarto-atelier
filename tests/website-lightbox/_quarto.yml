@@ -1,7 +1,0 @@
-project:
-  type: atelier
-
-website:
-  title: Lightbox
-  site-url: https://example.org/lightbox/
-  repo-url: https://github.com/example/lightbox

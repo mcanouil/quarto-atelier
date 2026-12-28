@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat: Images on an Atelier website open in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
+- feat: Images on an Atelier HTML page open in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
 
 ## 0.20.0 (2026-12-24)
 
