@@ -14,6 +14,26 @@ $_atelier-dark-bg: #1b242e;
 $_atelier-dark-fg: #e8edf2;
 $_atelier-dark-accent: #7fa8c4;
 
+// One sRGB channel of $color.
+// The guard keeps Dart Sass on `color.channel()`, so it warns about no
+// deprecated function.
+//
+// Engine status: by design (q2).
+// Reason: q2 compiles Sass with `grass`, which has no `color.channel()`.
+// Upstream: https://github.com/quarto-dev/q2/issues/1733
+@function atelier-channel($color, $channel) {
+  @if atelier-meta.function-exists("channel", "atelier-color") {
+    @return atelier-color.channel($color, $channel, $space: rgb);
+  }
+  @if $channel == "red" {
+    @return atelier-color.red($color);
+  }
+  @if $channel == "green" {
+    @return atelier-color.green($color);
+  }
+  @return atelier-color.blue($color);
+}
+
 // The WCAG relative luminance and contrast ratio, as `palette.lua` computes
 // them. `quarto-contrast()` reads Bootstrap's `luminance()`, which takes each
 // channel from a table rounded to four decimals, so a colour can pass a ratio
@@ -27,9 +47,9 @@ $_atelier-dark-accent: #7fa8c4;
 }
 
 @function atelier-luminance($color) {
-  @return 0.2126 * atelier-linear(atelier-color.channel($color, "red", $space: rgb))
-    + 0.7152 * atelier-linear(atelier-color.channel($color, "green", $space: rgb))
-    + 0.0722 * atelier-linear(atelier-color.channel($color, "blue", $space: rgb));
+  @return 0.2126 * atelier-linear(atelier-channel($color, "red"))
+    + 0.7152 * atelier-linear(atelier-channel($color, "green"))
+    + 0.0722 * atelier-linear(atelier-channel($color, "blue"));
 }
 
 @function atelier-ratio($a, $b) {
@@ -43,9 +63,9 @@ $_atelier-dark-accent: #7fa8c4;
 // can fall just under it once rendered.
 @function atelier-rendered($color) {
   @return rgba(
-    atelier-math.round(atelier-color.channel($color, "red", $space: rgb)),
-    atelier-math.round(atelier-color.channel($color, "green", $space: rgb)),
-    atelier-math.round(atelier-color.channel($color, "blue", $space: rgb)),
+    atelier-math.round(atelier-channel($color, "red")),
+    atelier-math.round(atelier-channel($color, "green")),
+    atelier-math.round(atelier-channel($color, "blue")),
     atelier-color.alpha($color)
   );
 }

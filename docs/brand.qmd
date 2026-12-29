@@ -10,7 +10,8 @@ It calculates the colours of the navbar, the sidebar, the bars, and the cards fr
 
 Set `brand: _brand.yml` in the `_quarto.yml` of your project.
 The theme of Atelier lists `brand`.
-Quarto 2 stops the render with the error `Q-14-1` when no `brand:` key names the file.
+Quarto 2 does not find `_brand.yml` without this key.
+It renders the HTML page without your brand and shows no message.
 The line also works in Quarto 1.
 The Atelier templates already have it.
 
