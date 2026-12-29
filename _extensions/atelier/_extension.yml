@@ -117,9 +117,10 @@ contributes:
       # An empty default, so that `theme:` can list `brand` in a project that
       # sets no brand. A `brand` key of the project or of the page replaces it.
       #
-      # Engine status: by design (q2).
+      # Engine status: undecided (q2).
       # Reason: q2 stops when `theme:` lists `brand` and no `brand` key exists.
       # Upstream: not filed
+      # Remove when: q2 accepts that list without a `brand` key.
       brand: {}
       respect-user-color-scheme: true
       template-partials:
