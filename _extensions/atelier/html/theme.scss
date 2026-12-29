@@ -650,7 +650,15 @@ main:has(> .atelier-landing) > #title-block-header {
     }
 
     &:focus-visible::after {
-      @include focus-ring;
+      // The declarations of the `focus-ring` mixin of Quarto 1.
+      //
+      // Engine status: workaround (q2).
+      // Reason: q2 themes have no `focus-ring` mixin.
+      // Upstream: https://github.com/quarto-dev/q2/issues/1734
+      // Remove when: q2 provides the mixin.
+      outline: 2px solid var(--atelier-focus);
+      outline-offset: 2px;
+      box-shadow: var(--quarto-focus-ring-shadow);
       border-radius: $border-radius-lg;
     }
   }
