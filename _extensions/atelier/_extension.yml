@@ -114,6 +114,13 @@ contributes:
           at: post-quarto
         - bundled/portable-links.lua
     html:
+      # An empty default, so that `theme:` can list `brand` in a project that
+      # sets no brand. A `brand` key of the project or of the page replaces it.
+      #
+      # Engine status: by design (q2).
+      # Reason: q2 stops when `theme:` lists `brand` and no `brand` key exists.
+      # Upstream: not filed
+      brand: {}
       respect-user-color-scheme: true
       template-partials:
         - _vendor/quarto-kit/title-block.html
