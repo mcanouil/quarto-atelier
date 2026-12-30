@@ -60,18 +60,15 @@
 
 		window.atelierStages.on("sidebar", buildCourse);
 
-		// Checkin reads "known" and "shared", see checkin-provider.html: the
-		// objectives of each page that the reader opened, and the pages opened
-		// after a join link.
 		function normaliseProgress(stored) {
 			var progress = stored && typeof stored === "object" ? stored : {};
-			var known = progress.known && typeof progress.known === "object" ? progress.known : {};
+			var byPage = progress.objectivesByPage && typeof progress.objectivesByPage === "object" ? progress.objectivesByPage : {};
 			return {
 				visited: Array.isArray(progress.visited) ? progress.visited : [],
 				read: progress.read && typeof progress.read === "object" ? progress.read : {},
 				objectives: Array.isArray(progress.objectives) ? progress.objectives : [],
-				known: Object.fromEntries(Object.entries(known).filter(function (entry) { return Array.isArray(entry[1]); })),
-				shared: Array.isArray(progress.shared) ? progress.shared : [],
+				objectivesByPage: Object.fromEntries(Object.entries(byPage).filter(function (entry) { return Array.isArray(entry[1]); })),
+				openedSinceJoin: Array.isArray(progress.openedSinceJoin) ? progress.openedSinceJoin : [],
 				reset: Number.isFinite(progress.reset) ? progress.reset : null,
 			};
 		}
