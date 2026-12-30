@@ -6,6 +6,7 @@
 - fix: The HTML theme compiles with the Sass compiler of Quarto 2, which has no `color.channel()` and no `focus-ring` mixin. The CSS on Quarto 1 does not change.
 - fix: An `atelier-html` page with no `brand` key no longer stops Quarto 2 with the error `Q-14-1`.
 - fix: The HTML filters find the website, its title and its logos on Quarto 2.
+- fix: The `og:url` filter finds `website.site-url` on Quarto 2, so there is no need to repeat it under `extensions.atelier.site-url`.
 
 ## 0.20.0 (2026-12-24)
 
