@@ -4,15 +4,15 @@
 
 - feat: Images on an Atelier HTML page open in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
 - feat: Atelier now embeds Checkin 0.3.0, which stays off until you set a relay. In workshop mode, the trainer sees the pages that each participant opened in every module and the objectives they ticked.
-- feat: Equations written with `math: typst` can use imported packages and your own definitions, set with `math-preamble` under `extensions.typst-render`. Atelier now embeds Typst Render 0.24.0.
+- feat: Equations written with `math: typst` can use imported packages and your own definitions, set with `math-preamble` under `extensions.typst-render`. Atelier now embeds Typst Render 0.24.0. (#281)
 - fix: The HTML theme compiles with the Sass compiler of Quarto 2, which has no `color.channel()` and no `focus-ring` mixin. The CSS on Quarto 1 does not change.
 - fix: An `atelier-html` page with no `brand` key no longer stops Quarto 2 with the error `Q-14-1`.
 - fix: The `og:url` filter finds `website.site-url` on Quarto 2, so there is no need to repeat it under `extensions.atelier.site-url`.
 - fix: The HTML filters find the website, its title and its logos on Quarto 2.
-- fix: In a Reveal.js deck, readers can reach the links of the transcript with Tab and Shift+Tab. Atelier now embeds A11y 0.4.4.
-- fix: Your own SVG files stay in the icon cache folder of a Typst document, and a failed icon download is tried once for each render. Atelier now embeds Iconify 4.3.4.
-- fix: The `fetch-titles` option of Gitlink runs `curl` without a shell and reads only the pages of the platform. Atelier now embeds Gitlink 1.16.2.
-- perf: A page with many words renders a little faster, because Gitlink checks fewer words and the embedded filters read the Quarto version once.
+- fix: In a Reveal.js deck, readers can reach the links of the transcript with Tab and Shift+Tab. Atelier now embeds A11y 0.4.4. (#281)
+- fix: Your own SVG files stay in the icon cache folder of a Typst document, and a failed icon download is tried once for each render. Atelier now embeds Iconify 4.3.4. (#281)
+- fix: The `fetch-titles` option of Gitlink runs `curl` without a shell and reads only the pages of the platform. Atelier now embeds Gitlink 1.16.2. (#281)
+- perf: A page with many words renders a little faster, because Gitlink checks fewer words and the embedded filters read the Quarto version once. (#281)
 
 ## 0.20.0 (2026-12-24)
 
