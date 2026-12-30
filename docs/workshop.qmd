@@ -669,6 +669,8 @@ A ticked objective counts for the whole workshop, so each list with the same ite
 The key is `atelier:<site path>:<sidebar id>`.
 In the live demo, the key is `atelier:/quarto-atelier/demos/workshop-sidebar/:workshop`.
 A page that no listed sidebar holds keeps only its ticked objectives, under the key `atelier-objectives:<page path>`.
+With [Checkin](#checkin), the progress also holds the objectives of each page that the reader opened and the pages opened after the join link.
+The key `atelier:<site path>:checkin` holds the last numbers for the trainer.
 
 If the browser does not let the page store data, the progress stays in memory until the page closes.
 If the workshop sidebar has no `id`, Atelier logs a warning, and the progress also stays in memory only.
@@ -681,12 +683,70 @@ The button opens a dialog that asks the reader to confirm.
 The reader cannot undo a reset.
 
 A reset clears the progress of this workshop in this browser: the pages that the reader opened, the headings that the reader read, and the objectives that the reader ticked.
+With [Checkin](#checkin), the trainer then sees the cleared progress, and the total of the objectives grows again as the reader opens the pages.
 It keeps the other settings of the site, such as the colour scheme, and the ticks of the pages that no listed sidebar holds.
 
 After a reset, the page loads again, and it counts as opened.
 The other open tabs of the workshop load again too, so their timers restart.
 
 A sidebar with no `id` has no button, because a reload already clears its progress.
+
+## Checkin
+
+[Checkin](https://m.canouil.dev/quarto-checkin/) shows the trainer where the participants are and who needs help, while the workshop runs.
+Atelier contains this extension, and it is off until you set the address of a relay.
+The relay is a small server that you deploy, and it carries encrypted data between the browsers.
+
+### Set up Checkin
+
+1. [Deploy the relay](https://m.canouil.dev/quarto-checkin/deploy.html).
+2. Add the options to `_quarto.yml`:
+
+   ```{.yaml filename="_quarto.yml"}
+   extensions:
+     checkin:
+       relay: https://checkin-relay.<account>.workers.dev
+       privacy:
+         controller: Example Training
+         contact: privacy@example.org
+         legal-basis: legitimate-interests
+         interests: Helping participants during the workshop
+   ```
+
+3. Add a page for the trainer, for example `trainer.qmd`, with an empty `.checkin-trainer` div:
+
+   ```{.markdown filename="trainer.qmd"}
+   ---
+   title: "Trainer"
+   ---
+
+   ::: {.checkin-trainer}
+   :::
+   ```
+
+4. Render the site, open the trainer page, and [start a session](https://m.canouil.dev/quarto-checkin/workshop.html).
+
+If a privacy option is missing, the render stops and names it.
+The [Checkin reference](https://m.canouil.dev/quarto-checkin/reference.html) lists all the options.
+
+### What the trainer sees
+
+In workshop mode, Checkin reads the progress of the workshop from Atelier:
+
+- For each module, the number of pages that the participant opened, and the number of pages in the module.
+- The number of objectives that the participant ticked in the whole workshop, and the number of objectives that the browser knows.
+
+Only the pages that the participant opens after the join link count.
+A page that the participant opened before must be opened again to count.
+All the ticked objectives count, also those that the participant ticked before the join link.
+
+The browser learns the objectives of a page when the participant opens that page.
+Put the full list of objectives on the home page, because the join link opens that page.
+The trainer then sees the correct total from the start.
+
+The boxes of a `.checkin-list` div work, but they do not count in workshop mode.
+On a page that no listed sidebar holds, the trainer continues to see the last progress.
+If the sidebar has no `id`, Checkin uses its own count, which is one module for the whole site and the `.checkin-list` boxes of the current page.
 
 ## Limits
 

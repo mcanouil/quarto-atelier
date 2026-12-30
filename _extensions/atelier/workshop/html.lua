@@ -17,6 +17,7 @@
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
+local metadata = atelier.loader.vendor('metadata')
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
 local M = {}
@@ -74,6 +75,9 @@ function M.publish(meta, model)
       '<script>document.documentElement.classList.add(' .. classes .. ');</script>'
     )
     core.apply_title_labels(meta, model.labels)
+    if (metadata.get_metadata_value(meta, 'checkin', 'relay') or '') ~= '' then
+      quarto.doc.include_file('after-body', quarto.utils.resolve_path('html/scripts/checkin-provider.html'))
+    end
   end
   quarto.doc.include_text(
     'in-header',

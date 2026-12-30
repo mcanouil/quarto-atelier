@@ -18,6 +18,10 @@ local FORMATS = { 'html', 'typst', 'revealjs' }
 --- with the reason. An exempt pair is skipped by `bundled-switch-halves`.
 local EXEMPT = {}
 
+--- Extensions with no `enabled` option: clip has only a shortcode, and
+--- checkin runs only when `relay` is set.
+local SWITCHLESS = { clip = true, checkin = true }
+
 local cases = {}
 
 --- Answer the text of a file.
@@ -171,7 +175,7 @@ cases['bundled-switch-schema'] = function()
   table.sort(names)
   local expected = {}
   for _, name in ipairs(directories(extension .. '_extensions/mcanouil/')) do
-    if name ~= 'clip' then
+    if not SWITCHLESS[name] then
       expected[#expected + 1] = name
     end
   end
@@ -184,7 +188,7 @@ cases['bundled-switch-formats'] = function()
     equal(formats ~= nil, true, name .. ' is listed by a format')
   end
   for name in pairs(formats_of) do
-    equal(switches[name] ~= nil, true, name .. ' is switchable')
+    equal(switches[name] ~= nil or SWITCHLESS[name] == true, true, name .. ' is switchable')
   end
 end
 

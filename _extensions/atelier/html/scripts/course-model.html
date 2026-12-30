@@ -62,10 +62,13 @@
 
 		function normaliseProgress(stored) {
 			var progress = stored && typeof stored === "object" ? stored : {};
+			var byPage = progress.objectivesByPage && typeof progress.objectivesByPage === "object" ? progress.objectivesByPage : {};
 			return {
 				visited: Array.isArray(progress.visited) ? progress.visited : [],
 				read: progress.read && typeof progress.read === "object" ? progress.read : {},
 				objectives: Array.isArray(progress.objectives) ? progress.objectives : [],
+				objectivesByPage: Object.fromEntries(Object.entries(byPage).filter(function (entry) { return Array.isArray(entry[1]); })),
+				openedSinceJoin: Array.isArray(progress.openedSinceJoin) ? progress.openedSinceJoin : [],
 				reset: Number.isFinite(progress.reset) ? progress.reset : null,
 			};
 		}

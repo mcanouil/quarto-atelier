@@ -1661,3 +1661,13 @@ body:has(#quarto-back-to-top) .nav-footer {
     font-size: min(1.75rem, 7.5vw);
   }
 }
+
+// Checkin puts "Back to top" at a fixed 5rem, which is where the raised pill
+// of mobile-toc sits.
+:root:has(.checkin-launcher:not([hidden])) {
+  --mobile-toc-inset-block: 4.5rem;
+}
+
+body:has(.checkin-launcher:not([hidden])):has(.mobile-toc-pill) #quarto-back-to-top {
+  bottom: calc(var(--mobile-toc-clearance) + var(--mobile-toc-offset-y, 0px) + 0.75rem);
+}

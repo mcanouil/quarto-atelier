@@ -23,3 +23,12 @@ extensions:
   # links into links to the published site. Remove these two lines after you set it.
   portable-links:
     enabled: false
+  # Checkin shows the trainer where the participants are and who needs help.
+  # It is off until you deploy a relay and set these options. The README tells how.
+  # checkin:
+  #   relay: https://checkin-relay.<account>.workers.dev
+  #   privacy:
+  #     controller: Example Training
+  #     contact: privacy@example.org
+  #     legal-basis: legitimate-interests
+  #     interests: Helping participants during the workshop

@@ -1,0 +1,29 @@
+---
+title: Checkin
+format: atelier-html
+extensions:
+  atelier:
+    mode: workshop
+  checkin:
+    relay: http://localhost:1
+    privacy:
+      controller: Test
+      contact: test@example.org
+      legal-basis: consent
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With a relay, a workshop page gets Checkin and the script that gives it the progress of the workshop.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['id="checkin-config"', 'checkin\.js', 'id="atelier-checkin-provider"']
+        - []
+---
+
+::: {.objectives}
+
+- Join the session.
+
+:::

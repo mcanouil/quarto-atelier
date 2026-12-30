@@ -195,6 +195,7 @@ contributes:
         - bundled/mobile-toc.lua
         - bundled/collapse-output.lua
         - bundled/remember.lua
+        - bundled/checkin.lua
         - path: atelier-lightbox.lua
           at: pre-quarto
         - path: atelier-chapter-header.lua

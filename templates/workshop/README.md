@@ -59,4 +59,25 @@ The timer and the time of each module come from the durations that you write.
 A page without a `duration` gets no timer.
 The entries `auto` and globs in `contents` give no durations, so list the pages one by one.
 
+## Follow the participants with Checkin
+
+[Checkin](https://m.canouil.dev/quarto-checkin/) shows the trainer the progress of each participant and who needs help.
+Atelier contains it, and it is off by default.
+
+1. [Deploy the relay](https://m.canouil.dev/quarto-checkin/deploy.html), a small server that carries the encrypted data.
+2. In `_quarto.yml`, remove the `#` signs in front of the `checkin` options, then write the address of your relay and your privacy details.
+3. Add a page for the trainer, for example `trainer.qmd`, with an empty `.checkin-trainer` div:
+
+   ```markdown
+   ---
+   title: "Trainer"
+   ---
+
+   ::: {.checkin-trainer}
+   :::
+   ```
+
+Keep the full list of objectives on the home page.
+The join link opens that page, so the trainer sees the correct number of objectives from the start.
+
 To report a problem with the template, open an issue on the [quarto-atelier repository](https://github.com/mcanouil/quarto-atelier/issues).
