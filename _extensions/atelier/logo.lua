@@ -6,12 +6,11 @@
 --- @brief Find the website and the logos of its navbar and sidebars.
 --- @description The logo of a document comes from `_vendor/quarto-kit/logo.lua`. A
 --- website carries its own logos, in the navbar and in each sidebar, each
---- with its `logo-alt`. A filter does not get `website` in the document
---- metadata, so it comes from the project metadata that Quarto writes for the
---- render.
+--- with its `logo-alt`. `engine.project_metadata` gives the `website` map on
+--- Quarto 1 and on Quarto 2.
 
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
-local meta_mod = atelier.loader.vendor('metadata')
+local engine = atelier.loader.vendor('engine')
 local common = atelier.loader.common('logo')
 local text = atelier.loader.vendor('string').to_string
 
@@ -23,26 +22,29 @@ local M = {}
 local website_cache
 
 --- Answer the `website` map of the project.
+--- @param meta table The document metadata
 --- @return table|nil
-local function project_website()
+local function project_website(meta)
   if website_cache == nil then
-    local project = meta_mod.get_project_metadata()
+    local project = engine.project_metadata(meta)
     website_cache = project and project.website or false
   end
   return website_cache or nil
 end
 
 --- Answer true when the document belongs to a website.
+--- @param meta table The document metadata
 --- @return boolean
-function M.in_website()
-  return project_website() ~= nil
+function M.in_website(meta)
+  return project_website(meta) ~= nil
 end
 
 --- Answer the `title` of the website, or nil outside a website or when it is
 --- empty.
+--- @param meta table The document metadata
 --- @return string|nil
-function M.site_title()
-  local website = project_website()
+function M.site_title(meta)
+  local website = project_website(meta)
   return website and text(website.title) or nil
 end
 
@@ -82,9 +84,10 @@ end
 --- Answer every logo of a website: the logo of the navbar, then the logo
 --- of each sidebar (`website.sidebar` is one sidebar or a list), each with
 --- its `logo-alt`. Paths are as the project metadata gives them.
+--- @param meta table The document metadata
 --- @return KitLogo[]
-function M.site_logos()
-  local website = project_website()
+function M.site_logos(meta)
+  local website = project_website(meta)
   local logos = {}
   if website == nil then
     return logos

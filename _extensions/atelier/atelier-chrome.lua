@@ -173,14 +173,14 @@ local function publish_options(doc)
   end
   -- Every page ships the font files of all presets, because a project can also set the preset in its own Sass, which Lua cannot read. The browser downloads a face only when a stylesheet names it or a preload link asks for it.
   add_fonts(preload_stylesheets(has_code))
-  local options = { labels = resolve_labels(), version = read_version(meta), title = logo.site_title() }
+  local options = { labels = resolve_labels(), version = read_version(meta), title = logo.site_title(meta) }
   -- With a light and a dark logo, Quarto drops `logo-alt` and writes `alt=""`
   -- on both images. The options carry each logo with its `logo-alt` for
   -- `a11y-fixes.html`.
   -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15165
   -- Remove when: the minimum Quarto version includes the fix.
   local logos = {}
-  for _, found in ipairs(logo.site_logos()) do
+  for _, found in ipairs(logo.site_logos(meta)) do
     if found.alt ~= nil then
       logos[#logos + 1] = { light = found.light, dark = found.dark, alt = found.alt }
     end
