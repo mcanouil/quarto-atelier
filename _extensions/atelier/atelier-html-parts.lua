@@ -78,7 +78,7 @@ end
 --- @return string HTML
 local function tools_html(meta)
   local images = ''
-  if not site.in_website() then
+  if not site.in_website(meta) then
     local resolved = logo.resolve(meta, nil, ctx)
     if resolved ~= nil then
       images = '<div class="atelier-title-logo">' .. logo.images_html(resolved, { light = 'light-content', dark = 'dark-content' })
