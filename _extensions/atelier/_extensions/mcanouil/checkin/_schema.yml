@@ -1,0 +1,43 @@
+# _schema.yml for the "checkin" extension
+# Describes the options for IDE tooling and runtime validation.
+#
+# Configured in _quarto.yml, _metadata.yml, or document front matter:
+#   extensions:
+#     checkin:
+#       relay: https://checkin.<account>.workers.dev
+
+$schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
+
+options:
+  relay:
+    type: string
+    description: "Address of the relay, with HTTPS. Without it, the extension adds nothing to the page."
+  privacy:
+    type: object
+    description: "Who is responsible for the data. Needed with `relay`."
+    properties:
+      controller:
+        type: string
+        description: "Name of the person or organisation responsible for the data."
+      contact:
+        type: string
+        description: "Address for questions about the data."
+      legal-basis:
+        type: string
+        enum: [legitimate-interests, consent, contract, public-task]
+        description: "Legal basis for the processing."
+      interests:
+        type: string
+        description: "Interests pursued. Needed with `legitimate-interests`."
+      dpo:
+        type: string
+        description: "Address of the data protection officer."
+      policy-url:
+        type: string
+        description: "Address of the privacy policy. It must start with `https://`."
+  expires-after:
+    type: integer
+    default: 72
+    minimum: 1
+    maximum: 168
+    description: "Hours that the data of a session is kept."

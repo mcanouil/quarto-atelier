@@ -43,6 +43,15 @@ local function publish_geometry()
   quarto.doc.include_text('in-header', '<style>' .. style .. '</style>')
 end
 
+--- Tell whether the page has a Checkin relay, without which Checkin adds nothing.
+--- @param meta table The document metadata
+--- @return boolean
+local function has_relay(meta)
+  local checkin = type(meta.extensions) == 'table' and meta.extensions.checkin
+  local relay = type(checkin) == 'table' and checkin.relay
+  return relay ~= nil and relay ~= false and pandoc.utils.stringify(relay) ~= ''
+end
+
 --- Add the workshop data block to the head, the block geometry, and the
 --- title-block labels of a workshop page.
 --- @param meta table The document metadata
@@ -74,6 +83,9 @@ function M.publish(meta, model)
       '<script>document.documentElement.classList.add(' .. classes .. ');</script>'
     )
     core.apply_title_labels(meta, model.labels)
+    if has_relay(meta) then
+      quarto.doc.include_file('after-body', quarto.utils.resolve_path('html/scripts/checkin-provider.html'))
+    end
   end
   quarto.doc.include_text(
     'in-header',

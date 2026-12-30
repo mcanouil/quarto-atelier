@@ -1661,3 +1661,14 @@ body:has(#quarto-back-to-top) .nav-footer {
     font-size: min(1.75rem, 7.5vw);
   }
 }
+
+// The button of Checkin and the pill of mobile-toc share the bottom right
+// corner. The pill moves above the button, and "Back to top" goes above the
+// pill again, in place of the fixed position that Checkin gives it.
+:root:has(.checkin-launcher:not([hidden])) {
+  --mobile-toc-inset-block: 4.5rem;
+}
+
+body:has(.checkin-launcher:not([hidden])):has(.mobile-toc-pill) #quarto-back-to-top {
+  bottom: calc(var(--mobile-toc-clearance) + var(--mobile-toc-offset-y, 0px) + 0.75rem);
+}

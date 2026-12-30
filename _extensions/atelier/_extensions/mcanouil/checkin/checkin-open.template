@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Check-in</title>
+</head>
+<body>
+<main>
+<p id="message" hidden>This link does not open. It is not complete, or this browser refuses to store data for this website.</p>
+<p><a hidden>Go to the course</a></p>
+<noscript><p>This link needs JavaScript.</p></noscript>
+</main>
+<script src="checkin-open.js"></script>
+</body>
+</html>

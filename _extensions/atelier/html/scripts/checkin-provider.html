@@ -1,0 +1,100 @@
+<!--
+@license MIT
+@copyright 2026 Mickaël Canouil
+@author Mickaël Canouil
+-->
+<script id="atelier-checkin-provider" type="text/javascript">
+	(function () {
+		// Gives Checkin the progress of the course, in place of its own count.
+		// The workshop filter adds this script only to a workshop page with a
+		// relay. checkin.js runs before it, in the head, and reads the progress
+		// after the page is parsed.
+		var checkin = window.quartoCheckin;
+		if (!checkin?.provide) return;
+
+		var data = JSON.parse(document.getElementById("atelier-workshop").textContent);
+		var root = new URL(data.offset || "./", location.href).pathname;
+		var last = window.atelierStore("atelier:" + root + ":checkin", function (stored) {
+			return { progress: stored?.progress ?? null };
+		}, "the last progress for Checkin");
+
+		// A page that no listed sidebar holds has no course. It repeats the last
+		// progress, so the trainer does not see other numbers for that page.
+		var course = window.atelierCourse;
+		if (!course) {
+			if (last.value.progress) {
+				checkin.provide({
+					read: function () { return last.value.progress; },
+					subscribe: function () {},
+				});
+			}
+			return;
+		}
+		// Without a sidebar id, no page knows what the reader did on another one.
+		if (!course.storageKey) return;
+
+		var store = course.store;
+		var here = course.pages[course.current]?.href;
+		var listeners = [];
+
+		function notify() {
+			listeners.forEach(function (changed) { changed(); });
+		}
+
+		// A page knows only its own objectives, so the browser keeps those of each
+		// page that the reader opened. Each visit replaces the list of the page.
+		if (here) {
+			var ids = Array.from(document.querySelectorAll("input[data-kit-objective]"), function (box) {
+				return box.getAttribute("data-kit-objective");
+			});
+			store.update(function (progress) { progress.known[here] = ids; });
+		}
+
+		function read() {
+			store.reload();
+			var progress = store.value;
+			var known = new Set(course.pages.flatMap(function (page) { return progress.known[page.href] || []; }));
+			var result = {
+				modules: course.modules.map(function (module) {
+					return {
+						title: module.title,
+						opened: module.pages.filter(function (index) {
+							return progress.shared.indexOf(course.pages[index].href) !== -1;
+						}).length,
+						total: module.pages.length,
+					};
+				}),
+				boxes: {
+					ticked: Array.from(known).filter(function (id) { return progress.objectives.indexOf(id) !== -1; }).length,
+					total: known.size,
+				},
+			};
+			last.update(function (value) { value.progress = result; });
+			return result;
+		}
+
+		checkin.provide({
+			read: read,
+			subscribe: function (changed) { listeners.push(changed); },
+		});
+
+		// The event reaches the document after the box has stored its tick.
+		document.addEventListener("change", function (event) {
+			if (event.target.matches("input[data-kit-objective]")) notify();
+		});
+		window.addEventListener("storage", function (event) {
+			if (event.key === null || event.key === store.key) notify();
+		});
+
+		// Checkin tells the reader that the pages opened before the join link do
+		// not count. It gives no participant until the browser opens that link, and
+		// it reports a failure itself.
+		checkin.participant?.then(function (participant) {
+			if (!participant || !here) return;
+			store.update(function (progress) {
+				if (progress.shared.indexOf(here) === -1) progress.shared.push(here);
+			});
+			notify();
+		}, function () {});
+	})();
+</script>
