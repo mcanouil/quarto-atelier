@@ -19,6 +19,7 @@ local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
 local str = atelier.loader.vendor('string')
 local meta_mod = atelier.loader.vendor('metadata')
+local engine = atelier.loader.vendor('engine')
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 
 --- Link tags built from the configured paths, in head order.
@@ -108,18 +109,15 @@ end
 
 --- Build the `og:url` for the page.
 --- Uses `extensions.atelier.site-url` when it is set, and else `website.site-url`
---- from the project metadata, because Quarto keeps the `website` block out of
---- the metadata of a filter. Both give the URL that Quarto builds the canonical
---- link from.
+--- or `book.site-url`, which `engine.project_site_url` reads on both engines.
+--- Each gives the URL that Quarto builds the canonical link from.
 --- @param meta table The document metadata
 --- @param relative_output string The output path relative to the project root
 --- @return string|nil The absolute URL, or nil when no `site-url` is set
 local function page_url(meta, relative_output)
   local site_url = meta_mod.get_metadata_value(meta, EXTENSION_NAME, 'site-url')
   if str.is_empty(site_url) then
-    local project = meta_mod.get_project_metadata()
-    local website = project and project.website
-    site_url = type(website) == 'table' and website['site-url'] or nil
+    site_url = engine.project_site_url(meta)
   end
   if str.is_empty(site_url) then
     return nil
