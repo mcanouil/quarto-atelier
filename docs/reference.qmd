@@ -331,7 +331,7 @@ The [Veil documentation](https://m.canouil.dev/quarto-veil/) lists all of the op
 Give the `clip` shortcode a video file and a short name for screen readers:
 
 ```markdown
-{{{< clip demo.mp4 poster=demo.png aria-label="The search box filters the list as you type." loop >}}}
+{{{< clip demo.mp4 loop poster=demo.png aria-label="The search box filters the list as you type." >}}}
 ```
 
 The [clip documentation](https://m.canouil.dev/quarto-clip/) lists all of the options.
