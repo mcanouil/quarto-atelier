@@ -1,0 +1,23 @@
+---
+title: Checkin with no relay
+format: atelier-html
+extensions:
+  atelier:
+    mode: workshop
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With no relay, a workshop page has no trace of Checkin.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['class="kit-ws-objective"']
+        - ['id="checkin-config"', 'checkin\.js', 'checkin\.css', 'id="atelier-checkin-provider"']
+---
+
+::: {.objectives}
+
+- Join the session.
+
+:::
