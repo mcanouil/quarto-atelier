@@ -5,7 +5,7 @@
 - feat: Images on an Atelier HTML page open in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
 - fix: The HTML theme compiles with the Sass compiler of Quarto 2, which has no `color.channel()` and no `focus-ring` mixin. The CSS on Quarto 1 does not change.
 - fix: An `atelier-html` page with no `brand` key no longer stops Quarto 2 with the error `Q-14-1`.
-- fix: An Atelier HTML page on Quarto 2 writes `og:url` from `website.site-url`, without the need to repeat it under `extensions.atelier.site-url`.
+- fix: The `og:url` filter finds `website.site-url` on Quarto 2, so there is no need to repeat it under `extensions.atelier.site-url`.
 
 ## 0.20.0 (2026-12-24)
 
