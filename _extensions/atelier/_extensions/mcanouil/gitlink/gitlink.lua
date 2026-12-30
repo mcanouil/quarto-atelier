@@ -79,6 +79,9 @@ local fetch_titles = false
 --- @type table<string, string> Cache of fetched titles by URL
 local title_cache = {}
 
+--- @type boolean|nil Whether curl starts, nil until a failed fetch asks
+local curl_available = nil
+
 --- @type table<string, table|false> Cached platform configurations by name (per render); false means "looked up and not found"
 local platform_config_cache = {}
 
@@ -271,6 +274,7 @@ local function reset_state()
   normalize_links = true
   fetch_titles = false
   title_cache = {}
+  curl_available = nil
   platform_config_cache = {}
   all_platform_names_cache = nil
   if platforms.clear_custom_platforms then
@@ -482,9 +486,10 @@ local function get_repository(meta)
     end
   end
 
-  -- Read the project metadata (website/book) once, for the widget placeholder
-  -- check. Quarto 1 gives it through QUARTO_EXECUTE_INFO only.
-  local project_meta, project_meta_error, project_meta_path = meta_mod.get_project_metadata()
+  -- Report a QUARTO_EXECUTE_INFO file that Quarto 1 set but that cannot be
+  -- read. This call gives the path; engine does not. It stays silent when the
+  -- variable is unset, as on Quarto 2 or a page from the freeze cache.
+  local _, project_meta_error, project_meta_path = meta_mod.get_project_metadata()
   if project_meta_error then
     log.log_warning(
       EXTENSION_NAME,
@@ -579,6 +584,8 @@ local function get_repository(meta)
   end
 
   if widget_enabled then
+    -- engine reads the website and book maps on Quarto 1 and Quarto 2 alike.
+    local project_meta = engine.project_metadata(meta)
     widget.setup({
       extension_name = EXTENSION_NAME,
       widget_meta = widget_meta,
@@ -837,7 +844,8 @@ local function process_issues_and_mrs(elem, current_platform, current_base_url)
     local all_platform_names = get_all_platform_names()
     for _, platform_name in ipairs(all_platform_names) do
       local platform_config = get_platform_config(platform_name)
-      if platform_config then
+      -- Every URL pattern below starts with the base URL, and most words are no URL.
+      if platform_config and url_text:find(platform_config.base_url, 1, true) == 1 then
         local platform_base_url = platform_config.base_url
         local escaped_platform_url = str.escape_pattern(platform_base_url)
         local url_prefix = '^' .. escaped_platform_url .. '/([^/]+/[^/]+)/%-?/?'
@@ -940,7 +948,8 @@ local function process_users(elem, current_platform)
   local all_platform_names = get_all_platform_names()
   for _, platform_name in ipairs(all_platform_names) do
     local platform_config = get_platform_config(platform_name)
-    if platform_config then
+    -- The URL pattern below starts with the base URL, and most words are no URL.
+    if platform_config and text:find(platform_config.base_url, 1, true) == 1 then
       local platform_base_url = platform_config.base_url
       local escaped_platform_url = str.escape_pattern(platform_base_url)
       local path = text:match('^' .. escaped_platform_url .. '/([^/]+)$')
@@ -982,7 +991,8 @@ local function process_commits(elem, current_platform, current_base_url)
     local all_platform_names = get_all_platform_names()
     for _, platform_name in ipairs(all_platform_names) do
       local platform_config = get_platform_config(platform_name)
-      if platform_config then
+      -- Every URL pattern below starts with the base URL, and most words are no URL.
+      if platform_config and text:find(platform_config.base_url, 1, true) == 1 then
         local platform_base_url = platform_config.base_url
         local escaped_platform_url = str.escape_pattern(platform_base_url)
         local url_pattern = '^' .. escaped_platform_url .. '/([^/]+/[^/]+)/%-?/?commits?/(%x+)$'
@@ -1166,33 +1176,58 @@ local function process_inlines(elem)
   return elem
 end
 
---- Fetch the HTML <title> of a URL via curl (best-effort, cached per render).
---- Returns nil when fetching is disabled, the URL cannot be reached, or curl
---- is not available. Failures log a warning but never abort the render.
+--- Tell whether a URL is on a platform: the configured base URL or the base
+--- URL of a known platform.
+--- @param uri string The URL to check
+--- @return boolean True if the URL is on a platform
+local function is_platform_url(uri)
+  if not uri:match('^https?://') then
+    return false
+  end
+  local function is_under(base)
+    local prefix = base:gsub('/+$', '') .. '/'
+    return uri:sub(1, #prefix) == prefix
+  end
+  if is_under(base_url) then
+    return true
+  end
+  for _, name in ipairs(get_all_platform_names()) do
+    local config = get_platform_config(name)
+    if config and config.base_url and is_under(config.base_url) then
+      return true
+    end
+  end
+  return false
+end
+
+--- Fetch the HTML <title> of a platform URL via curl (best-effort, cached per render).
+--- Returns nil when the URL is not on a platform, cannot be reached, or curl
+--- is not available. Failures never abort the render.
 --- @param uri string The URL to fetch
 --- @return string|nil The page title, or nil if unavailable
 local function fetch_title_for(uri)
-  if not fetch_titles then
+  if not fetch_titles or curl_available == false or not is_platform_url(uri) then
     return nil
   end
   local cached = title_cache[uri]
   if cached ~= nil then
     return cached or nil
   end
-  if uri:find('"', 1, true) or uri:find("'", 1, true) then
+  local ok, body = pcall(pandoc.pipe, 'curl', {
+    '-fsL', '--globoff', '--max-time', '5', '-A', 'quarto-gitlink', '--', uri
+  }, '')
+  if not ok then
     title_cache[uri] = false
+    -- The error of `pandoc.pipe` differs between engines, so ask curl for its
+    -- version to tell a failed fetch from an absent curl.
+    if curl_available == nil then
+      curl_available = pcall(pandoc.pipe, 'curl', { '--version' }, '')
+      if not curl_available then
+        log.log_warning(EXTENSION_NAME, "Title fetch unavailable (could not start curl).")
+      end
+    end
     return nil
   end
-  local handle = io.popen(
-    'curl -fsSL --max-time 5 -A "quarto-gitlink" "' .. uri .. '" 2>/dev/null', 'r'
-  )
-  if not handle then
-    log.log_warning(EXTENSION_NAME, "Title fetch unavailable (could not start curl).")
-    title_cache[uri] = false
-    return nil
-  end
-  local body = handle:read('*a') or ''
-  handle:close()
   local raw_title = body:match('<title[^>]*>(.-)</title>')
   if not raw_title or raw_title == '' then
     title_cache[uri] = false
@@ -1221,8 +1256,8 @@ end
 --- avoids a doubly nested link, because the `Str` pass also descends into link
 --- content and would re-process the shortened text.
 --- When `gitlink.fetch-titles` is true, an autolink whose target points at a
---- known platform URL is given a title-derived link text (issue/PR/commit
---- title) instead of the URL when the fetch succeeds.
+--- platform URL is given the page title as link text instead of the URL when
+--- the fetch succeeds.
 --- @param elem pandoc.Link The link element to process
 --- @return pandoc.Link|pandoc.Str The original link, a retitled link, or the unwrapped URL
 local function process_link(elem)

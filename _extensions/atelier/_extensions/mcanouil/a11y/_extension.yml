@@ -1,6 +1,6 @@
 title: Reveal.js A11y
 author: Mickaël Canouil
-version: 0.4.3
+version: 0.4.4
 quarto-required: ">=1.11.9"
 contributes:
   # Engine status: workaround (q2).
@@ -16,5 +16,5 @@ contributes:
         - a11y.css
       config:
         revealjsA11y: {}
-source: mcanouil/quarto-revealjs-a11y@0.4.3
+source: mcanouil/quarto-revealjs-a11y@0.4.4
 source-type: github
