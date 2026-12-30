@@ -3,6 +3,7 @@
 ## Unreleased
 
 - feat: Images on an Atelier HTML page open in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
+- feat: Atelier now embeds Checkin 0.2.0, which stays off until you set a relay. In workshop mode, the trainer sees the pages that each participant opened in every module and the objectives they ticked.
 - fix: The HTML theme compiles with the Sass compiler of Quarto 2, which has no `color.channel()` and no `focus-ring` mixin. The CSS on Quarto 1 does not change.
 - fix: An `atelier-html` page with no `brand` key no longer stops Quarto 2 with the error `Q-14-1`.
 - fix: The `og:url` filter finds `website.site-url` on Quarto 2, so there is no need to repeat it under `extensions.atelier.site-url`.
