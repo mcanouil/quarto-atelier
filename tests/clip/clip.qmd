@@ -30,4 +30,4 @@ _quarto:
 
 A paragraph before the clip.
 
-{{< clip src=clip.mp4 poster=clip.png aria-label="A blue square on a white page." loop >}}
+{{< clip loop src=clip.mp4 poster=clip.png aria-label="A blue square on a white page." >}}
