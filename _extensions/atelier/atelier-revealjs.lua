@@ -26,6 +26,7 @@ local kit = atelier.loader.common('palette')
 local logo = atelier.loader.common('logo')
 local authors = atelier.loader.common('authors')
 local deck_base = atelier.loader.common('deck')
+local engine = atelier.loader.vendor('engine')
 local furniture = require(quarto.utils.resolve_path('furniture.lua'):gsub('%.lua$', ''))
 local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''))
 local icons = require(quarto.utils.resolve_path('icons.lua'):gsub('%.lua$', ''))
@@ -62,10 +63,10 @@ local SECTION_STATE = 'atelier-section-state'
 --- @type string
 local NO_NUMBER_STATE = 'atelier-no-number-state'
 
---- The heading level of the slides. Quarto sets it to 2 unless the author
---- sets `slide-level`.
+--- The heading level of the slides, 2 unless the author sets `slide-level`.
+--- `arrange_sections` reads it, because the metadata does not exist before.
 --- @type integer
-local SLIDE_LEVEL = PANDOC_WRITER_OPTIONS.slide_level or 2
+local slide_level
 
 --- The default footer slots of an Atelier deck, which
 --- `extensions.atelier.footer` overrides slot by slot: the title on the left,
@@ -486,14 +487,15 @@ local CONTENT_CLASS = 'atelier-content-heading'
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function arrange_sections(doc)
+  slide_level = engine.slide_level(doc.meta)
   local blocks = pandoc.Blocks({})
   local section, on_slide = nil, false
   for _, block in ipairs(doc.blocks) do
     if block.t == 'Header' then
-      section = deck_base.is_section(block, SLIDE_LEVEL) and block or nil
+      section = deck_base.is_section(block, slide_level) and block or nil
       on_slide = true
     elseif section ~= nil and block.t == 'Div' and block.identifier == 'refs' then
-      blocks:insert(deck_base.references_after_section(block, section, SLIDE_LEVEL))
+      blocks:insert(deck_base.references_after_section(block, section, slide_level))
       section = nil
     elseif section ~= nil and deck_base.shows_on_slide(block) then
       if on_slide then
@@ -518,7 +520,7 @@ end
 --- @param header pandoc.Header
 --- @return pandoc.Blocks|pandoc.Header|nil
 local function mark_slide(header)
-  if header.level > SLIDE_LEVEL then
+  if header.level > slide_level then
     return nil
   end
   local dark = header.classes:includes(deck_base.DARK_CLASS)
@@ -527,7 +529,7 @@ local function mark_slide(header)
   if content ~= nil then
     header.classes:remove(position)
   end
-  if content == nil and deck_base.is_section(header, SLIDE_LEVEL) then
+  if content == nil and deck_base.is_section(header, slide_level) then
     if header.attributes['background-color'] == nil then
       header.attributes['background-color'] = dark and deck.dark_section_bg or deck.section_bg
     end

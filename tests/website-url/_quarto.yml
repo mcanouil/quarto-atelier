@@ -1,0 +1,7 @@
+project:
+  type: atelier
+
+website:
+  title: Page address
+  site-url: https://example.org/page-address/
+  repo-url: https://github.com/example/page-address

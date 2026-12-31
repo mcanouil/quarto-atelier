@@ -1,0 +1,15 @@
+---
+title: Home
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The og:url of a website page is the address it is served from, with no file name for the home page, and with the folder and the output-file for a page in a subfolder.
+        check: bash _checks/website-url.sh
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<meta property="og:url" content="https://example\.org/page-address/">']
+---
+
+A paragraph.
