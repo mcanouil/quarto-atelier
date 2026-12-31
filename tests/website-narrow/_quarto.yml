@@ -15,6 +15,7 @@ website:
         - section: "Practice"
           contents:
             - index.qmd
+            - plain.qmd
             - about.qmd
   page-footer:
     left: |

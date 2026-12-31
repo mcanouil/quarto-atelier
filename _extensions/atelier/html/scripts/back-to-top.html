@@ -1,0 +1,38 @@
+<script id="back-to-top" type="text/javascript">
+	/**
+	 * @license MIT
+	 * @copyright 2026 Mickaël Canouil
+	 * @author Mickaël Canouil
+	 */
+	// Quarto keeps its "Back to top" button at a fixed place in the window, so
+	// at the end of a page the button covers the links of the footer. Stop the
+	// button above the footer, or above the links to the previous and next pages.
+	// The place comes from `bottom`, because Checkin changes it. A page with the
+	// pill of mobile-toc already has room for the button under the footer.
+	// Upstream: none filed (WCAG 2.4.11)
+	// Remove when: Quarto keeps its button clear of the footer.
+	(function () {
+		var button = document.getElementById("quarto-back-to-top");
+		var end =
+			document.querySelector(".page-navigation") ||
+			document.querySelector("footer.footer");
+		if (!button || !end) return;
+		var pills = document.getElementsByClassName("mobile-toc-pill");
+		var gap = 8;
+		var place = function () {
+			if (pills.length > 0) {
+				button.style.translate = "";
+				return;
+			}
+			var bottom =
+				document.documentElement.clientHeight -
+				parseFloat(getComputedStyle(button).bottom);
+			var lift = bottom + gap - end.getBoundingClientRect().top;
+			button.style.translate = lift > 0 ? "0 " + -lift + "px" : "";
+		};
+		window.addEventListener("scroll", place, { passive: true });
+		window.addEventListener("resize", place);
+		// Content that opens or closes moves the footer with no scroll event.
+		new ResizeObserver(place).observe(document.body);
+	})();
+</script>

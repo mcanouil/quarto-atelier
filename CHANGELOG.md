@@ -21,6 +21,7 @@
 - fix: A page stays complete when the `mobile-toc-close` text holds HTML. Atelier now embeds Mobile TOC 0.4.2.
 - fix: When the Iconify API refuses a request because of its limit, the render stops the downloads and gives one warning with the time to wait. (#283)
 - fix: In Word, coloured text keeps its links and formatting, and a coloured block shows its background and border. Atelier now embeds Highlight Text 3.1.5. (#283)
+- fix: The footer of a website keeps its normal height. At the end of a page, the "Back to top" button stops above the footer and the previous and next links, so it covers none of them.
 - perf: A page with many words renders a little faster, because Gitlink checks fewer words and the embedded filters read the Quarto version once. (#281)
 
 ## 0.20.0 (2026-12-24)
