@@ -1,0 +1,6 @@
+---
+title: Questions about the installation of the tools and the packages
+toc: false
+---
+
+{{< lipsum 4 >}}
