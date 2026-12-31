@@ -1,0 +1,22 @@
+---
+title: Slide level one
+format: atelier-revealjs
+slide-level: 1
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With slide-level 1, a level-1 heading makes a content slide with no section ground, even with no content, and a dark one takes the dark state.
+    atelier-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<section id="intro" class="slide level1">'
+          - '<section id="dark-part" class="[^"]*level1[^"]*has-dark-background[^"]*" data-background-color="#[0-9a-f]+" data-state="kit-dark">'
+        - - 'class="[^"]*kit-section'
+---
+
+# Intro
+
+# Dark part {.dark}
+
+A paragraph.

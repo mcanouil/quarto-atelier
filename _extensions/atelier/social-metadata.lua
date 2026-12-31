@@ -65,17 +65,20 @@ local INDEX_FILE = 'index.html'
 --- The output file, relative to the project root, with forward slashes.
 --- Taken from the output rather than from the input, so a page setting
 --- `output-file` gets the URL it is actually served from, which is the one
---- Quarto builds the canonical link out of. Quarto reports that page's
---- output as an absolute path, so it is made relative here.
+--- Quarto builds the canonical link out of. `quarto.doc.output_file` is
+--- absolute, so it is made relative to the output directory of the project,
+--- and to the project directory when the output sits outside the former.
 --- @return string|nil The relative path, or nil when it cannot be resolved
 local function project_relative_output()
-  local output = quarto.doc.project_output_file()
-  if not output then
+  local output = quarto.doc.output_file
+  local project = quarto.project.directory
+  if not output or not project then
     return nil
   end
-  local project = quarto.project.directory
-  if project and pandoc.path.is_absolute(output) then
-    output = pandoc.path.make_relative(output, project)
+  for _, root in ipairs({ quarto.project.output_directory or project, project }) do
+    if pandoc.path.is_absolute(output) then
+      output = pandoc.path.make_relative(output, root)
+    end
   end
   if pandoc.path.is_absolute(output) then
     return nil

@@ -24,6 +24,7 @@ local authors = loader.common('authors')
 local closing = loader.common('closing')
 local deck_base = loader.common('deck')
 local end_matter = loader.common('end-matter')
+local engine = loader.vendor('engine')
 
 --- @type table The options check, built once for the render.
 local checker = check.new(schema, 'atelier')
@@ -101,7 +102,7 @@ local function finish_deck(doc)
   local model = atelier.closing(doc.meta, { authors = list, shown = { copyright = true, licence = true } })
   local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
   doc.blocks:extend(deck_base.references_slide(doc, ctx.label('section-title-references'), 'atelier-references',
-    PANDOC_WRITER_OPTIONS.slide_level or 2))
+    engine.slide_level(doc.meta)))
   doc.blocks = end_matter.place(doc.blocks, matter)
   if model ~= nil then
     doc.blocks:extend(closing.deck(model))
