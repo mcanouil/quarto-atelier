@@ -15,6 +15,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../_extensions/mcanouil/extension-test/ch
 page="$(dirname "${output}")/sub/renamed.html"
 
 expect website-url-subfolder "the og:url of sub/renamed.html to name the folder and the output-file" \
-	grep -qF '<meta property="og:url" content="https://example.org/page-address/sub/renamed.html">' "${page}"
+	has "${page}" '<meta property="og:url" content="https://example.org/page-address/sub/renamed.html">'
 
 tap_done
