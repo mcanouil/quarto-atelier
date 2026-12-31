@@ -17,9 +17,10 @@
 			document.querySelector(".page-navigation") ||
 			document.querySelector("footer.footer");
 		if (!button || !end) return;
+		var pills = document.getElementsByClassName("mobile-toc-pill");
 		var gap = 8;
 		var place = function () {
-			if (document.querySelector(".mobile-toc-pill")) {
+			if (pills.length > 0) {
 				button.style.translate = "";
 				return;
 			}
