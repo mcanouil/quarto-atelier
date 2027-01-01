@@ -24,6 +24,7 @@
 - fix: The footer of a website keeps its normal height. At the end of a page, the "Back to top" button stops above the footer and the previous and next links, so it covers none of them.
 - fix: An Atelier HTML page or deck no longer stops Quarto 2 in the social metadata filter.
 - fix: An Atelier deck no longer stops Quarto 2 with the error "attempt to compare userdata with number" on the slide level. A slide show also needs a fix in Quarto 2 itself.
+- fix: An `atelier-html` page with a local `title-block-banner` image renders on Quarto 2.
 - perf: A page with many words renders a little faster, because Gitlink checks fewer words and the embedded filters read the Quarto version once. (#281)
 
 ## 0.20.0 (2026-12-24)

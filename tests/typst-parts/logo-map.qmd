@@ -1,0 +1,21 @@
+---
+title: Logo with alt text
+logo:
+  path: ../document/logo.svg
+  alt: Lab logo
+format:
+  atelier-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A logo given as a path and its alt text renders, and reaches the title block and the running header with the alt text.
+    atelier-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#let atelier-logo = \(\.\.args\) => image\(bytes\(\(', 'format: "svg", alt: "Lab logo"', 'logo: atelier-logo,', '\(atelier-logo\)\(height: ']
+        - []
+---
+
+A paragraph.
