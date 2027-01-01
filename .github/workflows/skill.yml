@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
 
       - name: Install shfmt
-        uses: mfinelli/setup-shfmt@v4
+        uses: mfinelli/setup-shfmt@v5
 
       - name: Run shellcheck
         run: shellcheck skills/quarto-docs/scripts/*.sh skills/quarto-docs/tests/run.sh
