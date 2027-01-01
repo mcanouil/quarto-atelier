@@ -29,6 +29,9 @@ format="${EXTENSION_TEST_FORMAT:?EXTENSION_TEST_FORMAT is not set: run this scri
 output="${EXTENSION_TEST_OUTPUT:?EXTENSION_TEST_OUTPUT is not set: run this script through the extension-test runner}"
 input="${EXTENSION_TEST_INPUT:?EXTENSION_TEST_INPUT is not set: run this script through the extension-test runner}"
 
+# shellcheck source=/dev/null # linked-css.sh is checked on its own
+source "$(dirname "${BASH_SOURCE[0]}")/linked-css.sh"
+
 failures=0
 
 # report <description> <duplicates>
@@ -112,7 +115,7 @@ atelier-html | atelier-revealjs)
 		report "${format}: kit-deck script once" "$(awk '$1 > 1' <<<"${script}")"
 		require "${format}: kit title slide" "${slide}"
 		report "${format}: kit title slide once" "$(awk '$1 > 1' <<<"${slide}")"
-		href="$({ grep -oE 'href="[^"]*revealjs/dist/theme/quarto-[^"]*\.css"' "${output}" || true; } | head -n 1 | sed -E 's/^href="//; s/"$//')"
+		href="$(linked_css "${output}" | { grep -F 'revealjs/dist/theme/quarto-' || true; } | head -n 1)"
 		theme="$(dirname "${output}")/${href}"
 		[[ -n "${href}" && -f "${theme}" ]] || {
 			printf 'Bail out! compiled deck theme not found from %s\n' "${output}"
@@ -127,7 +130,7 @@ atelier-html | atelier-revealjs)
 	else
 		report "${format}: no kit-deck script" "$(awk '$1 > 0' <<<"${script}")"
 		report "${format}: no kit title slide" "$(awk '$1 > 0' <<<"${slide}")"
-		sheets="$(grep -oE 'href="[^"]*bootstrap/bootstrap[^"]*\.css"' "${output}" | grep -vF 'bootstrap-icons' | sed -E 's/^href="//; s/"$//' || true)"
+		sheets="$(linked_css "${output}" | grep -F 'bootstrap/bootstrap' | grep -vF 'bootstrap-icons' || true)"
 		require "${format}: compiled themes" "$(grep -c . <<<"${sheets}" || true)"
 		while IFS= read -r sheet; do
 			[[ -n "${sheet}" ]] || continue

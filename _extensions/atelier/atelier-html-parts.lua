@@ -157,7 +157,9 @@ local function banner_image(value)
     return nil
   end
   file:close()
-  quarto.doc.add_resource(link)
+  -- The absolute path, because Quarto 2 resolves a relative one against the
+  -- folder of the extension.
+  quarto.doc.add_resource(path)
   return link
 end
 

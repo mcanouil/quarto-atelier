@@ -36,13 +36,13 @@ First task.
 
 :::
 
-::: {.answer #ans-first title="Hint"}
+::: {#ans-first .answer title="Hint"}
 
 Use a list.
 
 :::
 
-::: {.answer #ans-second}
+::: {#ans-second .answer}
 
 Write the list.
 
@@ -54,7 +54,7 @@ Second task.
 
 :::
 
-::: {.answer #ans-third}
+::: {#ans-third .answer}
 
 Write it.
 

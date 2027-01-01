@@ -36,7 +36,7 @@ First task.
 
 :::
 
-::: {.answer #ans-one title="Hint"}
+::: {#ans-one .answer title="Hint"}
 
 Use a list.
 
@@ -46,7 +46,7 @@ Use a list.
 
 Second task.
 
-::: {.answer #sol-two}
+::: {#sol-two .answer}
 
 ## Full answer
 

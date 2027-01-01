@@ -6,9 +6,10 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: An atelier website page that also lists atelier-typst and atelier-revealjs loads each stylesheet, script and Typst definition once per format.
-        check: bash _checks/once-per-format.sh
+        description: An atelier website page that also lists atelier-typst and atelier-revealjs loads each stylesheet, script and Typst definition once per format, and its page in a folder loads the contents card script and the core styles.
+        check: bash _checks/once-per-format.sh && bash _checks/subfolder-page.sh
     atelier-html:
+      noErrors: true
       ensureFileRegexMatches:
         - ['<nav id="quarto-sidebar"|<nav class="navbar', 'A paragraph with']
     atelier-typst:
