@@ -7,7 +7,7 @@
 --- @description Writes the `kit-title-block` metadata that
 --- `_vendor/quarto-kit/title-block.html` reads: the kicker and the rule of
 --- `extensions.atelier.title-block`, the corner motif of the preset, the logo
---- row, the authors of `_vendor/quarto-kit/authors.lua`, and the DOI.
+--- row, and the DOI. `atelier-html-byline.lua` adds the authors.
 --- Adds the code window script and, outside a workshop page, the contents
 --- card script to an HTML page, and copies the line spec of a code block to
 --- `data-kit-highlight`. `atelier-a11y.lua` writes the `#kit-labels` element
@@ -30,7 +30,7 @@ local motifs = require(quarto.utils.resolve_path('motifs.lua'):gsub('%.lua$', ''
 local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$', ''))
 
 local ctx = atelier.ctx
-local authors = atelier.loader.common('authors')
+local template = atelier.loader.common('template')
 local logo = atelier.loader.common('logo')
 local common_motifs = atelier.loader.common('motifs')
 local data_uri = atelier.loader.common('data-uri')
@@ -86,29 +86,6 @@ local function tools_html(meta)
     end
   end
   return '<div class="kit-title-tools">' .. images .. '</div>'
-end
-
---- Answer the author display, with each photo as a file next to the page,
---- under the author label of the page (`Instructors` on a workshop page), or
---- nil when the page has no author.
---- @param meta pandoc.Meta
---- @return string|nil HTML
-local function authors_html(meta)
-  local list = atelier.with_places(authors.collect(meta, ctx))
-  if #list == 0 then
-    return nil
-  end
-  for _, author in ipairs(list) do
-    local path = atelier.photo_path(author)
-    if path ~= nil then
-      quarto.doc.add_resource(path)
-    end
-    author.photo = path
-  end
-  local heading = str.to_string(meta.labels and meta.labels.authors) or ''
-  return '<div class="kit-meta-group" role="group" aria-labelledby="kit-meta-authors">'
-    .. '<div class="quarto-title-meta-heading" id="kit-meta-authors">' .. str.escape_html(heading) .. '</div>'
-    .. authors.html(list, { photos = true, marks = true, grouped = true }, ctx) .. '</div>'
 end
 
 --- Answer the text colour, black or white, with the higher contrast on a
@@ -214,24 +191,19 @@ end
 local function write_title_block(meta)
   local settings = title_settings(meta)
   local block = {
-    motif = pandoc.MetaBlocks({ pandoc.RawBlock('html', motif_html()) }),
-    logo = pandoc.MetaBlocks({ pandoc.RawBlock('html', tools_html(meta)) }),
+    motif = template.block(motif_html()),
+    logo = template.block(tools_html(meta)),
     photos = true,
-    region = meta.title ~= nil and atelier.in_site(meta),
     ['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or meta.doi ~= nil,
   }
   if settings.kicker ~= nil then
-    block.kicker = pandoc.MetaInlines({ pandoc.Str(settings.kicker) })
+    block.kicker = template.text(settings.kicker)
   end
   if settings.rule ~= 'none' then
     block.rule = settings.rule
   end
   if meta.doi ~= nil then
-    block.doi = pandoc.utils.stringify(meta.doi)
-  end
-  local byline = authors_html(meta)
-  if byline ~= nil then
-    block.authors = pandoc.MetaBlocks({ pandoc.RawBlock('html', byline) })
+    block.doi = template.text(pandoc.utils.stringify(meta.doi))
   end
   meta['kit-title-block'] = block
   add_banner_style(meta)

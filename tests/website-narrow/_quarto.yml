@@ -9,8 +9,7 @@ website:
     left:
       - about.qmd
   sidebar:
-    - &course
-      id: course
+    - id: course
       contents:
         - section: "Practice"
           contents:
@@ -27,6 +26,13 @@ website:
 
 extensions:
   atelier:
+    # A copy of the sidebar above, because Quarto 2 does not resolve a YAML alias.
     mode: workshop
     sidebars:
-      - *course
+      - id: course
+        contents:
+          - section: "Practice"
+            contents:
+              - index.qmd
+              - plain.qmd
+              - about.qmd
