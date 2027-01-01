@@ -27,7 +27,7 @@
 - fix: An `atelier-html` page with a local `title-block-banner` image renders on Quarto 2. (#287)
 - fix: On Quarto 2, the title block of an HTML page shows its authors, logo and corner motif, with the kicker and DOI escaped, and a book page lists its sections and names its title region. (#289)
 - fix: A book takes its own title as the document title in Typst, so Quarto 2 no longer stops on a missing title. (#289)
-- fix: On Quarto 2, an HTML page or deck has its colour tokens again, so the brand and preset colours apply.
+- fix: On Quarto 2, an HTML page or deck has its colour tokens again, so the brand and preset colours apply. (#290)
 - perf: A page with many words renders a little faster, because Gitlink checks fewer words and the embedded filters read the Quarto version once. (#281)
 
 ## 0.20.0 (2026-12-24)
