@@ -14,6 +14,7 @@
 local palette = require(quarto.utils.resolve_path('palette.lua'):gsub('%.lua$', ''))
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local kit = atelier.loader.common('palette')
+local engine = atelier.loader.vendor('engine')
 local ctx = atelier.ctx
 
 --- The selector of the dark tokens of an HTML page. `html/theme.scss` maps
@@ -32,9 +33,11 @@ local DECK = {
 }
 
 --- Add the tokens as the `kit-tokens` dependency.
+--- Quarto 2 ignores the `head` of a dependency, so `engine` sends it to the
+--- header of the page there.
 --- @param css string
 local function add_tokens(css)
-  quarto.doc.add_html_dependency({
+  engine.add_html_dependency({
     name = 'kit-tokens',
     version = '1.0.0',
     head = '<style id="kit-tokens">\n' .. css .. '\n</style>',
