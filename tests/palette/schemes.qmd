@@ -16,12 +16,12 @@ _quarto:
     atelier-html:
       noErrors: true
       ensureFileRegexMatches:
-        - [':root \{ --kit-paper: #ffffff;', ':root:has\(> body\.quarto-dark\) \{ --kit-paper: #1b242e;']
+        - ['<style id="kit-tokens">', ':root \{ --kit-paper: #ffffff;', ':root:has\(> body\.quarto-dark\) \{ --kit-paper: #1b242e;']
         - []
     atelier-revealjs:
       noErrors: true
       ensureFileRegexMatches:
-        - [':root:root \{ --kit-paper: #1b242e;', '\.reveal \.slides section\.dark \{ --kit-paper: #1b242e;', '--atelier-bg: var\(--kit-paper\);']
+        - ['<style id="kit-tokens">', ':root:root \{ --kit-paper: #1b242e;', '\.reveal \.slides section\.dark \{ --kit-paper: #1b242e;', '--atelier-bg: var\(--kit-paper\);']
         - []
     atelier-typst:
       noErrors: true
