@@ -8,7 +8,8 @@
 --- the vendored `alt-text.lua`.
 --- An HTML page or a deck gets the `#kit-labels` element, which
 --- `_vendor/quarto-kit/a11y-document.html` reads.
---- A Typst document stops before Typst when it has no title, and its task
+--- A Typst document takes the title of its book when it has none, and stops
+--- before Typst when it has no title at all. Its task
 --- lists become `kit-task-list` calls whose boxes give their state as
 --- alternative text, with `_vendor/quarto-kit/typst-pdfua.lua`.
 
@@ -21,10 +22,12 @@ local alt_text = atelier.loader.vendor('alt-text')
 --- Write the labels element of an HTML page, or check the title of a Typst
 --- document.
 --- @param meta pandoc.Meta
---- @return nil
+--- @return pandoc.Meta|nil Metadata, when the title of a book was filled in
 local function on_meta(meta)
   if quarto.doc.is_format('typst') then
+    local filled = typst_pdfua.fill_title(meta)
     typst_pdfua.require_title(meta, ctx)
+    return filled and meta or nil
   elseif quarto.doc.is_format('html') then
     quarto.doc.include_text('in-header', atelier.json_script('kit-labels', atelier.labels.all()))
   end

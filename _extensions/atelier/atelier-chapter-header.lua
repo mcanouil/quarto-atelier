@@ -16,6 +16,7 @@
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 
 local ctx = atelier.ctx
+local template = atelier.loader.common('template')
 local chapter_header = atelier.loader.common('chapter-header')
 local chapters = atelier.loader.common('chapters')
 local str = atelier.loader.vendor('string')
@@ -40,7 +41,7 @@ local function on_pandoc(doc)
   if page == nil or page.html == nil then
     return nil
   end
-  block.contents = pandoc.MetaBlocks({ pandoc.RawBlock('html', page.html) })
+  block.contents = template.block(page.html)
   meta['kit-title-block'] = block
   doc.meta = meta
   return doc

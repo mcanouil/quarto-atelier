@@ -200,6 +200,8 @@ contributes:
           at: pre-quarto
         - path: atelier-chapter-header.lua
           at: post-quarto
+        - path: atelier-html-byline.lua
+          at: post-quarto
       # Each embedded extension keeps its own defaults, set per site under
       # `extensions:`, with these exceptions. gitlink shows its repository
       # widget, and the common options keep it from rewriting prose. remember offers no resume on the home page and the 404 page; Quarto
