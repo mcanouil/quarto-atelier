@@ -7,7 +7,7 @@
 --- @description Writes the `kit-title-block` metadata that
 --- `_vendor/quarto-kit/title-block.html` reads: the kicker and the rule of
 --- `extensions.atelier.title-block`, the corner motif of the preset, the logo
---- row, the authors of `_vendor/quarto-kit/authors.lua`, and the DOI.
+--- row, and the DOI. `atelier-html-byline.lua` adds the authors.
 --- Adds the code window script and, outside a workshop page, the contents
 --- card script to an HTML page, and copies the line spec of a code block to
 --- `data-kit-highlight`. `atelier-a11y.lua` writes the `#kit-labels` element
@@ -31,7 +31,6 @@ local core = require(quarto.utils.resolve_path('workshop/core.lua'):gsub('%.lua$
 
 local ctx = atelier.ctx
 local template = atelier.loader.common('template')
-local authors = atelier.loader.common('authors')
 local logo = atelier.loader.common('logo')
 local common_motifs = atelier.loader.common('motifs')
 local data_uri = atelier.loader.common('data-uri')
@@ -88,7 +87,6 @@ local function tools_html(meta)
   end
   return '<div class="kit-title-tools">' .. images .. '</div>'
 end
-
 
 --- Answer the text colour, black or white, with the higher contrast on a
 --- banner colour, or nil when the value is not a colour.

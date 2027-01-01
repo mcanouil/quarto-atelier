@@ -1,3 +1,16 @@
+--- Atelier - HTML Title Block Authors Filter
+--- @module "atelier-html-byline"
+--- @license MIT
+--- @copyright 2026 Mickaël Canouil
+--- @author Mickaël Canouil
+--- @brief Put the authors in the title block of an HTML page.
+--- @description Adds the authors of `_vendor/quarto-kit/authors.lua` to the
+--- `kit-title-block` metadata that `atelier-html-parts.lua` writes, each photo
+--- as a file next to the page. It also says whether the title names a region
+--- of a website page.
+--- It runs after the Quarto filters, because Quarto 2 gives `by-author`,
+--- `labels` and the title of a book page only from there.
+
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
 local template = atelier.loader.common('template')

@@ -1,0 +1,21 @@
+---
+title: Photos that the page cannot read
+author:
+  - name: Remote Author
+    photo: https://example.invalid/photo.png
+  - name: Absent Author
+    photo: absent.png
+format: atelier-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An author whose photo is a web address or a missing file is shown with no photo, and the render goes on, on Quarto 1 and Quarto 2.
+    atelier-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['id="kit-meta-authors">Authors</div>', 'Remote Author', 'Absent Author']
+        - ['kit-author-photo"', 'src="https://example\.invalid/photo\.png"', 'src="absent\.png"']
+---
+
+A paragraph.
