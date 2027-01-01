@@ -14,7 +14,6 @@
 local atelier = require(quarto.utils.resolve_path('kit.lua'):gsub('%.lua$', ''))
 local ctx = atelier.ctx
 local template = atelier.loader.common('template')
-local data_uri = atelier.loader.common('data-uri')
 local authors = atelier.loader.common('authors')
 local str = atelier.loader.vendor('string')
 
@@ -29,11 +28,12 @@ local function authors_html(meta)
     return nil
   end
   for _, author in ipairs(list) do
-    local path = atelier.photo_path(author)
-    if path ~= nil then
-      quarto.doc.add_resource(data_uri.from_document(path))
+    -- The path that opens the file, because Quarto 2 resolves a relative one
+    -- against the folder of the extension.
+    if author.photo_path ~= nil then
+      quarto.doc.add_resource(author.photo_path)
     end
-    author.photo = path
+    author.photo = atelier.photo_path(author)
   end
   local heading = str.to_string(meta.labels and meta.labels.authors) or ''
   return '<div class="kit-meta-group" role="group" aria-labelledby="kit-meta-authors">'
@@ -42,8 +42,7 @@ local function authors_html(meta)
 end
 
 --- Add the authors to the title block, and say whether the title names a
---- region of a website page. Quarto 2 gives `by-author`, `labels` and the
---- title of a book page from `post-quarto` only.
+--- region of a website page.
 --- @param meta pandoc.Meta
 --- @return pandoc.Meta|nil
 local function on_meta(meta)

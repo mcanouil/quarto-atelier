@@ -26,6 +26,7 @@ website:
 
 extensions:
   atelier:
+    # A copy of the sidebar above, because Quarto 2 does not resolve a YAML alias.
     mode: workshop
     sidebars:
       - id: course

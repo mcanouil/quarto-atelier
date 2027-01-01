@@ -197,7 +197,7 @@ local function write_title_block(meta)
     ['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or meta.doi ~= nil,
   }
   if settings.kicker ~= nil then
-    block.kicker = template.text(pandoc.MetaInlines({ pandoc.Str(settings.kicker) }))
+    block.kicker = template.text(settings.kicker)
   end
   if settings.rule ~= 'none' then
     block.rule = settings.rule
